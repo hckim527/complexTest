@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-1184 (WSQ-1192) multiupload mode="html5_transparent" 에서 action 지정 시 경로 인코딩 오류 수정 : 업로드 요청 URL 이 action 경로 그대로 · 확인 버전 12월 1702R -->
+		<!-- 첨부: multi.xml 의 html5_transparent multiupload·action 속성만 사용(gridView·진행률·이미지 버튼 미사용). 업로드 응답(uploadTest.jsp)은 TSCP 스크립트가 action 경로를 route 로 대체 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.btn_upload1_onclick = function(e) {
+	mu_action1.startUpload();
+};
+
+scwin.btn_upload2_onclick = function(e) {
+	mu_action2.startUpload();
+};
+
+// ondone 인자 : 파일별 "localFile|file"
+scwin.getDone = function(data) {
+	var arr = [];
+	for (var i = 0; i < data.length; i++) {
+		arr.push(data[i].localFile + "|" + data[i].file);
+	}
+	return arr.sort().join(",");
+};
+
+scwin.mu_action1_ondone = function(data) {
+	txa_result1.setValue(scwin.getDone(data));
+};
+
+scwin.mu_action2_ondone = function(data) {
+	txa_result2.setValue(scwin.getDone(data));
+};
+]]></script>
+	</head>
+	<body>
+		<!-- 일반 경로 -->
+		<w2:multiupload id="mu_action1" mode="html5_transparent" action="/sample/multiupload/upload/multiupload_action_WPF-1184.jsp" ev:ondone="scwin.mu_action1_ondone" maxcount="" maxsize="" filter="" uploadButton="" wmode="false" style="position:absolute;left:10px;top:10px;width:290px;height:100px;background:yellow;"></w2:multiupload>
+		<xf:trigger type="button" id="btn_upload1" style="position:absolute;left:310px;top:10px;width:180px;height:23px;" ev:onclick="scwin.btn_upload1_onclick">
+			<xf:label><![CDATA[mu_action1.startUpload()]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result1" style="position:absolute;left:10px;top:120px;width:600px;height:40px;"></xf:textarea>
+		<!-- 한글·공백·쿼리 포함 경로 -->
+		<w2:multiupload id="mu_action2" mode="html5_transparent" action="/sample/multiupload/업로드 경로/multiupload_action_WPF-1184.jsp?type=한글&amp;name=a b" ev:ondone="scwin.mu_action2_ondone" maxcount="" maxsize="" filter="" uploadButton="" wmode="false" style="position:absolute;left:10px;top:180px;width:290px;height:100px;background:yellow;"></w2:multiupload>
+		<xf:trigger type="button" id="btn_upload2" style="position:absolute;left:310px;top:180px;width:180px;height:23px;" ev:onclick="scwin.btn_upload2_onclick">
+			<xf:label><![CDATA[mu_action2.startUpload()]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result2" style="position:absolute;left:10px;top:290px;width:600px;height:40px;"></xf:textarea>
+	</body>
+</html>

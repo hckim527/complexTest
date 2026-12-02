@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPFF-217 (WSQ-3637) 최상단과 iframe 화면의 도메인이 다를 때 frameClick 시 "WebSquare frameClick fail" 로그 중복 → 한 번만 출력, config debug@skipCrossOrigin="true" 면 미출력 · 확인 버전 12월 1702R -->
+		<!-- 첨부: frameClickTest.zip 의 iframe.xml(w2:iframe 에 다른 도메인 화면)·child.xml(버튼 1개) 구성만 사용. 다른 도메인은 TSCP 스크립트가 가짜 도메인 route 로 대체 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 결과 : "이 화면 로그 중 교차 출처 실패 로그(WebSquare ... fail) 줄 수|config debug@skipCrossOrigin 값"
+scwin.btn_log_onclick = function(e) {
+	var log = WebSquare.logger.getLog() || "";
+	spn_result.setValue((log.match(/WebSquare \S+ fail/g) || []).length + "|" + WebSquare.core.getConfiguration("/WebSquare/debug/@skipCrossOrigin"));
+};
+]]></script>
+	</head>
+	<body>
+		<w2:iframe id="ifr_sub" src="http://xorigin.example.com/websquare/websquare.html?w2xPath=/sample/common_link/etc_debug_skipCrossOrigin_WPFF-217_sub.xml" style="position:absolute;left:10px;top:10px;width:400px;height:200px;border:1px solid red;"></w2:iframe>
+		<xf:trigger type="button" id="btn_log" style="position:absolute;left:10px;top:230px;width:120px;height:23px;" ev:onclick="scwin.btn_log_onclick">
+			<xf:label><![CDATA[로그 확인]]></xf:label>
+		</xf:trigger>
+		<w2:span id="spn_result" label="" style="position:absolute;left:140px;top:230px;width:100px;height:23px;"></w2:span>
+		<xf:select1 id="sbx_main" appearance="minimal" style="position:absolute;left:260px;top:230px;width:120px;height:23px;" chooseOption="" displayMode="label">
+			<xf:choices>
+				<xf:item><xf:label><![CDATA[A]]></xf:label><xf:value><![CDATA[A]]></xf:value></xf:item>
+				<xf:item><xf:label><![CDATA[B]]></xf:label><xf:value><![CDATA[B]]></xf:value></xf:item>
+			</xf:choices>
+		</xf:select1>
+	</body>
+</html>

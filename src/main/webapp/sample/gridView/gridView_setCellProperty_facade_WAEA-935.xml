@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R9(WSQ-6412) gridView setCellProperty(band,col,prop,value) 통합 파사드: head/body/summary 속성 변경과 미지원 prop 거부(false). 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R9.xml 의 gridView 구성·검증 9항목만 사용(head label·body color/textAlign·summary 밴드 추가) -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="c1" name="상품" dataType="text"></w2:column>
+						<w2:column id="c2" name="수량" dataType="number"></w2:column>
+						<w2:column id="c3" name="비고" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ret = {};
+
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ c1: "사과", c2: 10, c3: "신선" },
+		{ c1: "배", c2: 20, c3: "특가" },
+		{ c1: "감", c2: 30, c3: "" }
+	]);
+};
+
+scwin.btn_run_onclick = function() {
+	var r = scwin.ret;
+	r.headText = grd1.setCellProperty("head", "hc1", "text", "상품명변경");
+	r.headLabel = grd1.setCellProperty("head", "hc2", "label", "수량명변경");
+	r.width = grd1.setCellProperty("body", "c2", "width", 170);
+	r.visible = grd1.setCellProperty("body", "c3", "visible", false);
+	r.readOnly = grd1.setCellProperty("body", "c2", "readOnly", true);
+	r.disabled = grd1.setCellProperty("body", "c1", "disabled", true);
+	r.enable = grd1.setCellProperty("body", "c2", "enable", false);
+	r.background = grd1.setCellProperty("body", "c1", "background", "rgb(255, 235, 59)");
+	r.style = grd1.setCellProperty("body", "c1", "style", "font-weight:bold");
+	r.color = grd1.setCellProperty("body", "c2", "color", "rgb(255, 0, 0)");
+	r.textAlign = grd1.setCellProperty("body", "c2", "textAlign", "right");
+	r.summaryText = grd1.setCellProperty("summary", "fc1", "text", "합계변경");
+	r.bodyUnknown = grd1.setCellProperty("body", "c1", "nosuchprop", 1);
+	r.headWidth = grd1.setCellProperty("head", "hc1", "width", 1);
+	r.summaryWidth = grd1.setCellProperty("summary", "fc1", "width", 1);
+};
+
+// 반환값과 실제 반영값(API 조회)
+scwin.getResult = function() {
+	var idx = function(id) { return grd1.getColumnIndex(id); };
+	return {
+		ret: scwin.ret,
+		hc1: grd1.getHeaderValue("hc1"),
+		hc2: grd1.getHeaderValue("hc2"),
+		c2Width: grd1.getColumnWidth(idx("c2")),
+		c3Visible: grd1.getColumnVisible(idx("c3")),
+		c2ReadOnly: grd1.getColumnReadOnly(idx("c2")),
+		c1Disabled: grd1.getColumnDisabled(idx("c1")),
+		c2Disabled: grd1.getColumnDisabled(idx("c2")),
+		fc1: grd1.getFooterData("fc1")
+	};
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:520px;height:130px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="hc1" value="상품" width="160" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc2" value="수량" width="120" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc3" value="비고" width="160" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="c1" width="160" inputType="text"></w2:column>
+					<w2:column id="c2" width="120" inputType="text"></w2:column>
+					<w2:column id="c3" width="160" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+			<w2:footer>
+				<w2:row>
+					<w2:column id="fc1" value="합계" width="160" inputType="text"></w2:column>
+					<w2:column id="fc2" width="120" inputType="text"></w2:column>
+					<w2:column id="fc3" width="160" inputType="text"></w2:column>
+				</w2:row>
+			</w2:footer>
+		</w2:gridView>
+		<w2:anchor id="btn_run" outerDiv="false" style="width:200px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_run_onclick">
+			<xf:label><![CDATA[setCellProperty 실행]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>
