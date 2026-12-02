@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WP-2139 (WSQ-2916) multiupload setSubDir API 추가 : setSubDir("sub1") 후 업로드 요청 subDir=sub1, 빈 값은 false 반환·기존 값 유지 · 확인 버전 12월 1702R -->
+		<!-- 첨부: multiupload_WP-2139_(WSQ-2916).xml 의 html5_transparent multiupload·setSubDir("sub1")·upload 버튼만 사용(gridView·selectCallback 미사용). websquare_WSQ-2916.xml(baseDir/sub1 서버 설정)·서버 저장 폴더 확인은 범위 밖 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.btn_setSub1_onclick = function(e) {
+	spn_return.setValue(String(h5_trans.setSubDir("sub1")));
+};
+
+scwin.btn_setEmpty_onclick = function(e) {
+	spn_return.setValue(String(h5_trans.setSubDir("")));
+};
+
+scwin.btn_upload_onclick = function(e) {
+	txa_done.setValue("");
+	h5_trans.startUpload();
+};
+
+// ondone 인자 : 파일별 "localFile|file"
+scwin.h5_trans_ondone = function(data) {
+	var arr = [];
+	for (var i = 0; i < data.length; i++) {
+		arr.push(data[i].localFile + "|" + data[i].file);
+	}
+	txa_done.setValue(arr.join(","));
+};
+]]></script>
+	</head>
+	<body>
+		<w2:multiupload id="h5_trans" mode="html5_transparent" maxcount="5" ev:ondone="scwin.h5_trans_ondone" action="" uploadButton="" wmode="false" filter="" style="position:absolute;left:10px;top:10px;width:111px;height:34px;background:red;"></w2:multiupload>
+		<xf:trigger type="button" id="btn_upload" style="position:absolute;left:130px;top:10px;width:100px;height:34px;" ev:onclick="scwin.btn_upload_onclick">
+			<xf:label><![CDATA[upload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_setSub1" style="position:absolute;left:10px;top:60px;width:150px;height:23px;" ev:onclick="scwin.btn_setSub1_onclick">
+			<xf:label><![CDATA[setSubDir("sub1")]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_setEmpty" style="position:absolute;left:170px;top:60px;width:150px;height:23px;" ev:onclick="scwin.btn_setEmpty_onclick">
+			<xf:label><![CDATA[setSubDir("")]]></xf:label>
+		</xf:trigger>
+		<w2:span id="spn_return" label="" style="position:absolute;left:330px;top:60px;width:100px;height:23px;"></w2:span>
+		<xf:textarea id="txa_done" style="position:absolute;left:10px;top:100px;width:500px;height:40px;"></xf:textarea>
+	</body>
+</html>

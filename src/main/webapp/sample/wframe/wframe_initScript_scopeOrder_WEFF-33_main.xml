@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WEFF-33 (WSQ-3050) wframe scope 기능보강 3번 : scope="true" wframe 의 initScript 가 onpageload 보다 먼저 실행(패치 전에는 가장 나중). 중첩 wframe 의 initScript·onpageload 는 바깥→안쪽, postScript 는 안쪽→바깥(현재 엔진 동작) · 확인 버전 12월 1702R -->
+		<!-- 첨부: WSQ-4909-fix 의 main/wframe1/wframe2 2단 중첩 구조와 initScript/postScript·onpageload 로그만 사용(grid·instance·common wframe·외부 js 미사용). 전제 config(wframe mode=sync, postDrawMode=synchronous)는 TSCP 스크립트가 config 패치로 적용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.logs = [];
+
+// 실행 순서 기록(하위 wframe 은 $p.top().scwin.log 호출)
+scwin.log = function(msg) {
+	scwin.logs.push(msg);
+};
+
+scwin.getLog = function() {
+	return scwin.logs.join(",");
+};
+
+scwin.onpageload = function() {
+	scwin.log("onpageload : main");
+};
+
+scwin.btn_log_onclick = function(e) {
+	txa_log.setValue(scwin.getLog());
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:wframe id="wf_sub1" src="wframe_initScript_scopeOrder_WEFF-33_sub1.xml" scope="true" initScript="$p.top().scwin.log('initScript : wf_sub1');" postScript="$p.top().scwin.log('postScript : wf_sub1');" style="position:absolute;left:10px;top:10px;width:600px;height:150px;"></w2:wframe>
+		<xf:trigger type="button" id="btn_log" style="position:absolute;left:10px;top:170px;width:100px;height:23px;" ev:onclick="scwin.btn_log_onclick">
+			<xf:label><![CDATA[실행 순서]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_log" style="position:absolute;left:10px;top:200px;width:600px;height:150px;"></xf:textarea>
+	</body>
+</html>
