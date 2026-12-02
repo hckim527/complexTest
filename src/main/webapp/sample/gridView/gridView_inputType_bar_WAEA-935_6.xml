@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R5(WSQ-6412) gridView inputType="bar" 인라인 막대 셀: 고정 스케일(barMax)·색상(barColor)·자동 최대·값 표시(barShowValue)·비숫자 텍스트 표시. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R5.xml 의 gridView 구성·데이터만 사용, 자가검증의 비숫자(N/A) 입력은 버튼으로 분리 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="name" name="이름" dataType="text"></w2:column>
+						<w2:column id="score" name="점수" dataType="number"></w2:column>
+						<w2:column id="rel" name="상대" dataType="number"></w2:column>
+						<w2:column id="pct" name="비율" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ name: "사과", score: 30, rel: 10, pct: 25 },
+		{ name: "배", score: 75, rel: 40, pct: 50 },
+		{ name: "감", score: 100, rel: 80, pct: 100 }
+	]);
+};
+
+scwin.btn_na_onclick = function() {
+	dlt1.setCellData(0, "score", "N/A");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:580px;height:110px;" defaultCellHeight="22">
+			<w2:header>
+				<w2:row>
+					<w2:column id="hc1" value="이름" width="100" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc2" value="점수(고정100·녹색)" width="160" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc3" value="상대(자동최대)" width="150" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc4" value="비율(값표시)" width="140" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="name" width="100" inputType="text"></w2:column>
+					<w2:column id="score" width="160" inputType="bar" barMax="100" barColor="#2e7d32"></w2:column>
+					<w2:column id="rel" width="150" inputType="bar"></w2:column>
+					<w2:column id="pct" width="140" inputType="bar" barMax="100" barShowValue="true"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_na" outerDiv="false" style="width:200px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_na_onclick">
+			<xf:label><![CDATA[row0 점수 비숫자(N/A)]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

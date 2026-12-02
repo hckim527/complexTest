@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-916(WSQ-6411) 병합 헤더 gridView 에서 setColumns([C2,C3,X1,X2]) → setColumns([C3,C2]) → setColumns([C2],{removeDataColumn:true}) 시 컬럼 일괄 재구성(헤더 평탄화·데이터 유지·빠진 컬럼 데이터 제거). 12월 수동요건 1702R -->
+<!-- 첨부: setcols.xml 의 gridView 구성·setColumns 버튼 3개만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection>
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="C1" name="C1" dataType="text"></w2:column>
+						<w2:column id="C2" name="C2" dataType="text"></w2:column>
+						<w2:column id="C3" name="C3" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.ret = null;
+
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ C1: "a1", C2: "b1", C3: "c1" },
+		{ C1: "a2", C2: "b2", C3: "c2" },
+		{ C1: "a3", C2: "b3", C3: "c3" }
+	]);
+};
+
+// ret: setColumns 반환값, len: oneRowDataLength, dlCols: dataList 컬럼 id
+scwin.getInfo = function() {
+	var cols = [];
+	for (var i = 0; i < dataList1.getTotalCol(); i++) cols.push(dataList1.getColumnID(i));
+	return { ret: scwin.ret, len: grd_main.oneRowDataLength, dlCols: cols.join(",") };
+};
+
+scwin.btn_set1_onclick = function() {
+	scwin.ret = grd_main.setColumns([
+		{ id: "C2", header: "씨2" },
+		{ id: "C3", header: "씨3" },
+		{ id: "X1", header: "엑스1", width: 90, defaultValue: "-" },
+		{ id: "X2", header: "엑스2", width: 90, defaultValue: "-" }
+	]);
+};
+
+scwin.btn_set2_onclick = function() {
+	scwin.ret = grd_main.setColumns([{ id: "C3" }, { id: "C2" }]);
+};
+
+scwin.btn_set3_onclick = function() {
+	scwin.ret = grd_main.setColumns([{ id: "C2" }], { removeDataColumn: true });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btn_set1" style="width:200px;height:30px;" ev:onclick="scwin.btn_set1_onclick">
+			<xf:label><![CDATA[setColumns C2,C3,X1,X2]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_set2" style="width:160px;height:30px;" ev:onclick="scwin.btn_set2_onclick">
+			<xf:label><![CDATA[setColumns C3,C2 (순서)]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_set3" style="width:200px;height:30px;" ev:onclick="scwin.btn_set3_onclick">
+			<xf:label><![CDATA[setColumns C2 (데이터제거)]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="grd_main" dataList="data:dataList1" style="width:600px;height:130px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="grp_A" value="그룹A" colSpan="2" displayMode="label"></w2:column>
+					<w2:column id="hd_C3" value="C3" rowSpan="2" width="120" displayMode="label"></w2:column>
+				</w2:row>
+				<w2:row>
+					<w2:column id="hd_C1" value="C1" width="120" displayMode="label"></w2:column>
+					<w2:column id="hd_C2" value="C2" width="120" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="C1" width="120"></w2:column>
+					<w2:column id="C2" width="120"></w2:column>
+					<w2:column id="C3" width="120"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

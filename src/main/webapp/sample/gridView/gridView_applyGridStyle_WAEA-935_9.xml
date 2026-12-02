@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R8(WSQ-6412) gridView registerGridStyle/applyGridStyle 명명 스타일 전환: 등록·id 누락 거부·목록·변경 후 등록 스타일 재적용 시 복원(데이터/렌더 보존)·미등록 id 거부. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R8.xml 의 gridView 구성·데이터·검증 단계만 사용(등록·적용을 버튼으로 분리), 시나리오의 "다른 스타일 적용 후 복원"은 c1 너비 변경 버튼으로 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="c1" name="상품" dataType="text"></w2:column>
+						<w2:column id="c2" name="수량" dataType="number"></w2:column>
+						<w2:column id="c3" name="비고" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ret = {};
+
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ c1: "사과", c2: 10, c3: "신선" },
+		{ c1: "배", c2: 20, c3: "특가" },
+		{ c1: "감", c2: 30, c3: "이월" }
+	]);
+};
+
+scwin.btn_register_onclick = function() {
+	scwin.ret.base = grd1.registerGridStyle("base");
+	scwin.ret.empty = grd1.registerGridStyle("");
+	scwin.ret.nullId = grd1.registerGridStyle(null);
+	scwin.ret.base2 = grd1.registerGridStyle("base2");
+	scwin.ret.list = grd1.getRegisteredGridStyles();
+};
+
+// 등록 후 레이아웃 변경(c1 너비 250) → applyGridStyle("base") 로 복원
+scwin.btn_width_onclick = function() {
+	grd1.setColumnWidth(0, 250);
+};
+
+scwin.btn_apply_onclick = function() {
+	scwin.ret.apply = grd1.applyGridStyle("base");
+	scwin.ret.applyMiss = grd1.applyGridStyle("nope_xyz");
+};
+
+scwin.getResult = function() {
+	return { ret: scwin.ret, rowCount: dlt1.getRowCount(), r0c1: dlt1.getCellData(0, "c1"), r2c2: dlt1.getCellData(2, "c2") };
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:420px;height:110px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="hc1" value="상품" width="150" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc2" value="수량" width="100" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hc3" value="비고" width="150" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="c1" width="150" inputType="text"></w2:column>
+					<w2:column id="c2" width="100" inputType="text"></w2:column>
+					<w2:column id="c3" width="150" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_register" outerDiv="false" style="width:160px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_register_onclick">
+			<xf:label><![CDATA[registerGridStyle]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_width" outerDiv="false" style="width:160px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_width_onclick">
+			<xf:label><![CDATA[c1 너비 250]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_apply" outerDiv="false" style="width:160px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_apply_onclick">
+			<xf:label><![CDATA[applyGridStyle]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

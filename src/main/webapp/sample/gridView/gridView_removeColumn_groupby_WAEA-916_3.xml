@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-916(WSQ-6411) groupby(Region) 상태에서 addColumn(Price)·removeColumn(Product) 은 groupby 유지, 그룹 기준 컬럼 removeColumn(Region) 은 groupby 자동 해제. 12월 수동요건 1702R -->
+<!-- 첨부: p3group.xml 의 gridView 구성·groupby/컬럼추가/Product제거/Region제거 버튼만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection>
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="Region" name="Region" dataType="text"></w2:column>
+						<w2:column id="Product" name="Product" dataType="text"></w2:column>
+						<w2:column id="Qty" name="Qty" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.ret = null;
+
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ Region: "서울", Product: "A", Qty: "10" },
+		{ Region: "서울", Product: "B", Qty: "20" },
+		{ Region: "부산", Product: "A", Qty: "30" },
+		{ Region: "부산", Product: "C", Qty: "40" }
+	]);
+};
+
+// ret: API 반환값, grouped: groupbyStatus.grouped, len: oneRowDataLength, dlCols: dataList 컬럼 id
+scwin.getInfo = function() {
+	var cols = [];
+	for (var i = 0; i < dataList1.getTotalCol(); i++) cols.push(dataList1.getColumnID(i));
+	return { ret: scwin.ret, grouped: String(grd_main.groupbyStatus && grd_main.groupbyStatus.grouped), len: grd_main.oneRowDataLength, dlCols: cols.join(",") };
+};
+
+scwin.btn_group_onclick = function() {
+	scwin.ret = grd_main.groupby({ sortIndex: ["Region"], sortOrder: [1] });
+};
+
+scwin.btn_add_onclick = function() {
+	scwin.ret = grd_main.addColumn({ id: "Price", header: "단가", width: 90, defaultValue: "0" });
+};
+
+scwin.btn_remove_onclick = function() {
+	scwin.ret = grd_main.removeColumn("Product");
+};
+
+scwin.btn_removegroup_onclick = function() {
+	scwin.ret = grd_main.removeColumn("Region", { removeDataColumn: true });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btn_group" style="width:130px;height:30px;" ev:onclick="scwin.btn_group_onclick">
+			<xf:label><![CDATA[groupby Region]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_add" style="width:130px;height:30px;" ev:onclick="scwin.btn_add_onclick">
+			<xf:label><![CDATA[컬럼추가(유지)]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_remove" style="width:140px;height:30px;" ev:onclick="scwin.btn_remove_onclick">
+			<xf:label><![CDATA[Product제거(유지)]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_removegroup" style="width:140px;height:30px;" ev:onclick="scwin.btn_removegroup_onclick">
+			<xf:label><![CDATA[Region제거(해제)]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="grd_main" dataList="data:dataList1" style="width:600px;height:220px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="hd_Region" value="지역" width="120" displayMode="label"></w2:column>
+					<w2:column id="hd_Product" value="제품" width="120" displayMode="label"></w2:column>
+					<w2:column id="hd_Qty" value="수량" width="120" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="Region" width="120"></w2:column>
+					<w2:column id="Product" width="120"></w2:column>
+					<w2:column id="Qty" width="120"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

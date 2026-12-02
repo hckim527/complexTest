@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R1(WSQ-6412) gridView expr dataset 집계 함수(getSum/getAvg/getCount/getMax/getMin/getCaseSum): 셀 값 변경 시 전 행 재계산. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R1.xml 의 gridView 구성·데이터·"row0 수량 변경"(999)만 사용, getAvg/getCount/getMax/getMin 은 c_stat 컬럼 expr 로 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="dept" name="부서" dataType="text"></w2:column>
+						<w2:column id="type" name="구분" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="number"></w2:column>
+						<w2:column id="amount" name="금액" dataType="number"></w2:column>
+						<w2:column id="c_sumqty" name="총수량" dataType="text"></w2:column>
+						<w2:column id="c_ratio" name="금액비중" dataType="text"></w2:column>
+						<w2:column id="c_casesum" name="A구분합" dataType="text"></w2:column>
+						<w2:column id="c_stat" name="평균/건수/최대/최소" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ dept: "A", type: "A", qty: 10, amount: 1000 },
+		{ dept: "A", type: "B", qty: 20, amount: 2000 },
+		{ dept: "B", type: "A", qty: 30, amount: 3000 },
+		{ dept: "B", type: "B", qty: 40, amount: 4000 }
+	]);
+};
+
+scwin.btn_change_onclick = function() {
+	dlt1.setCellData(0, "qty", 999);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:900px;height:130px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h_dept" value="부서" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_type" value="구분" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_qty" value="수량" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_amount" value="금액" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_sumqty" value="총수량(getSum)" width="120" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_ratio" value="금액비중%" width="100" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_casesum" value="A구분합(getCaseSum)" width="150" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_stat" value="평균/건수/최대/최소" width="200" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="dept" width="60" inputType="text"></w2:column>
+					<w2:column id="type" width="60" inputType="text"></w2:column>
+					<w2:column id="qty" width="70" inputType="text"></w2:column>
+					<w2:column id="amount" width="80" inputType="text"></w2:column>
+					<w2:column id="c_sumqty" width="120" inputType="text" expr="getSum('qty')"></w2:column>
+					<w2:column id="c_ratio" width="100" inputType="text" expr="iif(getSum('amount')>0, Math.round(amount*100/getSum('amount')), 0)"></w2:column>
+					<w2:column id="c_casesum" width="150" inputType="text" expr="getCaseSum('amount','type','==A')"></w2:column>
+					<w2:column id="c_stat" width="200" inputType="text" expr="getAvg('amount')+'/'+getCount('qty')+'/'+getMax('qty')+'/'+getMin('qty')"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_change" outerDiv="false" style="width:200px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_change_onclick">
+			<xf:label><![CDATA[row0 수량 변경(999)]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

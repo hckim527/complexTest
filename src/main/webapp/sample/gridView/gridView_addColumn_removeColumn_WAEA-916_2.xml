@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-916(WSQ-6411) addColumn 으로 "동적1" 추가 → 마지막 컬럼 인덱스로 removeColumn → 입력한 컬럼 id(COL1)로 removeColumn 시 인스턴스·데이터 유지한 채 헤더/본문 컬럼 변경. 12월 수동요건 1702R -->
+<!-- 첨부: engine.xml 의 gridView 구성·컬럼 추가/마지막 컬럼 제거/ID로 제거 버튼만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection>
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="COL1" name="Name" dataType="text"></w2:column>
+						<w2:column id="COL2" name="Value" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.ret = null;
+
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ COL1: "item1", COL2: "val1" },
+		{ COL1: "item2", COL2: "val2" },
+		{ COL1: "item3", COL2: "val3" }
+	]);
+};
+
+// ret: API 반환값, len: oneRowDataLength, dlCols: dataList 컬럼 id, row0: dataList 0행 값
+scwin.getInfo = function() {
+	var cols = [], row0 = [];
+	for (var i = 0; i < dataList1.getTotalCol(); i++) {
+		cols.push(dataList1.getColumnID(i));
+		row0.push(dataList1.getCellData(0, cols[i]));
+	}
+	return { ret: scwin.ret, len: grd_main.oneRowDataLength, dlCols: cols.join(","), row0: row0.join(",") };
+};
+
+scwin.btn_addCol_onclick = function() {
+	scwin.ret = grd_main.addColumn({ id: "DYN1", header: "동적1", width: 130 });
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		dataList1.setCellData(i, "DYN1", "e1-" + i);
+	}
+};
+
+scwin.btn_removeCol_onclick = function() {
+	scwin.ret = grd_main.removeColumn(grd_main.oneRowDataLength - 1);
+};
+
+scwin.btn_removeById_onclick = function() {
+	scwin.ret = grd_main.removeColumn(ipt_colId.getValue());
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btn_addCol" style="width:120px;height:30px;" ev:onclick="scwin.btn_addCol_onclick">
+			<xf:label><![CDATA[컬럼 추가]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_removeCol" style="width:140px;height:30px;" ev:onclick="scwin.btn_removeCol_onclick">
+			<xf:label><![CDATA[마지막 컬럼 제거]]></xf:label>
+		</xf:trigger>
+		<xf:input id="ipt_colId" style="width:110px;height:28px;"></xf:input>
+		<xf:trigger type="button" id="btn_removeById" style="width:120px;height:30px;" ev:onclick="scwin.btn_removeById_onclick">
+			<xf:label><![CDATA[ID로 제거]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="grd_main" dataList="data:dataList1" style="width:600px;height:120px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="hd_COL1" value="Name" width="200" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="hd_COL2" value="Value" width="200" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="COL1" width="200" inputType="text"></w2:column>
+					<w2:column id="COL2" width="200" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R2(WSQ-6412) gridView expr 행상태(rowtype)·현재행(currow) 노출: 정상→수정→삽입→삭제 전이 시 재평가. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R2.xml 의 gridView 구성·데이터·row0 수정/행 삽입/row2 삭제 버튼만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="id" name="ID" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="number"></w2:column>
+						<w2:column id="c_rowtype" name="행상태" dataType="text"></w2:column>
+						<w2:column id="c_currow" name="순번" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ id: "P1", qty: 10 },
+		{ id: "P2", qty: 20 },
+		{ id: "P3", qty: 30 },
+		{ id: "P4", qty: 40 }
+	]);
+};
+
+scwin.btn_edit_onclick = function() {
+	dlt1.setCellData(0, "qty", 999);
+};
+
+scwin.btn_insert_onclick = function() {
+	var idx = dlt1.insertRow();
+	dlt1.setCellData(idx, "id", "NEW");
+};
+
+scwin.btn_delete_onclick = function() {
+	dlt1.deleteRow(2);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:440px;height:150px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h_id" value="ID" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_qty" value="수량" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_rowtype" value="행상태(rowtype)" width="140" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_currow" value="순번(currow)" width="120" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="id" width="80" inputType="text"></w2:column>
+					<w2:column id="qty" width="80" inputType="text"></w2:column>
+					<w2:column id="c_rowtype" width="140" inputType="text" expr="decode(rowtype,0,'정상',1,'수정',2,'삽입',3,'삭제','기타')"></w2:column>
+					<w2:column id="c_currow" width="120" inputType="text" expr="currow+1"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_edit" outerDiv="false" style="width:120px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_edit_onclick">
+			<xf:label><![CDATA[row0 수정]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_insert" outerDiv="false" style="width:120px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_insert_onclick">
+			<xf:label><![CDATA[행 삽입]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_delete" outerDiv="false" style="width:120px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_delete_onclick">
+			<xf:label><![CDATA[row2 삭제]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

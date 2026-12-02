@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R6(WSQ-6412) gridView 카드형(다중 body행) 동적 컬럼: 증분 addColumn/removeColumn 거부(false)·setColumns 단일행 재구성(중복 없음)·재구성 후 addColumn 동작·데이터 보존. 12월 수동요건 1702R. 카드형 거부는 가이드(addColumn/removeColumn)에 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R6.xml 의 카드형 gridView 구성·데이터만 사용(첨부의 email colSpan=2 는 2행이 헤더 3칸을 넘어 phone 이 그려지지 않아 colSpan 제거), 자가검증 단계는 버튼 3개로 분리 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="no" name="No" dataType="text"></w2:column>
+						<w2:column id="name" name="이름" dataType="text"></w2:column>
+						<w2:column id="dept" name="부서" dataType="text"></w2:column>
+						<w2:column id="email" name="이메일" dataType="text"></w2:column>
+						<w2:column id="phone" name="전화" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ret = {};
+
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ no: "1", name: "홍길동", dept: "개발", email: "hong@x.com", phone: "010-1111" },
+		{ no: "2", name: "김철수", dept: "기획", email: "kim@x.com", phone: "010-2222" }
+	]);
+};
+
+scwin.btn_incr_onclick = function() {
+	scwin.ret.add = grd1.addColumn({ id: "newcol", header: "신규", width: 80 });
+	scwin.ret.remove = grd1.removeColumn("phone");
+};
+
+scwin.btn_setColumns_onclick = function() {
+	scwin.ret.setColumns = grd1.setColumns(["no", "name", "dept", "email", "phone", "newx"]);
+};
+
+scwin.btn_add_onclick = function() {
+	scwin.ret.add2 = grd1.addColumn({ id: "extra", header: "추가", width: 80 });
+};
+
+scwin.getResult = function() {
+	return { ret: scwin.ret, name0: dlt1.getCellData(0, "name"), email1: dlt1.getCellData(1, "email") };
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:640px;height:160px;" defaultCellHeight="22">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h_no" value="No" width="50" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_name" value="이름" width="100" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_dept" value="부서" width="100" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="no" width="50" inputType="text" rowSpan="2"></w2:column>
+					<w2:column id="name" width="100" inputType="text"></w2:column>
+					<w2:column id="dept" width="100" inputType="text"></w2:column>
+				</w2:row>
+				<w2:row>
+					<w2:column id="email" width="100" inputType="text"></w2:column>
+					<w2:column id="phone" width="100" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_incr" outerDiv="false" style="width:200px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_incr_onclick">
+			<xf:label><![CDATA[증분 addColumn/removeColumn]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_setColumns" outerDiv="false" style="width:120px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_setColumns_onclick">
+			<xf:label><![CDATA[setColumns]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_add" outerDiv="false" style="width:120px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_add_onclick">
+			<xf:label><![CDATA[addColumn]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

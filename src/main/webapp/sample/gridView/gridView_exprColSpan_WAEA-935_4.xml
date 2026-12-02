@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R3(WSQ-6412) gridView exprColSpan 행 종류별 동적 가로 병합(HEADER 8칸·SUBSUM 4칸·DATA 병합 없음), 행 종류 변경 시 재산정·복원. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R3.xml 의 gridView 구성·데이터만 사용, 자가검증의 row2 HEADER 전이/DATA 복원은 버튼으로 분리 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="type" name="행종류" dataType="text"></w2:column>
+						<w2:column id="c0" name="C0" dataType="text"></w2:column>
+						<w2:column id="c1" name="C1" dataType="text"></w2:column>
+						<w2:column id="c2" name="C2" dataType="text"></w2:column>
+						<w2:column id="c3" name="C3" dataType="text"></w2:column>
+						<w2:column id="c4" name="C4" dataType="text"></w2:column>
+						<w2:column id="c5" name="기본급" dataType="number"></w2:column>
+						<w2:column id="c6" name="상여" dataType="number"></w2:column>
+						<w2:column id="c7" name="합계" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ type: "HEADER", c0: "2026년 1분기 급여명세서", c1: "", c2: "", c3: "", c4: "", c5: 0, c6: 0, c7: 0 },
+		{ type: "DATA", c0: "1", c1: "홍길동", c2: "개발", c3: "과장", c4: "2020", c5: 300, c6: 50, c7: 350 },
+		{ type: "DATA", c0: "2", c1: "김철수", c2: "개발", c3: "대리", c4: "2022", c5: 250, c6: 30, c7: 280 },
+		{ type: "SUBSUM", c0: "개발 소계", c1: "", c2: "", c3: "", c4: "", c5: 550, c6: 80, c7: 630 }
+	]);
+};
+
+scwin.btn_header_onclick = function() {
+	dlt1.setCellData(2, "type", "HEADER");
+};
+
+scwin.btn_data_onclick = function() {
+	dlt1.setCellData(2, "type", "DATA");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:660px;height:130px;" defaultCellHeight="22">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h0" value="구분" width="180" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h1" value="이름" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h2" value="부서" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h3" value="직급" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h4" value="입사" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h5" value="기본급" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h6" value="상여" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h7" value="합계" width="70" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="c0" width="180" inputType="text" exprColSpan="type=='HEADER' ? 8 : (type=='SUBSUM' ? 4 : 1)" exprBackground="type=='HEADER' ? '#003366' : '#ffffff'" exprColor="type=='HEADER' ? '#ffffff' : '#000000'"></w2:column>
+					<w2:column id="c1" width="70" inputType="text"></w2:column>
+					<w2:column id="c2" width="60" inputType="text"></w2:column>
+					<w2:column id="c3" width="60" inputType="text"></w2:column>
+					<w2:column id="c4" width="60" inputType="text"></w2:column>
+					<w2:column id="c5" width="70" inputType="text"></w2:column>
+					<w2:column id="c6" width="60" inputType="text"></w2:column>
+					<w2:column id="c7" width="70" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:anchor id="btn_header" outerDiv="false" style="width:160px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_header_onclick">
+			<xf:label><![CDATA[row2 → HEADER]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_data" outerDiv="false" style="width:160px;height:23px;margin-top:8px;" ev:onclick="scwin.btn_data_onclick">
+			<xf:label><![CDATA[row2 → DATA]]></xf:label>
+		</w2:anchor>
+	</body>
+</html>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R4(WSQ-6412) gridView exprTooltip 행별 셀 툴팁(title) + 경미1 폰트 expr(exprStyle 인라인·exprCssClass 클래스). 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R4.xml 의 gridView 구성·데이터·등급 클래스만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<style type="text/css"><![CDATA[
+.grade_a { font-weight: bold; color: #1565c0; }
+.grade_b { color: #757575; }
+]]></style>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="product" name="제품" dataType="text"></w2:column>
+						<w2:column id="grade" name="등급" dataType="text"></w2:column>
+						<w2:column id="amount" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt1.setJSON([
+		{ product: "노트북", grade: "A", amount: 3500 },
+		{ product: "마우스", grade: "B", amount: 800 },
+		{ product: "모니터", grade: "A", amount: 4200 },
+		{ product: "키보드", grade: "B", amount: 1200 }
+	]);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd1" dataList="data:dlt1" style="width:560px;height:130px;" defaultCellHeight="20">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h_product" value="제품(exprCssClass)" width="150" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_grade" value="등급" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_tip" value="금액" width="150" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_style" value="강조(exprStyle)" width="160" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="product" width="150" inputType="text" exprCssClass="iif(grade=='A','grade_a','grade_b')"></w2:column>
+					<w2:column id="grade" width="70" inputType="text"></w2:column>
+					<w2:column id="c_tip" width="150" inputType="text" expr="amount" exprTooltip="'금액:'+amount+'원/등급'+grade"></w2:column>
+					<w2:column id="c_style" width="160" inputType="text" expr="iif(amount&gt;=3000,'고가','일반')" exprStyle="iif(amount&gt;=3000,'font-weight:bold;color:#c00','font-style:italic')"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

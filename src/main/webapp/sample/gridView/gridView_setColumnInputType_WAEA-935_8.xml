@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-935 R7(WSQ-6412) gridView setColumnInputType(col,inputType,options) 런타임 컬럼 타입 전환: text 18개 컬럼 → 18종 inputType 전환 후 text 초기화. 12월 수동요건 1702R. 정식 API 가이드 없음 → 기대값은 1702R 실측 기준 -->
+<!-- 첨부: 20260625_WAEA_935_R7.xml 의 컬럼·전환 옵션·데이터(100행)·custom typeGetter 만 사용, 이미지는 btn_search.png 대신 기존 /cm/images/base/ico_search.svg -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="c_text" dataType="text"></w2:column>
+						<w2:column id="c_link" dataType="text"></w2:column>
+						<w2:column id="c_checkbox" dataType="text"></w2:column>
+						<w2:column id="c_button" dataType="text"></w2:column>
+						<w2:column id="c_image" dataType="text"></w2:column>
+						<w2:column id="c_radio" dataType="text"></w2:column>
+						<w2:column id="c_select" dataType="text"></w2:column>
+						<w2:column id="c_calendar" dataType="text"></w2:column>
+						<w2:column id="c_expression" dataType="text"></w2:column>
+						<w2:column id="c_textarea" dataType="text"></w2:column>
+						<w2:column id="c_textImage" dataType="text"></w2:column>
+						<w2:column id="c_checkcombo" dataType="text"></w2:column>
+						<w2:column id="c_autocomplete" dataType="text"></w2:column>
+						<w2:column id="c_spinner" dataType="text"></w2:column>
+						<w2:column id="c_drilldown" dataType="text"></w2:column>
+						<w2:column id="c_bar" dataType="text"></w2:column>
+						<w2:column id="c_secret" dataType="text"></w2:column>
+						<w2:column id="c_custom" dataType="text"></w2:column>
+						<w2:column id="c_depth" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_code">
+					<w2:columnInfo>
+						<w2:column id="value" dataType="text"></w2:column>
+						<w2:column id="label" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.IMG = "/cm/images/base/ico_search.svg";
+scwin.CODE = { nodeset: "data:dlt_code", label: "label", value: "value" };
+scwin.COLS = [
+	{ id: "c_text", type: "text", opt: {} },
+	{ id: "c_link", type: "link", opt: {} },
+	{ id: "c_checkbox", type: "checkbox", opt: {} },
+	{ id: "c_button", type: "button", opt: {} },
+	{ id: "c_image", type: "image", opt: { imageSrc: scwin.IMG } },
+	{ id: "c_radio", type: "radio", opt: {} },
+	{ id: "c_select", type: "select", opt: scwin.CODE },
+	{ id: "c_calendar", type: "calendar", opt: {} },
+	{ id: "c_expression", type: "expression", opt: { expression: "SUM('c_bar')" } },
+	{ id: "c_textarea", type: "textarea", opt: {} },
+	{ id: "c_textImage", type: "textImage", opt: { imageSrc: scwin.IMG, embeddedInput: "true" } },
+	{ id: "c_checkcombo", type: "checkcombobox", opt: scwin.CODE },
+	{ id: "c_autocomplete", type: "autoComplete", opt: scwin.CODE },
+	{ id: "c_spinner", type: "spinner", opt: {} },
+	{ id: "c_drilldown", type: "drilldown", opt: { depthColumn: "c_depth", showDepth: 1 } },
+	{ id: "c_bar", type: "bar", opt: { barMax: "100", barColor: "#2e7d32" } },
+	{ id: "c_secret", type: "secret", opt: {} },
+	{ id: "c_custom", type: "custom", opt: { typeGetter: "scwin.cellTypeGetter" } }
+];
+scwin.ret = {};
+
+scwin.onpageload = function() {
+	dlt_code.setJSON([
+		{ value: "A", label: "승인" },
+		{ value: "B", label: "반려" },
+		{ value: "C", label: "보류" }
+	]);
+	var codes = ["A", "B", "C"];
+	var rows = [];
+	for (var r = 0; r < 100; r++) {
+		var depth = (r % 5 === 0) ? 0 : 1;
+		rows.push({
+			c_text: "텍스트" + r, c_link: "링크" + r, c_checkbox: (r % 2 === 0) ? "Y" : "N", c_button: "버튼", c_image: "",
+			c_radio: (r % 2 === 0) ? "Y" : "N", c_select: codes[r % 3], c_calendar: "20260625", c_expression: "10",
+			c_textarea: "여러줄 텍스트 " + r, c_textImage: "검색", c_checkcombo: codes[r % 3], c_autocomplete: codes[r % 3],
+			c_spinner: String(10 + (r % 90)), c_drilldown: (depth === 0) ? ("그룹 " + r) : ("항목 " + r),
+			c_bar: String((r * 7) % 100 + 1), c_secret: "비밀" + r, c_custom: "커스텀" + r, c_depth: String(depth)
+		});
+	}
+	dlt1.setJSON(rows);
+};
+
+// custom 셀 타입: 짝수 행 link, 홀수 행 text
+scwin.cellTypeGetter = function(info) {
+	var type = (info.rowIndex % 2 === 0) ? "link" : "text";
+	return { id: "ct_" + info.colIndex + "_" + info.rowIndex + "_" + type, inputType: type, options: {} };
+};
+
+scwin.btn_convert_onclick = function() {
+	for (var i = 0; i < scwin.COLS.length; i++) {
+		scwin.ret[scwin.COLS[i].id] = grd1.setColumnInputType(scwin.COLS[i].id, scwin.COLS[i].type, scwin.COLS[i].opt);
+	}
+};
+
+scwin.btn_reset_onclick = function() {
+	for (var i = 0; i < scwin.COLS.length; i++) {
+		grd1.setColumnInputType(scwin.COLS[i].id, "text");
+	}
+};
+
+// 컬럼별 setColumnInputType 반환값과 getColumnType 값
+scwin.getResult = function() {
+	var types = {};
+	for (var i = 0; i < scwin.COLS.length; i++) {
+		types[scwin.COLS[i].id] = grd1.getColumnType(scwin.COLS[i].id);
+	}
+	return { ret: scwin.ret, types: types };
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:anchor id="btn_convert" outerDiv="false" style="width:160px;height:23px;margin-bottom:6px;" ev:onclick="scwin.btn_convert_onclick">
+			<xf:label><![CDATA[inputType 전환]]></xf:label>
+		</w2:anchor>
+		<w2:anchor id="btn_reset" outerDiv="false" style="width:140px;height:23px;margin-bottom:6px;" ev:onclick="scwin.btn_reset_onclick">
+			<xf:label><![CDATA[초기화(text)]]></xf:label>
+		</w2:anchor>
+		<w2:gridView id="grd1" dataList="data:dlt1" rowNumVisible="true" style="width:1260px;height:130px;" defaultCellHeight="22">
+			<w2:header>
+				<w2:row>
+					<w2:column id="h_text" value="text" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_link" value="link" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_checkbox" value="checkbox" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_button" value="button" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_image" value="image" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_radio" value="radio" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_select" value="select" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_calendar" value="calendar" width="90" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_expression" value="expression" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_textarea" value="textarea" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_textImage" value="textImage" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_checkcombo" value="checkcombobox" width="90" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_autocomplete" value="autoComplete" width="90" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_spinner" value="spinner" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_drilldown" value="drilldown" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_bar" value="bar" width="80" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_secret" value="secret" width="60" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="h_custom" value="custom" width="70" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody>
+				<w2:row>
+					<w2:column id="c_text" width="70" inputType="text"></w2:column>
+					<w2:column id="c_link" width="60" inputType="text"></w2:column>
+					<w2:column id="c_checkbox" width="70" inputType="text"></w2:column>
+					<w2:column id="c_button" width="60" inputType="text"></w2:column>
+					<w2:column id="c_image" width="60" inputType="text"></w2:column>
+					<w2:column id="c_radio" width="60" inputType="text"></w2:column>
+					<w2:column id="c_select" width="70" inputType="text"></w2:column>
+					<w2:column id="c_calendar" width="90" inputType="text"></w2:column>
+					<w2:column id="c_expression" width="80" inputType="text"></w2:column>
+					<w2:column id="c_textarea" width="70" inputType="text"></w2:column>
+					<w2:column id="c_textImage" width="80" inputType="text"></w2:column>
+					<w2:column id="c_checkcombo" width="90" inputType="text"></w2:column>
+					<w2:column id="c_autocomplete" width="90" inputType="text"></w2:column>
+					<w2:column id="c_spinner" width="60" inputType="text"></w2:column>
+					<w2:column id="c_drilldown" width="70" inputType="text"></w2:column>
+					<w2:column id="c_bar" width="80" inputType="text"></w2:column>
+					<w2:column id="c_secret" width="60" inputType="text"></w2:column>
+					<w2:column id="c_custom" width="70" inputType="text"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>
