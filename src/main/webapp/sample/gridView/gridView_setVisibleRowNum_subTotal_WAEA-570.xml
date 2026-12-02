@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-570(WSQ-6273) subTotal 이 있는 gridView 에서 setVisibleRowNum 실행 시 subTotal 행을 제외한 데이터 행 수로 표시. 12월 수동요건 1702R -->
+<!-- 첨부: gridView_setVisibleRowNum_WAEA-570_(WSQ-6273).xml 의 gridView·subTotal 구성과 데이터 11행(gridView1), 원 Jira 20260211_setVisibleRowNum_test.xml 의 visibleRowNumFix·fixHeight·col1 subTotal 구성과 데이터 23행(gridView2, 6→20 증가 시 subTotal 만 출력 현상)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[A]]></col1><col2><![CDATA[11]]></col2><col3><![CDATA[하나]]></col3></w2:row>
+						<w2:row><col1><![CDATA[B]]></col1><col2><![CDATA[22]]></col2><col3><![CDATA[둘]]></col3></w2:row>
+						<w2:row><col1><![CDATA[C]]></col1><col2><![CDATA[33]]></col2><col3><![CDATA[셋]]></col3></w2:row>
+						<w2:row><col1><![CDATA[D]]></col1><col2><![CDATA[44]]></col2></w2:row>
+						<w2:row><col1><![CDATA[E]]></col1><col2><![CDATA[55]]></col2></w2:row>
+						<w2:row><col1><![CDATA[F]]></col1><col2><![CDATA[66]]></col2></w2:row>
+						<w2:row><col1><![CDATA[G]]></col1><col2><![CDATA[77]]></col2></w2:row>
+						<w2:row><col2><![CDATA[88]]></col2></w2:row>
+						<w2:row><col2><![CDATA[99]]></col2></w2:row>
+						<w2:row><col2><![CDATA[1010]]></col2></w2:row>
+						<w2:row><col2><![CDATA[1111]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var c1 = "A,A,B,B,C,D,D,D,F,G,H,O,H,R,H,I,H,H,I,I,I,I,J".split(",");
+	var arr = [];
+	for (var i = 0; i < c1.length; i++) arr.push({ col1: c1[i], col2: String(i + 1) });
+	dataList2.setJSON(arr);
+};
+
+// 화면(dataLayer)에 완전히 보이는 데이터 행·subTotal 행 수
+scwin.getVisibleInfo = function(gridId) {
+	var grid = $p.getComponentById(gridId || "gridView1");
+	var layer = document.getElementById(grid.id + "_dataLayer").getBoundingClientRect();
+	var trs = document.getElementById(grid.id).querySelectorAll("tbody tr");
+	var data = 0, sub = 0;
+	for (var i = 0; i < trs.length; i++) {
+		var r = trs[i].getBoundingClientRect();
+		if (r.height <= 0 || r.top < layer.top - 1 || r.bottom > layer.bottom + 1) continue;
+		if (trs[i].getAttribute("data-subtotal") != null) sub++;
+		else if (trs[i].classList.contains("grid_body_row")) data++;
+	}
+	return { dataRows: data, subTotalRows: sub };
+};
+
+scwin.trigger1_onclick = function(e) {
+	gridView1.setVisibleRowNum(Number(input1.getValue()));
+};
+
+scwin.trigger2_onclick = function(e) {
+	gridView2.setVisibleRowNum(Number(input1.getValue()));
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="gridView1" style="width:500px;height:150px;" defaultCellHeight="20" initFixedHeightByRowNum="true" dataList="data:dataList1">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column width="70" inputType="text" id="column3" value="name1"></w2:column>
+					<w2:column width="70" inputType="text" id="column2" value="name2"></w2:column>
+					<w2:column width="70" inputType="text" id="column1" value="name3"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column width="70" inputType="text" id="col1"></w2:column>
+					<w2:column width="70" inputType="text" id="col2"></w2:column>
+					<w2:column width="70" inputType="text" id="col3"></w2:column>
+				</w2:row>
+			</w2:gBody>
+			<w2:subTotal targetColumnID="col2" id="subTotal1">
+				<w2:row id="row3">
+					<w2:column width="70" inputType="text" id="column9"></w2:column>
+					<w2:column width="70" inputType="text" id="column8"></w2:column>
+					<w2:column width="70" inputType="text" id="column7"></w2:column>
+				</w2:row>
+			</w2:subTotal>
+		</w2:gridView>
+		<xf:input id="input1" style="width:144px;height:21px;"></xf:input>
+		<xf:trigger type="button" id="trigger1" style="width:146px;height:23px;" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[setVisibleRowNum]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="trigger2" style="width:146px;height:23px;" ev:onclick="scwin.trigger2_onclick">
+			<xf:label><![CDATA[gridView2 setVisibleRowNum]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="gridView2" style="width:365px;height:310px;" dataList="data:dataList2" visibleRowNum="6" visibleRowNumFix="true" fixHeight="true">
+			<w2:header id="header2">
+				<w2:row id="row4">
+					<w2:column width="70" inputType="text" id="column4" value="name1"></w2:column>
+					<w2:column width="70" inputType="text" id="column5" value="name2"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2">
+				<w2:row id="row5">
+					<w2:column width="70" inputType="text" id="col1"></w2:column>
+					<w2:column width="70" inputType="text" id="col2"></w2:column>
+				</w2:row>
+			</w2:gBody>
+			<w2:subTotal targetColumnID="col1" id="subTotal2">
+				<w2:row id="row6">
+					<w2:column width="70" inputType="text" id="column10"></w2:column>
+					<w2:column width="70" inputType="expression" id="column11" expression="SUM('col2')"></w2:column>
+				</w2:row>
+			</w2:subTotal>
+		</w2:gridView>
+	</body>
+</html>

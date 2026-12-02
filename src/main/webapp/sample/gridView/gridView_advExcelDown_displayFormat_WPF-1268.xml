@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-1268 (WSQ-1399) advancedExcelDownload useStyle·useDataFormat 설정 시 number Column displayFormat 적용 · 확인 버전 12월 1702R -->
+		<!-- 첨부: download_displayFormat_WPF-1268_(WSQ-1399).xml·_NoDisplayformat.xml 의 gridView 구성·다운로드 옵션만 사용(두 화면을 gridView 2개로 합침) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="text" dataType="text"></w2:column>
+						<w2:column id="col2" name="number" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	dataList1.setJSON([{ "col1": "0001", "col2": "1234567.123" }]);
+};
+
+scwin.download = function(grid) {
+	grid.advancedExcelDownload({
+		"fileName": "test.xlsx",
+		"type": "1",
+		"startRowIndex": 4,
+		"useDataFormat": true,
+		"useStyle": true
+	});
+};
+
+// gridView1 = displayFormat="#,##0.00"
+scwin.btn_down1_onclick = function(e) {
+	scwin.download(gridView1);
+};
+
+// gridView2 = displayFormat 없음
+scwin.btn_down2_onclick = function(e) {
+	scwin.download(gridView2);
+};
+
+// 화면 표시값(gridView1 / gridView2)
+scwin.getResult = function() {
+	return gridView1.getCellDisplayData(0, "col2") + "/" + gridView2.getCellDisplayData(0, "col2");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView dataList="data:dataList1" scrollByColumn="false" id="gridView1" style="position:absolute;left:20px;top:10px;width:250px;height:100px;" fixedColumnWithHidden="true" useShiftKey="false" rowStatusVisible="true">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="column1" style="height:20px" inputType="text" width="70" displayMode="label" value="text"></w2:column>
+					<w2:column id="column2" style="height:20px" inputType="text" width="140" displayMode="label" value="number"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="col1" style="height:20px" inputType="text" width="70" displayMode="label"></w2:column>
+					<w2:column id="col2" style="height:20px" inputType="text" dataType="number" width="140" displayMode="label" displayFormat="#,##0.00"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_down1" style="position:absolute;left:280px;top:10px;width:200px;height:28px;" ev:onclick="scwin.btn_down1_onclick">
+			<xf:label><![CDATA[excel Down (displayFormat)]]></xf:label>
+		</xf:trigger>
+		<w2:gridView dataList="data:dataList1" scrollByColumn="false" id="gridView2" style="position:absolute;left:20px;top:120px;width:250px;height:100px;" fixedColumnWithHidden="true" useShiftKey="false" rowStatusVisible="true">
+			<w2:header id="header2">
+				<w2:row id="row3">
+					<w2:column id="column3" style="height:20px" inputType="text" width="70" displayMode="label" value="text"></w2:column>
+					<w2:column id="column4" style="height:20px" inputType="text" width="140" displayMode="label" value="number"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2">
+				<w2:row id="row4">
+					<w2:column id="col1" style="height:20px" inputType="text" width="70" displayMode="label"></w2:column>
+					<w2:column id="col2" style="height:20px" inputType="text" dataType="number" width="140" displayMode="label" displayFormat=""></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_down2" style="position:absolute;left:280px;top:120px;width:200px;height:28px;" ev:onclick="scwin.btn_down2_onclick">
+			<xf:label><![CDATA[excel Down (displayFormat 없음)]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>

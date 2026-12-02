@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<w2:mfeSubmission>
+			<w2:mfeClient id="mfec_popup" channelId="ch_order_detail" ref="data:json,dma_order_request" topic="ORDER_DETAIL"
+				context="popup" contextUrl="/sample/Submission/Submission_mfeClient_context_WAEA-674_sub2.xml"
+				ev:onrequest="scwin.mfec_onrequest" ev:onerror="scwin.mfec_onerror" ev:onresponse="scwin.mfec_onresponse" ev:onresponseerror="scwin.mfec_onresponseerror" ev:onresponseall="scwin.mfec_onresponseall">
+			</w2:mfeClient>
+			<w2:mfeClient id="mfec_self" channelId="ch_order_detail" ref="data:json,dma_order_request" topic="ORDER_DETAIL"
+				context="self" contextUrl="/sample/Submission/Submission_mfeClient_context_WAEA-674_sub2.xml"
+				ev:onrequest="scwin.mfec_onrequest" ev:onerror="scwin.mfec_onerror">
+			</w2:mfeClient>
+		</w2:mfeSubmission>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_order_request">
+					<w2:keyInfo>
+						<w2:key id="orderId" name="orderId" dataType="text"></w2:key>
+						<w2:key id="customerName" name="customerName" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_orders">
+					<w2:columnInfo>
+						<w2:column id="orderId" name="orderId" dataType="text"></w2:column>
+						<w2:column id="customerName" name="customerName" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><orderId><![CDATA[ORD-0001]]></orderId><customerName><![CDATA[삼성전자]]></customerName></w2:row>
+						<w2:row><orderId><![CDATA[ORD-0002]]></orderId><customerName><![CDATA[LG전자]]></customerName></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.setSelectedOrder = function() {
+	var row = dlt_orders.getRowJSON(grd_orders.getFocusedRowIndex());
+	dma_order_request.set("orderId", row.orderId);
+	dma_order_request.set("customerName", row.customerName);
+};
+
+// contextOptions 로 팝업 크기·위치(브라우저 중앙) 전달
+scwin.btn_popup_onclick = async function(e) {
+	scwin.setSelectedOrder();
+	var left = Math.round((window.innerWidth - 400) / 2), top = Math.round((window.innerHeight - 200) / 2);
+	mfec_popup.contextOptions = JSON.stringify({ "width": "400px", "height": "200px", "popupName": "주문 상세", "modal": true, "left": left + "px", "top": top + "px" });
+	await $p.executeMfe(mfec_popup);
+};
+
+scwin.btn_self_onclick = async function(e) {
+	scwin.setSelectedOrder();
+	await $p.executeMfe(mfec_self);
+};
+
+scwin.mfec_onrequest = function(message) {
+	$p.top().scwin.log("E1");
+	return message;
+};
+
+scwin.mfec_onerror = function(error) {
+	$p.top().scwin.log("E2");
+};
+
+scwin.mfec_onresponse = function(serverObj, message) {
+	$p.top().scwin.log("E6");
+};
+
+scwin.mfec_onresponseerror = function(errorPacket) {
+	$p.top().scwin.log("E7");
+};
+
+scwin.mfec_onresponseall = function() {
+	$p.top().scwin.log("E8");
+};
+]]></script>
+	</head>
+	<body>
+		<w2:gridView id="grd_orders" dataList="data:dlt_orders" style="width:400px;height:120px;" scrollByColumn="false" readOnly="true">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="h_orderId" inputType="text" value="주문번호" width="150"></w2:column>
+					<w2:column id="h_customerName" inputType="text" value="고객명" width="150"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="orderId" inputType="text" width="150"></w2:column>
+					<w2:column id="customerName" inputType="text" width="150"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger id="btn_popup" type="button" style="width:160px;height:26px;" ev:onclick="scwin.btn_popup_onclick"><xf:label><![CDATA[주문 상세 (Popup 모드)]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_self" type="button" style="width:160px;height:26px;" ev:onclick="scwin.btn_self_onclick"><xf:label><![CDATA[주문 상세 (Self 모드)]]></xf:label></xf:trigger>
+	</body>
+</html>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WESD-1010(WSQ-4955) mergeCells("byrestriccol") 적용 후 세로 스크롤 시 병합 Cell 스타일 유지. 12월 수동요건 1702R -->
+<!-- 첨부: gridView_mergeCells_byrestriccol_WESD-1010_(WSQ-4955)_new.xml 의 gridView 컬럼 구성·mergeCells("byrestriccol") 호출만 사용(대량 고객 데이터는 반복 그룹 데이터로 대체) -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_grid3">
+					<w2:columnInfo>
+						<w2:column id="SUBTTL_NO" name="SUBTTL_NO" dataType="text"></w2:column>
+						<w2:column id="MAT_NM" name="MAT_NM" dataType="text"></w2:column>
+						<w2:column id="DETAIL_FULL2" name="DETAIL_FULL2" dataType="text"></w2:column>
+						<w2:column id="DETAIL_FULL" name="DETAIL_FULL" dataType="text"></w2:column>
+						<w2:column id="MAT_COLOR" name="MAT_COLOR" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var arr = [];
+	for (var g = 0; g < 40; g++) {
+		for (var i = 0; i < 4; i++) {
+			arr.push({ SUBTTL_NO: "NO" + g, MAT_NM: "MAT" + g, DETAIL_FULL2: "DESC" + g + "-" + (i < 2 ? "A" : "B"), DETAIL_FULL: "D" + g, MAT_COLOR: "Color" + i });
+		}
+	}
+	dlt_grid3.setJSON(arr);
+	gridObj3.mergeCells("byrestriccol");
+};
+
+// 화면에 보이는 앞쪽 n 개 Row 의 병합 상태(값^rowSpan, 숨김 Cell=(x))와 병합 Cell 스타일 확인 결과
+scwin.getMergeState = function(n) {
+	var layer = document.getElementById(gridObj3.id + "_dataLayer").getBoundingClientRect();
+	var trs = document.querySelectorAll("#" + gridObj3.id + "_body_tbody tr.grid_body_row");
+	var rows = [], vis = [];
+	for (var i = 0; i < trs.length; i++) {
+		var r = trs[i].getBoundingClientRect();
+		if (r.height > 0 && r.bottom > layer.top + 1 && r.top < layer.bottom) vis.push(trs[i]);
+	}
+	var badHeight = 0, merged = 0;
+	for (var i = 0; i < vis.length; i++) {
+		var tds = vis[i].querySelectorAll("td[data-col_id]");
+		var sig = [];
+		for (var j = 0; j < tds.length; j++) {
+			var cs = getComputedStyle(tds[j]);
+			sig.push(tds[j].innerText + (tds[j].rowSpan > 1 ? "^" + tds[j].rowSpan : "") + (cs.display == "none" ? "(x)" : ""));
+			if (tds[j].rowSpan > 1 && cs.display != "none") {
+				merged++;
+				var sum = 0;
+				for (var k = 0; k < tds[j].rowSpan && i + k < vis.length; k++) sum += vis[i + k].getBoundingClientRect().height;
+				if (i + tds[j].rowSpan <= vis.length && Math.abs(tds[j].getBoundingClientRect().height - sum) > 1) badHeight++;
+				if (cs.verticalAlign != "middle" || cs.visibility != "visible") badHeight++;
+			}
+		}
+		if (i < n) rows.push(sig.join(","));
+	}
+	return { rows: rows, merged: merged, badStyle: badHeight, zoom: document.getElementById(gridObj3.id + "_body_table").style.zoom };
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="gridObj3" dataList="data:dlt_grid3" style="width:700px;height:300px;" rowNumVisible="true" scrollByColumn="false" defaultCellHeight="20" readOnly="true">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column width="70" inputType="text" id="column532" hidden="true"></w2:column>
+					<w2:column width="180" inputType="text" id="column43" value="Material Name"></w2:column>
+					<w2:column width="220" inputType="text" id="column41" value="Mat Desc"></w2:column>
+					<w2:column width="70" inputType="text" id="column603" value="Mat Desc"></w2:column>
+					<w2:column width="70" inputType="text" id="column60343" value="Mat Desc"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column width="70" inputType="text" id="SUBTTL_NO"></w2:column>
+					<w2:column width="180" inputType="text" id="MAT_NM"></w2:column>
+					<w2:column width="220" inputType="text" id="DETAIL_FULL2" escape="false"></w2:column>
+					<w2:column width="70" inputType="text" id="DETAIL_FULL"></w2:column>
+					<w2:column width="100" inputType="text" id="MAT_COLOR"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

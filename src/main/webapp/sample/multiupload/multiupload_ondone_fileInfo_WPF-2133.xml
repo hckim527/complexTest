@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- multiupload(html5_transparent) 파일 2개 업로드 후 ondone 파일 정보(file·localFile·size·key·maxUploadSize) / 원래 Jira WPF-2133 / WSQ-4071 / 확인 12월정기 1702R -->
+<!-- 첨부: upload_html5multi_progress_WPF-2133_(WSQ-4071).xml 의 multiupload(mode=html5_transparent)·ondone 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.multiupload1_ondone = function(data) {
+	var arr = [];
+	for (var i = 0; i < data.length; i++) {
+		arr.push(data[i].file + "|" + data[i].localFile + "|" + data[i].size + "|key=" + (data[i].key ? "Y" : "N") + "|max=" + (data[i].maxUploadSize ? "Y" : "N"));
+	}
+	txa_done.setValue(arr.sort().join("\n"));
+};
+
+scwin.btn_upload_onclick = function(e) {
+	multiupload1.startUpload();
+};
+]]></script>
+	</head>
+	<body>
+		<w2:multiupload id="multiupload1" mode="html5_transparent" uploadButton="" ev:ondone="scwin.multiupload1_ondone" style="width:100px;height:30px;cursor:pointer;"></w2:multiupload>
+		<xf:trigger id="btn_upload" type="button" style="width:100px;height:30px;" ev:onclick="scwin.btn_upload_onclick">
+			<xf:label><![CDATA[업로드]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_done" style="width:700px;height:100px;"></xf:textarea>
+	</body>
+</html>

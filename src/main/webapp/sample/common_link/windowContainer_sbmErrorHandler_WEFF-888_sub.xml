@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- windowContainer_sbmErrorHandler_WEFF-888_main.xml 의 창 화면: errorHandler 지정 submission(processMsg=true) 실행 / 원래 Jira WEFF-888 / WSQ-4325 / 확인 12월정기 1702R -->
+<!-- 첨부: windowContainer_submission_errorHandler_WEFF-888_(WSQ-4325)_sub.xml 의 dataList1·Promise 안 createSubmission(processMsg) 만 사용, config 의 submission/errorHandler 는 submission errorHandler 옵션으로 지정 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.sbmErrorHandler = function(requestDataObj, submissionID) {
+	txa_result.setValue("errorHandler:" + submissionID);
+};
+
+scwin.trigger1_onclick = function(e) {
+	Promise.resolve(true).then(function() {
+		var opt = {
+			id: "sbm_WEFF888",
+			action: "/sample/common_link/windowContainer_sbmErrorHandler_WEFF-888.json",
+			ref: 'data:json,[{"id":"dataList1","key":"dataList1"}]',
+			target: 'data:json,[{"id":"dataList1","key":"dataList1"}]',
+			processMsg: true,
+			mediatype: "application/json",
+			errorHandler: "scwin.sbmErrorHandler"
+		};
+		$p.createSubmission(opt);
+		$p.executeSubmission(opt.id);
+	});
+};
+]]></script>
+	</head>
+	<body>
+		<xf:trigger type="button" id="trigger1" style="width:100px;height:23px;" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[submission]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="width:300px;height:40px;"></xf:textarea>
+	</body>
+</html>

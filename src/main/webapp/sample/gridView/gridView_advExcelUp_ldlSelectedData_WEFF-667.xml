@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: gridView_excel_ldl_WEFF-667_(WSQ-4027).xml 의 select(linkedDataList·selectedData=false) 컬럼 구성·데이터 5행, .json 중 해당 locCd 행만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlEdi">
+					<w2:columnInfo>
+						<w2:column id="locCd" name="Location Code" dataType="text"></w2:column>
+						<w2:column id="fcltyCd" name="Facility Code" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<locCd><![CDATA[CNSHK]]></locCd>
+							<fcltyCd><![CDATA[OFS]]></fcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[INNSA]]></locCd>
+							<fcltyCd><![CDATA[GDL]]></fcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[KRPUS]]></locCd>
+							<fcltyCd><![CDATA[HNC]]></fcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[KRPUS]]></locCd>
+							<fcltyCd><![CDATA[HNH]]></fcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[USLGB]]></locCd>
+							<fcltyCd><![CDATA[UNK]]></fcltyCd>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlAllFclty">
+					<w2:columnInfo>
+						<w2:column id="locCd" name="locCd" dataType="text"></w2:column>
+						<w2:column id="locFcltyCd" name="locFcltyCd" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<locCd><![CDATA[CNSHK]]></locCd>
+							<locFcltyCd><![CDATA[SKU]]></locFcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[INNSA]]></locCd>
+							<locFcltyCd><![CDATA[BMC]]></locFcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[KRPUS]]></locCd>
+							<locFcltyCd><![CDATA[HNC]]></locFcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[KRPUS]]></locCd>
+							<locFcltyCd><![CDATA[HNH]]></locFcltyCd>
+						</w2:row>
+						<w2:row>
+							<locCd><![CDATA[USLGB]]></locCd>
+							<locFcltyCd><![CDATA[TTI]]></locFcltyCd>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:linkedDataList bind="dlAllFclty" id="ldlFclty">
+					<w2:condition type="filter"><![CDATA[]]></w2:condition>
+					<w2:condition type="sort"><![CDATA[]]></w2:condition>
+				</w2:linkedDataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WEFF-667 (WSQ-4027) : linkedDataList selectbox(selectedData="false") 에 아이템에 없는 값을 엑셀 업로드(type 1) 해도 값 유지 (확인 12월정기 1702R)
+scwin.onpageload = function() {
+	ldlFclty.setCondition("filter", "locCd==ref('dlEdi.locCd')");
+};
+// 결과 : dlEdi 의 locCd/fcltyCd 목록
+scwin.getData = function() {
+	return dlEdi.getAllJSON().map(function(r) { return r.locCd + "/" + r.fcltyCd; }).join(",");
+};
+scwin.btn_down_onclick = function(e) {
+	gvEdiList.advancedExcelDownload({ "type" : "1", "fileName" : "test.xlsx" });
+};
+scwin.btn_up_onclick = function(e) {
+	dlEdi.removeAll();
+	gvEdiList.advancedExcelUpload({ "type" : "1", "headerExist" : "1" });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btn_down" style="width:120px;height:30px;" ev:onclick="scwin.btn_down_onclick">
+			<xf:label><![CDATA[엑셀 다운로드]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_up" style="width:120px;height:30px;" ev:onclick="scwin.btn_up_onclick">
+			<xf:label><![CDATA[엑셀 업로드]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="gvEdiList" style="width:300px;height:200px;" dataList="data:dlEdi">
+			<w2:header id="header2" style="">
+				<w2:row id="row3" style="">
+					<w2:column width="100" inputType="text" id="col1" value="Location Code" displayMode="label"></w2:column>
+					<w2:column width="100" inputType="text" id="col2" value="Facility Code" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2" style="">
+				<w2:row id="row4" style="">
+					<w2:column id="locCd" inputType="text" displayMode="label" width="100"></w2:column>
+					<w2:column id="fcltyCd" inputType="select" displayMode="label" selectedData="false" width="100">
+						<w2:choices>
+							<w2:itemset nodeset="data:ldlFclty">
+								<w2:label ref="locFcltyCd"></w2:label>
+								<w2:value ref="locFcltyCd"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

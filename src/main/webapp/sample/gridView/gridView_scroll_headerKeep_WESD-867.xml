@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WESD-867(WSQ-4854) 68번 Row 체크박스 체크 후 세로 스크롤을 위아래로 반복해도 gridView 헤더 유지. 12월 수동요건 1702R -->
+<!-- 첨부: gridview_scroll_grdHeader_WESD-867_(WSQ-4854).xml 의 gridView 구성만 사용(데이터 172행은 스크립트 생성) -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var names = ["대리", "과장", "부장", "사장"];
+	var arr = [];
+	for (var i = 0; i < 172; i++) arr.push({ col1: names[i % 4] });
+	dataList1.setJSON(arr);
+};
+
+// 헤더 Cell(name1)이 gridView 상단에 보이는지: gridView 상단 기준 top, 높이, 표시 여부
+scwin.getHeaderInfo = function() {
+	var grid = document.getElementById(gridView1.id).getBoundingClientRect();
+	var th = document.querySelector("#" + gridView1.id + "_head_table th[data-col_id='column3']");
+	var r = th.getBoundingClientRect();
+	var cs = getComputedStyle(th);
+	return { top: Math.round(r.top - grid.top), height: Math.round(r.height), visible: cs.visibility == "visible" && cs.display != "none" && r.height > 0, text: th.innerText };
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="gridView1" style="height:357px;" checkAllType="false" scrollByColumn="false" showLastRow="true" defaultCellHeight="20"
+			dataList="data:dataList1" useFilterList="true" autoFit="allColumn" useFilterListSync="true" rowNumVisible="true" sortable="true">
+			<w2:header id="header2">
+				<w2:row id="row3">
+					<w2:column width="100" inputType="text" style="height:24px" id="column6" sortable="true"></w2:column>
+					<w2:column width="70" inputType="text" style="height:24px;" id="column3" value="name1" useFilter="true"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2">
+				<w2:row id="row4">
+					<w2:column width="100" inputType="checkbox" style="height:24px" id="col2"></w2:column>
+					<w2:column width="70" inputType="text" id="col1"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

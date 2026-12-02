@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: gridView_aliasDataList_excelUpload_WEFF-754_(WSQ-4102)_sub.xml 의 aliasDataList·item dataList·gridView 구성·업로드 옵션만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:aliasDataList id="aliasDataList1" scope="../dataList1"></w2:aliasDataList>
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[label1]]></col1>
+							<col2><![CDATA[value1]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[label2]]></col1>
+							<col2><![CDATA[value2]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[label3]]></col1>
+							<col2><![CDATA[value3]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[label4]]></col1>
+							<col2><![CDATA[value4]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[label5]]></col1>
+							<col2><![CDATA[value5]]></col2>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WEFF-754 (WSQ-4102) 하위 화면 : aliasDataList1(../dataList1) 바인드 gridView, 엑셀 다운로드·업로드(type 1)
+// 업로드 전 값 변경 : 모든 Row 의 autoComplete(col2)·selectbox(col3) 를 value
+scwin.setAllValue = function(value) {
+	for (var i = 0; i < aliasDataList1.getRowCount(); i++) {
+		aliasDataList1.setCellData(i, "col2", value);
+		aliasDataList1.setCellData(i, "col3", value);
+	}
+};
+scwin.btn_down_onclick = function(e) {
+	gridView1.advancedExcelDownload({ type : "1", fileName : "excel.xlsx" });
+};
+scwin.btn_up_onclick = function(e) {
+	gridView1.advancedExcelUpload({ type : "1", startRowIndex : "0", headerExist : "1" });
+};
+]]></script>
+	</head>
+	<body>
+		<w2:gridView dataList="data:aliasDataList1" defaultCellHeight="20" id="gridView1" style="width:500px;height:150px;">
+			<w2:header id="header1" style="">
+				<w2:row id="row1" style="">
+					<w2:column id="column1" width="70" inputType="text" value="name1" displayMode="label"></w2:column>
+					<w2:column id="column7" width="114" inputType="text" value="autoComplete" displayMode="label"></w2:column>
+					<w2:column id="column5" width="107" inputType="text" value="selectbox" displayMode="label"></w2:column>
+					<w2:column id="column3" width="70" inputType="text" value="name4" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1" style="">
+				<w2:row id="row2" style="">
+					<w2:column id="col1" width="70" inputType="text" displayMode="label"></w2:column>
+					<w2:column id="col2" width="114" inputType="autoComplete" displayMode="label" viewType="icon">
+						<w2:choices>
+							<w2:itemset nodeset="data:dataList1">
+								<w2:label ref="col1"></w2:label>
+								<w2:value ref="col2"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+					<w2:column id="col3" width="107" inputType="select" displayMode="label" viewType="icon">
+						<w2:choices>
+							<w2:itemset nodeset="data:dataList1">
+								<w2:label ref="col1"></w2:label>
+								<w2:value ref="col2"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+					<w2:column id="col4" width="70" inputType="text" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_down" style="width:150px;height:30px;" ev:onclick="scwin.btn_down_onclick">
+			<xf:label><![CDATA[excelDownload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_up" style="width:150px;height:30px;" ev:onclick="scwin.btn_up_onclick">
+			<xf:label><![CDATA[excelUpload]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>

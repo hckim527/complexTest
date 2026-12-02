@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WPF-1348(WSQ-1959) groupbyZone·groupbyFilterBox 의 groupby 관리툴 필터 목록·사용자 필터 비교 대상 목록이 숫자 데이터를 숫자형 정렬(1, 2, …, 10, 100)로 표시. 12월 수동요건 1702R -->
+<!-- 첨부: gridView_GroupByFilterBox_WPF-1348_(WSQ-1959).xml 의 gridView 구성(groupbyZone·groupbyFilterBox top·ongroupby false)과 run 버튼의 groupby 옵션만 사용(5만 행 1~100 랜덤 데이터는 1·2·10·100 자릿수가 섞인 300행 고정 데이터로 대체, 엑셀·입력 필드 미사용) -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="category1" name="category1" dataType="number"></w2:column>
+						<w2:column id="category2" name="category2" dataType="number"></w2:column>
+						<w2:column id="category3" name="category3" dataType="number"></w2:column>
+						<w2:column id="category4" name="category4" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var arr = [];
+	for (var i = 0; i < 300; i++) {
+		arr.push({ category1: (i % 12) + 1, category2: (i % 11) + 1, category3: (i * 37) % 100 + 1, category4: i % 100 + 1 });
+	}
+	dataList1.setJSON(arr);
+};
+
+// groupby 관리툴(groupbyZone 필터 목록) 변경 시 엔진이 groupby 를 직접 실행
+scwin.grid1_ongroupby = function(options) {
+	return false;
+};
+
+scwin.trigger1_onclick = function(e) {
+	grid1.groupby({
+		sortIndex: [0, 1, 2],
+		sortOrder: [1, 0, 1],
+		rowNumHeader: { inputType: "expression", expression: "toggle()+depthStr()+\"    [ \"+count()+\" 건 ]\"", align: "left", colSpan: 9 },
+		rowNumFooter: { colSpan: 7 },
+		filter: { "category1": ["1", "2", "3"], "category2": ["1", "2", "3"] },
+		groupbyFooter: [{ value: "합계" }, { inputType: "expression", expression: "SUM(\"category4\")" }]
+	});
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grid1" dataList="dataList1" rowNumVisible="true" style="width:693px;height:500px;" groupbyZone="true" groupbyFilterBox="true" groupbyFilterBoxLocation="top" ev:ongroupby="scwin.grid1_ongroupby">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="header_category1" style="height:20px" inputType="text" width="100" value="category1"></w2:column>
+					<w2:column id="header_category2" style="height:20px" inputType="text" width="100" value="category2"></w2:column>
+					<w2:column id="header_category3" style="height:20px" inputType="text" width="100" value="category3"></w2:column>
+					<w2:column id="header_category4" style="height:20px" inputType="text" width="100" value="category4"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="category1" style="height:20px" inputType="text" width="100"></w2:column>
+					<w2:column id="category2" style="height:20px" inputType="text" width="100"></w2:column>
+					<w2:column id="category3" style="height:20px" inputType="text" width="100"></w2:column>
+					<w2:column id="category4" style="height:20px" inputType="text" width="100"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger id="trigger1" style="width:150px;height:23px;" type="button" ev:onclick="scwin.trigger1_onclick">
+			<xf:label>run</xf:label>
+		</xf:trigger>
+	</body>
+</html>

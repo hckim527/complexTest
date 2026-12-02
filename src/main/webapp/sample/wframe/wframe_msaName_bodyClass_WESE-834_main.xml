@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WESE-834 (WSQ-5708, 원 샘플 WESE-212 기반), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: WESE-212_All 의 selectbox·openPopup 과 WESE-834 댓글의 tabControl/windowContainer 확인 구성만 사용(site별 config.js·css·msaServer 설정 미사용)
+ * popup·tabControl·windowContainer 에 msaName 을 지정해 화면을 열면 화면 wframe 요소 class 에 msaName 이 추가된다.
+ * class 부여는 msaName 값만으로 동작하므로 config msaServer 는 설정하지 않는다(서버가 없으면 현재 서버 기준으로 로드).
+ */
+scwin.SUB = "/sample/wframe/wframe_msaName_bodyClass_WESE-834_sub.xml";
+
+scwin.btn_popup_onclick = function(e) {
+	var msa = sbx_msa.getValue();
+	$p.openPopup(scwin.SUB, { id: "popup_" + (msa || "none"), type: "wframePopup", width: "400px", height: "200px", modal: false, msaName: msa });
+};
+
+scwin.btn_tab_onclick = function(e) {
+	var msa = sbx_msa.getValue();
+	tabControl1.addTab("tab_" + (msa || "none"), { label: msa || "none" }, { frameMode: "wframe", src: scwin.SUB, msaName: msa });
+	tabControl1.setSelectedTabIndex(tabControl1.getTabCount() - 1);
+};
+
+scwin.btn_win_onclick = function(e) {
+	var msa = sbx_msa.getValue();
+	windowContainer1.createWindow({ title: msa || "none", windowId: "win_" + (msa || "none"), src: scwin.SUB, frameMode: "wframe", msaName: msa });
+};
+]]></script>
+	</head>
+	<body>
+		<xf:select1 id="sbx_msa" appearance="minimal" chooseOption="false" allOption="false" style="width:100px;height:26px;">
+			<xf:choices>
+				<xf:item><xf:label><![CDATA[site1]]></xf:label><xf:value><![CDATA[site1]]></xf:value></xf:item>
+				<xf:item><xf:label><![CDATA[(blank)]]></xf:label><xf:value><![CDATA[]]></xf:value></xf:item>
+			</xf:choices>
+		</xf:select1>
+		<xf:trigger id="btn_popup" type="button" style="width:100px;height:26px;" ev:onclick="scwin.btn_popup_onclick"><xf:label><![CDATA[openPopup]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_tab" type="button" style="width:100px;height:26px;" ev:onclick="scwin.btn_tab_onclick"><xf:label><![CDATA[addTab]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_win" type="button" style="width:110px;height:26px;" ev:onclick="scwin.btn_win_onclick"><xf:label><![CDATA[createWindow]]></xf:label></xf:trigger>
+		<w2:tabControl id="tabControl1" style="position:relative;width:600px;height:180px;" useConfirmMessage="false" confirmTrueAction="exist" confirmFalseAction="new"></w2:tabControl>
+		<w2:windowContainer id="windowContainer1" style="position:relative;width:600px;height:220px;"></w2:windowContainer>
+	</body>
+</html>

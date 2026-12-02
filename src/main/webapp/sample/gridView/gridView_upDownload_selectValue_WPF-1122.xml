@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-1122 (WSQ-429) excel/csv 업·다운로드 시 select Column 은 value 로 출력 · 확인 버전 12월 1702R -->
+		<!-- 첨부: upload,download_value_WPF-1122_(WSQ-429).xml 의 gridView 구성·select Column·다운/업로드 옵션만 사용, 업로드 파일 _csv.csv·_excel.xlsx -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	// Select Column 1행 = Y(value Yes), 3행 = N(value No)
+	dataList1.setJSON([
+		{ "col1": "Test1", "col2": "10", "col3": "11", "col4": "Yes" },
+		{ "col1": "Test2", "col2": "11", "col3": "12", "col4": "" },
+		{ "col1": "Test3", "col2": "12", "col3": "13", "col4": "No" }
+	]);
+};
+
+scwin.btn_excelDown_onclick = function(e) {
+	gridView1.advancedExcelDownload({ "type": "2", "fileName": "excel.xlsx" });
+};
+
+scwin.btn_excelUp_onclick = function(e) {
+	gridView1.advancedExcelUpload({ "type": "2", "startRowIndex": "1" });
+};
+
+scwin.btn_csvDown_onclick = function(e) {
+	gridView1.saveCSV({ "type": "2", "delim": ";", "fileName": "test.csv" });
+};
+
+scwin.btn_csvUp_onclick = function(e) {
+	gridView1.readCSV({ "type": "2", "delim": ";" });
+};
+
+scwin.gridView1_onfilereadend = function(value) {
+	scwin.showResult();
+};
+
+// Row 별 "Select value/표시값" 목록
+scwin.getResult = function() {
+	var arr = [];
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		arr.push(dataList1.getCellData(i, "col4") + "/" + gridView1.getCellDisplayData(i, "col4"));
+	}
+	return arr.join(",");
+};
+
+scwin.showResult = function() {
+	txa_result.setValue(scwin.getResult());
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView dataList="data:dataList1" scrollByColumn="false" id="gridView1" style="position:absolute;left:20px;top:30px;width:300px;height:184px;" fixedColumnWithHidden="true" useShiftKey="true" ev:onfilereadend="scwin.gridView1_onfilereadend">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="column1" style="height:20px;" inputType="text" width="70" value="name1"></w2:column>
+					<w2:column id="column2" style="height:20px;" inputType="text" width="70" value="name2"></w2:column>
+					<w2:column id="column3" style="height:20px;" inputType="text" width="70" value="name3"></w2:column>
+					<w2:column id="column4" style="height:20px;" inputType="text" width="70" value="Select"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="col1" style="height:20px" inputType="text" width="70"></w2:column>
+					<w2:column id="col2" style="height:20px" inputType="text" width="70"></w2:column>
+					<w2:column id="col3" style="height:20px" inputType="text" width="70"></w2:column>
+					<w2:column id="col4" style="height:20px" inputType="select" width="70">
+						<w2:choices>
+							<w2:item>
+								<w2:label><![CDATA[Y]]></w2:label>
+								<w2:value><![CDATA[Yes]]></w2:value>
+							</w2:item>
+							<w2:item>
+								<w2:label><![CDATA[N]]></w2:label>
+								<w2:value><![CDATA[No]]></w2:value>
+							</w2:item>
+						</w2:choices>
+					</w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_excelDown" style="position:absolute;left:340px;top:30px;width:92px;height:30px;" ev:onclick="scwin.btn_excelDown_onclick">
+			<xf:label><![CDATA[excel down]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_excelUp" style="position:absolute;left:340px;top:70px;width:92px;height:30px;" ev:onclick="scwin.btn_excelUp_onclick">
+			<xf:label><![CDATA[excel up]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_csvDown" style="position:absolute;left:340px;top:110px;width:92px;height:30px;" ev:onclick="scwin.btn_csvDown_onclick">
+			<xf:label><![CDATA[csv down]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_csvUp" style="position:absolute;left:340px;top:150px;width:92px;height:30px;" ev:onclick="scwin.btn_csvUp_onclick">
+			<xf:label><![CDATA[csv up]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="position:absolute;left:20px;top:230px;width:412px;height:60px;"></xf:textarea>
+	</body>
+</html>

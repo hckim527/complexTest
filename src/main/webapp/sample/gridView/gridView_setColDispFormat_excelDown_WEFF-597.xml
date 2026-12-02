@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: gridView_setColumnDisplayFormat_WEFF-597_(WSQ-3992).xml 의 gridView 구성·bigDecimal 데이터 4행·다운로드 옵션만 사용(xls→xlsx) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<xf:instance>
+				<data xmlns="" />
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="bigDecimal"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection></w2:workflowCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WEFF-597 (WSQ-3992) : setColumnDisplayFormat 으로 바꾼 displayFormat 이 advancedExcelDownload 엑셀에 유지 (확인 12월정기 1702R)
+scwin.onpageload = function() {
+	dataList1.setJSON([{ "col1" : 111111111 }, { "col1" : 222 }, { "col1" : 33333 }, { "col1" : 4 }]);
+	scwin.showResult();
+};
+
+// 화면 Cell 표시값(0~3행)
+scwin.getScreen = function() {
+	var arr = [];
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		arr.push(gridView2.getCellDisplayData(i, "col1"));
+	}
+	return arr.join(",");
+};
+
+scwin.showResult = function() {
+	txa_result.setValue("화면 표시값 : " + scwin.getScreen());
+};
+
+scwin.btn_setFormat_onclick = function(e) {
+	gridView2.setColumnDisplayFormat(0, "#,##0.0");
+	scwin.showResult();
+};
+
+scwin.download = function(type, useDataFormat) {
+	var opt = { "fileName" : "WEFF-597_type" + type + (useDataFormat ? "_useDataFormat" : "") + ".xlsx", "type" : type };
+	if (useDataFormat) {
+		opt.useDataFormat = "true";
+	}
+	gridView2.advancedExcelDownload(opt);
+};
+
+scwin.btn_down0_onclick = function(e) { scwin.download("0", false); };
+scwin.btn_down0f_onclick = function(e) { scwin.download("0", true); };
+scwin.btn_down1f_onclick = function(e) { scwin.download("1", true); };
+scwin.btn_down2f_onclick = function(e) { scwin.download("2", true); };
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView dataList="data:dataList1" defaultCellHeight="20" id="gridView2" scrollByColumn="false" scrollByColumnAdaptive="false"
+			style="position:absolute;left:20px;top:60px;width:129px;height:150px;">
+			<w2:caption id="caption1" style="" value="this is a grid caption."></w2:caption>
+			<w2:header id="header1" style="">
+				<w2:row id="row1" style="">
+					<w2:column displayMode="label" id="column1" inputType="text" value="name1" width="100"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1" style="">
+				<w2:row id="row2" style="">
+					<w2:column dataType="number" displayFormat="" displayMode="label" id="col1" inputType="text" value="" width="100"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger id="btn_setFormat" style="position:absolute;left:20px;top:20px;width:250px;height:30px;" ev:onclick="scwin.btn_setFormat_onclick" type="button">
+			<xf:label><![CDATA[setColumnDisplayFormat(0, "#,##0.0")]]></xf:label>
+		</xf:trigger>
+		<xf:trigger id="btn_down0" style="position:absolute;left:200px;top:60px;width:300px;height:30px;" ev:onclick="scwin.btn_down0_onclick" type="button">
+			<xf:label><![CDATA[다운로드 type=0]]></xf:label>
+		</xf:trigger>
+		<xf:trigger id="btn_down0f" style="position:absolute;left:200px;top:100px;width:300px;height:30px;" ev:onclick="scwin.btn_down0f_onclick" type="button">
+			<xf:label><![CDATA[다운로드 type=0, useDataFormat=true]]></xf:label>
+		</xf:trigger>
+		<xf:trigger id="btn_down1f" style="position:absolute;left:200px;top:140px;width:300px;height:30px;" ev:onclick="scwin.btn_down1f_onclick" type="button">
+			<xf:label><![CDATA[다운로드 type=1, useDataFormat=true]]></xf:label>
+		</xf:trigger>
+		<xf:trigger id="btn_down2f" style="position:absolute;left:200px;top:180px;width:300px;height:30px;" ev:onclick="scwin.btn_down2f_onclick" type="button">
+			<xf:label><![CDATA[다운로드 type=2, useDataFormat=true]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="position:absolute;left:20px;top:230px;width:480px;height:60px;"></xf:textarea>
+	</body>
+</html>

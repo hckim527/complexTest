@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_sales">
+					<w2:columnInfo>
+						<w2:column id="quarter" name="quarter" dataType="text"></w2:column>
+						<w2:column id="sales" name="sales" dataType="number"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><quarter><![CDATA[1Q]]></quarter><sales><![CDATA[120]]></sales></w2:row>
+						<w2:row><quarter><![CDATA[2Q]]></quarter><sales><![CDATA[200]]></sales></w2:row>
+						<w2:row><quarter><![CDATA[3Q]]></quarter><sales><![CDATA[150]]></sales></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WAEA-711 (WSQ-6334), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: WAEA-711.zip 02ECharts/types 16종의 차트 유형(series type·옵션 조합)과 03DataList_API 의 DataList 바인딩·변경 API 만 사용(옵션 값은 최소 데이터로 축약).
+ *       03DataList_API 의 w2:chart bindingMode/categoryField 는 현재 스펙에서 w2:barChart ref/xAxisColumn/seriesColumn 으로 바뀌어 그 형식으로 작성.
+ * 차트(w2:chart) 16가지 유형이 정상 렌더링되고, DataList ref 바인딩 차트가 DataList 변경을 따라 갱신되어야 한다.
+ * 결과 : scwin.getResult() = 유형별 "series type 목록/캔버스 그려짐(Y/N)", 바인딩 차트 xAxis·series 데이터
+ */
+scwin.X = ["A", "B", "C", "D"];
+scwin.V = [5, 20, 36, 10];
+
+scwin.option = function(t) {
+	var X = scwin.X, V = scwin.V;
+	var cat = { xAxis: { type: "category", data: X }, yAxis: { type: "value" } };
+	var o = {
+		bar: { series: [{ type: "bar", data: V }] },
+		barStack: { series: [{ type: "bar", stack: "s", data: V }, { type: "bar", stack: "s", data: [3, 6, 9, 12] }] },
+		candlestick: { series: [{ type: "candlestick", data: [[20, 34, 10, 38], [40, 35, 30, 50], [31, 38, 33, 44], [38, 15, 5, 42]] }] },
+		line: { series: [{ type: "line", data: V }] },
+		lineArea: { series: [{ type: "line", areaStyle: {}, data: V }] },
+		mixLineBar: { series: [{ type: "bar", data: V }, { type: "line", data: [8, 15, 30, 12] }] },
+		pictorialBar: { series: [{ type: "pictorialBar", symbol: "rect", data: V }] }
+	}[t];
+	if (o) {
+		o.xAxis = cat.xAxis;
+		o.yAxis = cat.yAxis;
+		return o;
+	}
+	var items = X.map(function(x, i) { return { name: x, value: V[i] }; });
+	return {
+		customGantt: {
+			xAxis: { type: "value" }, yAxis: { type: "category", data: X },
+			series: [{ type: "custom", data: [[0, 0, 10], [1, 5, 20], [2, 12, 30], [3, 18, 36]], renderItem: function(params, api) {
+				var s = api.coord([api.value(1), api.value(0)]), e = api.coord([api.value(2), api.value(0)]), h = api.size([0, 1])[1] * 0.6;
+				return { type: "rect", shape: { x: s[0], y: s[1] - h / 2, width: e[0] - s[0], height: h }, style: api.style() };
+			} }]
+		},
+		funnel: { series: [{ type: "funnel", data: items }] },
+		gauge: { series: [{ type: "gauge", data: [{ value: 70, name: "rate" }] }] },
+		heatmap: { xAxis: { type: "category", data: X }, yAxis: { type: "category", data: ["a", "b"] }, visualMap: { min: 0, max: 10, show: false },
+			series: [{ type: "heatmap", data: [[0, 0, 5], [1, 0, 1], [2, 1, 7], [3, 1, 3]] }] },
+		pie: { series: [{ type: "pie", data: items }] },
+		pieDoughnut: { series: [{ type: "pie", radius: ["40%", "70%"], data: items }] },
+		radar: { radar: { indicator: X.map(function(x) { return { name: x, max: 40 }; }) }, series: [{ type: "radar", data: [{ value: V }] }] },
+		scatter: { xAxis: {}, yAxis: {}, series: [{ type: "scatter", data: [[1, 5], [2, 20], [3, 36], [4, 10]] }] },
+		scatterBubble: { xAxis: {}, yAxis: {}, series: [{ type: "scatter", symbolSize: function(v) { return v[2]; }, data: [[1, 5, 10], [2, 20, 20], [3, 36, 30]] }] }
+	}[t];
+};
+
+scwin.onpageload = function() {
+	scwin.TYPES.forEach(function(t) {
+		$p.getComponentById("chart_" + t).setOption(scwin.option(t), { notMerge: true });
+	});
+};
+
+scwin.TYPES = ["bar", "barStack", "candlestick", "customGantt", "funnel", "gauge", "heatmap", "line", "lineArea", "mixLineBar", "pictorialBar", "pie", "pieDoughnut", "radar", "scatter", "scatterBubble"];
+
+// 캔버스에 그려진 픽셀이 있는지
+scwin.drawn = function(id) {
+	var cv = document.querySelector("#" + id + " canvas");
+	if (!cv || !cv.width) {
+		return "N";
+	}
+	var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+	for (var i = 3; i < d.length; i += 4) {
+		if (d[i] > 0) {
+			return "Y";
+		}
+	}
+	return "N";
+};
+
+scwin.getResult = function() {
+	var r = {};
+	scwin.TYPES.forEach(function(t) {
+		var c = $p.getComponentById("chart_" + t);
+		r[t] = c.getOption().series.map(function(s) { return s.type; }).join(",") + "/" + scwin.drawn(c.id);
+	});
+	var b = chart_bind.getOption();
+	r.bind = b.xAxis[0].data.join(",") + "/" + b.series[0].data.join(",") + "/" + scwin.drawn(chart_bind.id);
+	return r;
+};
+
+scwin.btn_update_onclick = function(e) {
+	dlt_sales.setCellData(1, "sales", 260);
+	dlt_sales.insertJSON(3, [{ quarter: "4Q", sales: 90 }]);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger id="btn_update" type="button" style="width:140px;height:26px;" ev:onclick="scwin.btn_update_onclick"><xf:label><![CDATA[DataList 변경]]></xf:label></xf:trigger>
+		<w2:barChart id="chart_bind" ref="data:dlt_sales" xAxisColumn="quarter" seriesColumn="sales" style="width:400px;height:150px;"></w2:barChart>
+		<w2:chart id="chart_bar" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_barStack" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_candlestick" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_customGantt" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_funnel" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_gauge" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_heatmap" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_line" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_lineArea" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_mixLineBar" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_pictorialBar" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_pie" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_pieDoughnut" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_radar" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_scatter" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+		<w2:chart id="chart_scatterBubble" renderMode="canvas" style="width:300px;height:150px;float:left;margin:2px;"></w2:chart>
+	</body>
+</html>

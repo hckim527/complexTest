@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-1335 (WSQ-1945) advancedExcelUpload options.loadingMode="SAX" 화면 단위 설정 · 확인 버전 12월 1702R -->
+		<!-- 첨부: excelUpload_sax_WPF-1335_(WSQ-1945).xml 의 grid01 Column 구성·업로드 옵션·채널 코드 2건만 사용(고객 공통 js·조회/팝업 제외), 업로드 파일 _데이터있음.xlsx -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList01" baseNode="list" repeatNode="map" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="DEPCD" name="채널" dataType="text"></w2:column>
+						<w2:column id="PROD_CD" name="상품" dataType="text"></w2:column>
+						<w2:column id="APP_STR_DATE" name="적용시작일자" dataType="text"></w2:column>
+						<w2:column id="APP_END_DATE" name="적용종료일자" dataType="text"></w2:column>
+						<w2:column id="DEL_GB" name="삭제" dataType="text"></w2:column>
+						<w2:column id="PYMT_CYCLE" name="납입주기" dataType="text"></w2:column>
+						<w2:column id="PYMT_TERM" name="납부기간" dataType="text"></w2:column>
+						<w2:column id="COMI_TYPE_CD" name="지급구분" dataType="text"></w2:column>
+						<w2:column id="CALC_STR_CNT" name="산출시작회차" dataType="text"></w2:column>
+						<w2:column id="CALC_END_CNT" name="산출종료회차" dataType="text"></w2:column>
+						<w2:column id="CUST_TYPE" name="고객구분" dataType="text"></w2:column>
+						<w2:column id="CALC_TYPE_CD" name="산출방법" dataType="text"></w2:column>
+						<w2:column id="CALC_RATE" name="산출비율" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList id="dc_depList" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="DEPCD" name="name1" dataType="text"></w2:column>
+						<w2:column id="DEPNM" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<DEPCD><![CDATA[000001]]></DEPCD>
+							<DEPNM><![CDATA[본사]]></DEPNM>
+						</w2:row>
+						<w2:row>
+							<DEPCD><![CDATA[000007]]></DEPCD>
+							<DEPNM><![CDATA[미래와행복]]></DEPNM>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	grid01.setColumnNodeSet("DEPCD", "data:dc_depList", "DEPNM", "DEPCD");
+};
+
+scwin.btnExcelUpload_onclick = function() {
+	dataList01.removeAll();
+	grid01.advancedExcelUpload({ "loadingMode": "SAX", "type": "1" });
+};
+
+scwin.grid01_onfilereadend = function(value) {
+	txa_result.setValue(scwin.getResult());
+};
+
+// Row 수 + Row 별 Column 값(| 구분)
+scwin.getResult = function() {
+	var arr = [String(dataList01.getRowCount())];
+	for (var i = 0; i < dataList01.getRowCount(); i++) {
+		arr.push(JSON.stringify(dataList01.getRowJSON(i)));
+	}
+	return arr.join("\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btnExcelUpload" style="position:absolute;left:20px;top:10px;width:100px;height:25px;" ev:onclick="scwin.btnExcelUpload_onclick">
+			<xf:label><![CDATA[엑셀업로드]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="grid01" dataList="data:dataList01" style="position:absolute;left:20px;top:45px;width:1100px;height:200px;" fixedColumnWithHidden="true" rowNumHeaderValue="No" rowNumVisible="true" rowStatusVisible="true" rowStatusHeaderValue="상태" scrollByColumn="false" useShiftKey="true" ev:onfilereadend="scwin.grid01_onfilereadend">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="column25" style="height:34px;" inputType="text" width="70" value="삭제"></w2:column>
+					<w2:column id="column26" style="height:34px;" inputType="text" width="70" value="채널"></w2:column>
+					<w2:column id="column28" style="height:34px;" inputType="text" width="70" value="상품"></w2:column>
+					<w2:column id="column17" style="height:34px;" inputType="text" width="70" value="납입주기"></w2:column>
+					<w2:column id="column15" style="height:34px;" inputType="text" width="70" value="납입기간"></w2:column>
+					<w2:column id="column19" style="height:34px;" inputType="text" width="70" value="지급구분"></w2:column>
+					<w2:column id="column9" style="height:34px;" inputType="text" width="70" value="고객구분"></w2:column>
+					<w2:column id="column13" style="height:34px;" inputType="text" width="70" value="산출시작회차"></w2:column>
+					<w2:column id="column11" style="height:34px;" inputType="text" width="70" value="산출종료회차"></w2:column>
+					<w2:column id="column7" style="height:34px;" inputType="text" width="150" value="산출방법"></w2:column>
+					<w2:column id="column5" style="height:34px;" inputType="text" width="87" value="산출비율(%)"></w2:column>
+					<w2:column id="column3" style="height:34px;" inputType="text" width="99" value="산출시작일자"></w2:column>
+					<w2:column id="column1" style="height:34px;" inputType="text" width="116" value="산출종료일자"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="DEL_GB" style="height:34px;" inputType="checkbox" width="70"></w2:column>
+					<w2:column id="DEPCD" style="height:34px" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="PROD_CD" style="height:34px" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="PYMT_CYCLE" style="height:34px;" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="PYMT_TERM" style="height:34px;" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="COMI_TYPE_CD" style="height:34px;" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="CUST_TYPE" style="height:34px;" inputType="select" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="CALC_STR_CNT" style="height:34px;" inputType="text" width="70" dataType="number"></w2:column>
+					<w2:column id="CALC_END_CNT" style="height:34px;" inputType="text" width="70" dataType="number"></w2:column>
+					<w2:column id="CALC_TYPE_CD" style="height:34px;" inputType="select" width="150">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="CALC_RATE" style="height:34px;" inputType="text" width="87" dataType="number" displayFormat="#,###" textAlign="right"></w2:column>
+					<w2:column id="APP_STR_DATE" style="height:34px;" inputType="calendar" width="99" dateValidCheck="true" calendarValueType="yearMonthDate"></w2:column>
+					<w2:column id="APP_END_DATE" style="height:34px;" inputType="calendar" width="116" dateValidCheck="true" calendarValueType="yearMonthDate"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:textarea id="txa_result" style="position:absolute;left:20px;top:255px;width:1100px;height:120px;"></xf:textarea>
+	</body>
+</html>

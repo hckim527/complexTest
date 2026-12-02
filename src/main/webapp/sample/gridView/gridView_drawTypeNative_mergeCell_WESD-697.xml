@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView drawType=native 에서 mergeCell(동적 병합) 후 세로 스크롤해도 병합 Cell 유지 / 원래 Jira WESD-697 / WSQ-4732 / 확인 12월정기 1702R -->
+<!-- 첨부: gridView_drawType_native_mergeCell_WESD-697_(WSQ-4732).xml 의 dataList1·1000행 데이터·drawType=native gridView(grd2)·병합 버튼 함수만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.mergeRows = [1, 3, 5, 7, 9, 13, 15, 20, 23, 27];
+
+scwin.onpageload = function() {
+	var tmpArr = [];
+	for (var i = 0; i < 1000; i++) {
+		tmpArr.push({ col1: "test영업소", col2: "20201010", col3: "소계" });
+	}
+	dataList1.setJSON(tmpArr);
+};
+
+scwin.trigger1_onclick = function(e) {
+	for (var k = 0; k < scwin.mergeRows.length; k++) {
+		var i = scwin.mergeRows[k];
+		grd2.mergeCell({ rowIndex: i, colIndex: 0, colSpan: 2, rowSpan: 1 });
+		dataList1.setCellData(i, 0, "소 계");
+		grd2.setCellBackgroundColor(i, 0, "yellow");
+	}
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="trigger1" style="width:158px;height:23px;" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[그리드 셀 병합]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="grd2" style="width:364px;height:375px;" scrollByColumn="false" defaultCellHeight="20" dataList="data:dataList1" drawType="native">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="column3" width="70" inputType="text" style="height:20px" value="컬럼1"></w2:column>
+					<w2:column id="column1" width="70" inputType="text" style="height:20px" value="컬럼2"></w2:column>
+					<w2:column id="column5" width="70" inputType="text" style="height:20px" value="컬럼3"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="col1" width="70" inputType="text" style="height:20px"></w2:column>
+					<w2:column id="col2" width="70" inputType="text" style="height:20px"></w2:column>
+					<w2:column id="col3" width="70" inputType="text" style="height:20px"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

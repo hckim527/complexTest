@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: grdiView_selectbox_multi_control_WESD-579_(WSQ-4670).xml 의 linkedDataList 2개·select 컬럼 구성·초기값셋팅 데이터·필요한 코드 행만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dc_list" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="a" name="코드1" dataType="text"></w2:column>
+						<w2:column id="b" name="코드2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<a><![CDATA[1]]></a>
+							<b><![CDATA[12]]></b>
+						</w2:row>
+						<w2:row>
+							<a><![CDATA[2]]></a>
+							<b><![CDATA[23]]></b>
+						</w2:row>
+						<w2:row>
+							<a><![CDATA[3]]></a>
+							<b><![CDATA[34]]></b>
+						</w2:row>
+						<w2:row>
+							<a><![CDATA[4]]></a>
+							<b><![CDATA[42]]></b>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dc_code" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="name1" dataType="text"></w2:column>
+						<w2:column id="code" name="name2" dataType="text"></w2:column>
+						<w2:column id="upperCode" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<label><![CDATA[Code001]]></label>
+							<code><![CDATA[1]]></code>
+							<upperCode><![CDATA[0]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code002]]></label>
+							<code><![CDATA[2]]></code>
+							<upperCode><![CDATA[0]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code003]]></label>
+							<code><![CDATA[3]]></code>
+							<upperCode><![CDATA[0]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code004]]></label>
+							<code><![CDATA[4]]></code>
+							<upperCode><![CDATA[0]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code001-1]]></label>
+							<code><![CDATA[11]]></code>
+							<upperCode><![CDATA[1]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code001-2]]></label>
+							<code><![CDATA[12]]></code>
+							<upperCode><![CDATA[1]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code002-2]]></label>
+							<code><![CDATA[22]]></code>
+							<upperCode><![CDATA[2]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code002-3]]></label>
+							<code><![CDATA[23]]></code>
+							<upperCode><![CDATA[2]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code003-3]]></label>
+							<code><![CDATA[33]]></code>
+							<upperCode><![CDATA[3]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code003-4]]></label>
+							<code><![CDATA[34]]></code>
+							<upperCode><![CDATA[3]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code004-1]]></label>
+							<code><![CDATA[41]]></code>
+							<upperCode><![CDATA[4]]></upperCode>
+						</w2:row>
+						<w2:row>
+							<label><![CDATA[Code004-2]]></label>
+							<code><![CDATA[42]]></code>
+							<upperCode><![CDATA[4]]></upperCode>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:linkedDataList id="dc_linkcode1" bind="dc_code">
+					<w2:condition type="filter"><![CDATA[upperCode == '0']]></w2:condition>
+					<w2:condition type="sort"><![CDATA[]]></w2:condition>
+				</w2:linkedDataList>
+				<w2:linkedDataList id="dc_linkcode2" bind="dc_code">
+					<w2:condition type="filter"><![CDATA[upperCode == ref ( 'data:dc_list.a')]]></w2:condition>
+					<w2:condition type="sort"><![CDATA[]]></w2:condition>
+				</w2:linkedDataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WESD-579 (WSQ-4670) : 코드1 값을 ref 로 거르는 linkedDataList selectbox(코드2) 를 엑셀 다운로드 후 업로드(type 1) 해도 코드2 값 유지 (확인 12월정기 1702R)
+// 결과 : dc_list 의 a/b 목록
+scwin.getData = function() {
+	return dc_list.getAllJSON().map(function(r) { return r.a + "/" + r.b; }).join(",");
+};
+scwin.btn_down_onclick = function(e) {
+	ui_gridView.advancedExcelDownload({ type : "1", fileName : "excel.xlsx" });
+};
+scwin.btn_up_onclick = function(e) {
+	dc_list.removeAll();
+	ui_gridView.advancedExcelUpload({ type : "1", startRowIndex : "1" });
+};
+]]></script>
+	</head>
+	<body>
+		<xf:trigger type="button" style="width:120px;height:23px;" id="btn_down" ev:onclick="scwin.btn_down_onclick">
+			<xf:label><![CDATA[다운로드]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" style="width:120px;height:23px;" id="btn_up" ev:onclick="scwin.btn_up_onclick">
+			<xf:label><![CDATA[업로드]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="ui_gridView" dataList="dc_list" autoFit="allColumn" style="width:400px;height:200px;" rowNumVisible="true"
+			rowNumHeaderValue="No." selectByLabel="true">
+			<w2:header id="header1" style="">
+				<w2:row id="row2" style="">
+					<w2:column id="column9" width="100" inputType="text" value="코드1"></w2:column>
+					<w2:column id="column7" width="100" inputType="text" value="코드2"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody4" style="">
+				<w2:row id="row5" style="">
+					<w2:column id="a" width="100" inputType="select" textAlign="center">
+						<w2:choices>
+							<w2:itemset nodeset="data:dc_linkcode1">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="code"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+					<w2:column id="b" width="100" inputType="select" textAlign="center">
+						<w2:choices>
+							<w2:itemset nodeset="data:dc_linkcode2">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="code"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

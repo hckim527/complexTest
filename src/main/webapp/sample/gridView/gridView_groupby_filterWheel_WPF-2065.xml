@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView groupbyZone 에 Column 을 놓고 groupby 필터 목록을 펼친 상태에서 마우스 휠로 목록 스크롤 / 원래 Jira WPF-2065 / WSQ-3643 / 확인 12월정기 1702R -->
+<!-- 첨부: gridView_useFilter_heigth_WPF-2065_(WSQ-3643).xml 의 dataList1·30행 데이터·gridView(grid1) groupbyZone 구성·ongroupby 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="분류1" dataType="text"></w2:column>
+						<w2:column id="col2" name="분류2" dataType="text"></w2:column>
+						<w2:column id="col3" name="금액" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var data = [];
+	for (var i = 1; i <= 30; i++) {
+		data.push("0", i <= 3 ? "A" : ["A", "B", "C"][i % 3], i);
+	}
+	dataList1.setData(data);
+};
+
+scwin.grid1_ongroupby = function(options) {
+	options.rowNumHeader = { inputType: "expression", expression: 'toggle() + depthStr() + "    [ " + count() + " 건 ]  "', align: "left", colSpan: 5 };
+	options.rowNumFooter = { colSpan: 3 };
+	options.rowStatusFooter = { value: "합계" };
+	options.groupbyFooter = [{ inputType: "expression", expression: 'SUM("col3")' }];
+	this.groupby(options);
+	return false;
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grid1" dataList="dataList1" style="width:553px;height:107px;border:1px solid black;" groupbyZone="true" useRealColIndex="true" closeGroup="true"
+			rowNumVisible="true" rowNumWidth="*" rowStatusVisible="true" rowStatusWidth="*" focusMode="cell" sortable="true" useFilterList="true" groupbyFilterBox="false" customFilterBox="true" ev:ongroupby="scwin.grid1_ongroupby">
+			<w2:header id="header1" style="height:20px;">
+				<w2:row>
+					<w2:column id="header2" inputType="text" style="height:20px;" width="30" value="분류" useFilter="true"></w2:column>
+					<w2:column id="header3" inputType="text" style="height:20px;" width="*" value="분류2" useFilter="true"></w2:column>
+					<w2:column id="header4" inputType="text" style="height:20px;" width="*" value="금액" useFilter="true"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1" style="height:20px">
+				<w2:row>
+					<w2:column id="col1" inputType="checkbox" style="height:20px" width="100"></w2:column>
+					<w2:column id="col2" inputType="text" style="height:20px" width="70"></w2:column>
+					<w2:column id="col3" inputType="text" style="height:20px" width="70"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

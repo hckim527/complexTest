@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: gridView_readCSV_saveCSV_trim_WESE-730_(WSQ-5607).xml 의 gridView 구성·데이터·trim 옵션(readCSV wframe 포함)만 사용, trimSample.csv 는 TSCP data/upload -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// WESE-730 (WSQ-5607) : gridView saveCSV·readCSV trim 옵션 (확인 12월정기 1702R)
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ col1 : "test1_1", col2 : "test1_2" },
+		{ col1 : "test2_1", col2 : "test2_2               " }
+	]);
+};
+// 결과 : dataList1 의 [col1, col2] 배열 JSON
+scwin.getData = function() {
+	return JSON.stringify(dataList1.getAllJSON().map(function(r) { return [r.col1, r.col2]; }));
+};
+scwin.btn_saveTrim_onclick = function(e) {
+	gridView1.saveCSV({ fileName : "download_trim.csv", trim : "1" });
+};
+scwin.btn_saveNoTrim_onclick = function(e) {
+	gridView1.saveCSV({ fileName : "download_notrim.csv" });
+};
+scwin.btn_read_onclick = function(e) {
+	dataList1.removeAll();
+	gridView1.readCSV({});
+};
+scwin.btn_readTrim_onclick = function(e) {
+	dataList1.removeAll();
+	gridView1.readCSV({ trim : "1" });
+};
+scwin.btn_readTrimWframe_onclick = function(e) {
+	dataList1.removeAll();
+	gridView1.readCSV({ trim : "1", wframe : true });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="btn_saveTrim" style="width:150px;height:23px;" ev:onclick="scwin.btn_saveTrim_onclick">
+			<xf:label><![CDATA[saveCSV trim]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_saveNoTrim" style="width:150px;height:23px;" ev:onclick="scwin.btn_saveNoTrim_onclick">
+			<xf:label><![CDATA[saveCSV no trim]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_read" style="width:150px;height:23px;" ev:onclick="scwin.btn_read_onclick">
+			<xf:label><![CDATA[readCSV]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_readTrim" style="width:150px;height:23px;" ev:onclick="scwin.btn_readTrim_onclick">
+			<xf:label><![CDATA[readCSV trim]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_readTrimWframe" style="width:150px;height:23px;" ev:onclick="scwin.btn_readTrimWframe_onclick">
+			<xf:label><![CDATA[readCSV trim wframe]]></xf:label>
+		</xf:trigger>
+		<w2:gridView defaultCellHeight="20" id="gridView1" style="width:500px;height:150px;" dataList="data:dataList1">
+			<w2:header style="" id="header2">
+				<w2:row style="" id="row3">
+					<w2:column width="70" inputType="text" id="column4" value="name1" displayMode="label"></w2:column>
+					<w2:column width="200" inputType="text" id="column3" value="name2" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody style="" id="gBody2">
+				<w2:row style="" id="row4">
+					<w2:column width="70" inputType="text" id="col1" displayMode="label"></w2:column>
+					<w2:column width="200" inputType="text" id="col2" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

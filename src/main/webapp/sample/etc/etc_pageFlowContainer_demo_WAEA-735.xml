@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WAEA-735 (WSQ-6288), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: WAEA-735.zip demo.xml 의 초기 Flow·다음 단계 진행·자동시연·분기 삽입·노드 추가·방향 전환 로직만 사용(카드 화면 src·뷰 모드·리셋·로그 꾸밈 제외, 자동시연 간격 1.5초→0.8초)
+ * 결과 : spn_log = 완료 노드 id·방향 전환(LR>TB)·자동시연 종료(end) 순서(쉼표 구분)
+ */
+scwin.onpageload = function() {
+	pfc1.setFlowDefinition([
+		{ id: "identity", type: "task", title: "본인인증", status: "active" },
+		{ id: "planCheck", type: "task", title: "현재 요금제 조회", status: "pending" },
+		{ id: "decision", type: "decision", title: "약정 확인", status: "pending" },
+		{ id: "aiRecommend", type: "task", title: "AI 요금제 추천", status: "pending" },
+		{ id: "confirm", type: "task", title: "변경 확인", status: "pending" },
+		{ id: "complete", type: "task", title: "처리 완료", status: "pending" }
+	], [
+		{ source: "identity", target: "planCheck" },
+		{ source: "planCheck", target: "decision" },
+		{ source: "decision", target: "aiRecommend" },
+		{ source: "aiRecommend", target: "confirm" },
+		{ source: "confirm", target: "complete" }
+	]);
+};
+
+scwin.log = function(tag) {
+	var cur = spn_log.getValue();
+	spn_log.setValue(cur ? cur + "," + tag : tag);
+};
+
+// 활성 노드 완료 → 다음 노드 활성화(decision 은 자동 통과)
+scwin.next = function() {
+	var activeId = pfc1.getActiveNodeId();
+	if (!activeId) return;
+	pfc1.completeNode(activeId, { completed: true });
+	scwin.log(activeId);
+	var nextId = scwin.getNextId(activeId);
+	if (!nextId) return;
+	if (pfc1.getNodeById(nextId).options.type === "decision") {
+		pfc1.completeNode(nextId, { result: "penalty_exists" });
+		scwin.log(nextId);
+		nextId = scwin.getNextId(nextId);
+	}
+	pfc1.activateNode(nextId);
+};
+
+scwin.getNextId = function(id) {
+	var edges = pfc1.flowEdges;
+	for (var i = 0; i < edges.length; i++) {
+		if (edges[i].source === id) return edges[i].target;
+	}
+	return null;
+};
+
+scwin.btn_auto_onclick = function(e) {
+	for (var i = 1; i <= 5; i++) {
+		setTimeout(scwin.next, i * 800);
+	}
+	setTimeout(function() { scwin.log("end"); }, 6 * 800);
+};
+
+scwin.btn_branch_onclick = function(e) {
+	pfc1.replaceFlowAfter("decision", [
+		{ id: "penalty", type: "alert", title: "위약금 확인", status: "pending" },
+		{ id: "aiRecommend2", type: "task", title: "AI 요금제 추천", status: "pending" },
+		{ id: "confirm2", type: "task", title: "변경 확인", status: "pending" },
+		{ id: "complete2", type: "task", title: "처리 완료", status: "pending" }
+	], [
+		{ source: "decision", target: "penalty" },
+		{ source: "penalty", target: "aiRecommend2" },
+		{ source: "aiRecommend2", target: "confirm2" },
+		{ source: "confirm2", target: "complete2" }
+	]);
+};
+
+scwin.btn_addnode_onclick = function(e) {
+	pfc1.addNode({ id: "addon", type: "waiting", title: "부가서비스 확인", status: "pending" }, [
+		{ source: "aiRecommend", target: "addon" },
+		{ source: "addon", target: "confirm" }
+	]);
+};
+
+scwin.btn_direction_onclick = function(e) {
+	var dir = pfc1.options.layoutDirection;
+	var newDir = dir === "LR" ? "TB" : "LR";
+	pfc1.setLayoutDirection(newDir);
+	scwin.log(dir + ">" + newDir);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger id="btn_auto" type="button" style="width:90px;height:26px;" ev:onclick="scwin.btn_auto_onclick"><xf:label><![CDATA[자동시연]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_branch" type="button" style="width:90px;height:26px;" ev:onclick="scwin.btn_branch_onclick"><xf:label><![CDATA[분기 삽입]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_addnode" type="button" style="width:90px;height:26px;" ev:onclick="scwin.btn_addnode_onclick"><xf:label><![CDATA[노드 추가]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_direction" type="button" style="width:90px;height:26px;" ev:onclick="scwin.btn_direction_onclick"><xf:label><![CDATA[방향 전환]]></xf:label></xf:trigger>
+		<w2:span id="spn_log" label="" style="width:900px;height:22px;"></w2:span>
+		<w2:pageFlowContainer id="pfc1" viewMode="hybrid" layoutDirection="LR" nodeGap="28" rankGap="70" edgeType="bezier" animated="true" style="width:1200px;height:500px;"></w2:pageFlowContainer>
+	</body>
+</html>

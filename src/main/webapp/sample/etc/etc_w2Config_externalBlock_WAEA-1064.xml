@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WAEA-1064 (WSQ-6432, KVE-2026-1684), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: 요건 URL(w2Config=http://evil.com/config.xml) 과 WAEA-1064 KNVD 증적자료의 w2Config 경로 주입 시나리오만 사용(진입 화면 gridView_autoComplete_tab 샘플·외부 서버/worker/config 파일 미사용)
+ * URL 의 w2Config 가 외부 출처·비허용 경로면 config 를 로드하지 않고 WebSquare 로그에 차단 문구를 남긴 뒤 기본 config 로 연다.
+ * 결과 : spn_result = 로그의 w2Config 차단 문구 (차단이 없으면 빈 값)
+ */
+scwin.onpageload = function() {
+	var lines = String(WebSquare.logger.getLog()).split("\n");
+	var msg = "";
+	for (var i = 0; i < lines.length; i++) {
+		if (lines[i].indexOf("w2Config") > -1 && lines[i].indexOf("path : ") > -1) {
+			msg = lines[i].substring(lines[i].indexOf("] ") + 2).trim();
+		}
+	}
+	spn_result.setValue(msg);
+	spn_loaded.setValue("loaded");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:span id="spn_loaded" label="" style="width:200px;height:22px;"></w2:span>
+		<w2:span id="spn_result" label="" style="width:600px;height:22px;"></w2:span>
+	</body>
+</html>

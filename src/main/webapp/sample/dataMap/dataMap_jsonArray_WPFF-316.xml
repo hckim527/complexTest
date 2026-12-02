@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- config dataMap/jsonArray=true 일 때 서버 응답의 dataMap 이 1건 배열이어도 dataMap 에 set, getJSON 은 배열 반환 / 원래 Jira WPFF-316 / WSQ-3777 / 확인 12월정기 1702R -->
+<!-- 첨부: WPFF-316/main.xml 의 dataMap1(key1~3)·submission(target data:json) 과 data_main.json 의 dataMap1 응답만 사용(응답·config 는 TSCP 스크립트가 route 로 제공) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dataMap1">
+					<w2:keyInfo>
+						<w2:key id="key1" name="name1" dataType="text"></w2:key>
+						<w2:key id="key2" name="name2" dataType="text"></w2:key>
+						<w2:key id="key3" name="name3" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+			<xf:submission id="submission1" ref="" target='data:json,["dataMap1"]' action="/sample/dataMap/dataMap_jsonArray_WPFF-316.json" method="post"
+				mediatype="application/json" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.submission1_submitdone">
+			</xf:submission>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.btn_submit_onclick = function(e) {
+	$p.executeSubmission("submission1");
+};
+
+scwin.submission1_submitdone = function(e) {
+	txa_result.setValue(JSON.stringify(dataMap1.getJSON()));
+};
+]]></script>
+	</head>
+	<body>
+		<xf:trigger type="button" id="btn_submit" style="width:100px;height:23px;" ev:onclick="scwin.btn_submit_onclick">
+			<xf:label><![CDATA[submission]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="width:500px;height:60px;"></xf:textarea>
+	</body>
+</html>

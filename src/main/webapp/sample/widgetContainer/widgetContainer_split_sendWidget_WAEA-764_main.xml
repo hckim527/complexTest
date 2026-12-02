@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WAEA-764 (WSQ-6229), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: WAEA-764 widgetContainer.xml(sender)·widgetContainer_receiver.xml·content.xml 의 sendWidget/restoreWidget/isSplit 버튼과 widgetSplitButton·widgetSplitChannel·widgetSplitReceiver 구성만 사용(위젯 내용은 Form 입력 2개·GridView 로 축약)
+ * 별도 브라우저 창(탭)의 _receiver.xml 과 같은 widgetSplitChannel(BroadcastChannel)로 위젯을 전송/복귀한다.
+ * 결과 : output1 = 마지막 API 결과
+ */
+scwin.onpageload = function() {
+	var src = "/sample/widgetContainer/widgetContainer_split_sendWidget_WAEA-764_content.xml";
+	wc1.addWidgets({ id: "A", title: "Widget A", src: src, scope: true, x: 0, y: 0, unitWidth: 12, unitHeight: 8 });
+	wc1.addWidgets({ id: "B", title: "Widget B", src: src, scope: true, x: 12, y: 0, unitWidth: 12, unitHeight: 8 });
+};
+
+scwin.toggle = async function(id) {
+	if (wc1.isSplit(id)) {
+		output1.setValue(id + " restore=" + await wc1.restoreWidget(id));
+		return;
+	}
+	var session = await wc1.sendWidget(id);
+	output1.setValue(id + " send=" + !!session.sessionKey);
+};
+
+scwin.btn_toggleA_onclick = async function(e) {
+	await scwin.toggle("A");
+};
+
+scwin.btn_toggleB_onclick = async function(e) {
+	await scwin.toggle("B");
+};
+
+scwin.btn_restoreAll_onclick = async function(e) {
+	var result = [];
+	if (wc1.isSplit("A")) result.push("A=" + await wc1.restoreWidget("A"));
+	if (wc1.isSplit("B")) result.push("B=" + await wc1.restoreWidget("B"));
+	output1.setValue("restoreAll " + result.join(","));
+};
+
+scwin.btn_state_onclick = function(e) {
+	output1.setValue("A=" + wc1.isSplit("A") + ",B=" + wc1.isSplit("B"));
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger id="btn_toggleA" type="button" style="width:140px;height:26px;" ev:onclick="scwin.btn_toggleA_onclick"><xf:label><![CDATA[Widget A 전송/복귀]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_toggleB" type="button" style="width:140px;height:26px;" ev:onclick="scwin.btn_toggleB_onclick"><xf:label><![CDATA[Widget B 전송/복귀]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_restoreAll" type="button" style="width:160px;height:26px;" ev:onclick="scwin.btn_restoreAll_onclick"><xf:label><![CDATA[전송 Widget 전체 복귀]]></xf:label></xf:trigger>
+		<xf:trigger id="btn_state" type="button" style="width:120px;height:26px;" ev:onclick="scwin.btn_state_onclick"><xf:label><![CDATA[전송 상태 확인]]></xf:label></xf:trigger>
+		<w2:span id="output1" label="" style="width:600px;height:22px;"></w2:span>
+		<w2:widgetContainer id="wc1" style="position:relative;width:1000px;height:420px;" cols="24" rows="8" unitHeightPixel="48" horizontalMargin="8" verticalMargin="8"
+			widgetSplitButton="true" widgetSplitChannel="ch_WAEA-764"></w2:widgetContainer>
+	</body>
+</html>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAEA-916(WSQ-6411) 가로 스크롤을 우측 끝까지 이동 후 addColumn X1 (at 2) 실행 시 그리드 화면과 가로 스크롤 동기화. 12월 수동요건 1702R (Jira 첨부 원본 없음, 요건 단계대로 구성) -->
+<!-- 첨부: 없음(요건 단계만으로 구성) -->
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="c0" name="c0" dataType="text"></w2:column>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+						<w2:column id="c3" name="c3" dataType="text"></w2:column>
+						<w2:column id="c4" name="c4" dataType="text"></w2:column>
+						<w2:column id="c5" name="c5" dataType="text"></w2:column>
+						<w2:column id="c6" name="c6" dataType="text"></w2:column>
+						<w2:column id="c7" name="c7" dataType="text"></w2:column>
+						<w2:column id="c8" name="c8" dataType="text"></w2:column>
+						<w2:column id="c9" name="c9" dataType="text"></w2:column>
+						<w2:column id="X1" name="X1" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var arr = [];
+	for (var i = 0; i < 30; i++) {
+		var r = { X1: "X" + i };
+		for (var c = 0; c < 10; c++) r["c" + c] = "R" + i + "C" + c;
+		arr.push(r);
+	}
+	dataList1.setJSON(arr);
+};
+
+// scrollBar: 가로 스크롤바 위치, head/body: 헤더·본문이 왼쪽으로 가려진 너비(원래 너비 합 - 표시 너비 합)
+scwin.getScrollInfo = function() {
+	var id = gridView1.id;
+	var bar = document.getElementById(id + "_scrollX_right");
+	var hidden = function(cells) {
+		var sum = 0;
+		for (var i = 0; i < cells.length; i++) {
+			if (!cells[i].getAttribute("data-or_wd")) continue;
+			sum += Math.max(0, Number(cells[i].getAttribute("data-or_wd")) - cells[i].getBoundingClientRect().width);
+		}
+		return Math.round(sum);
+	};
+	var ths = document.querySelectorAll("#" + id + "_head_table th[data-or_wd]");
+	var headers = [];
+	for (var i = 0; i < ths.length; i++) headers.push(ths[i].innerText);
+	return {
+		scrollBar: Math.round(bar.scrollLeft),
+		maxScroll: bar.scrollWidth - bar.clientWidth,
+		head: hidden(ths),
+		body: hidden(document.querySelector("#" + id + "_body_tbody tr.grid_body_row").querySelectorAll("td[data-or_wd]")),
+		headers: headers.join(",")
+	};
+};
+
+scwin.btn_addColumn_onclick = function(e) {
+	gridView1.addColumn({ id: "X1", header: "X1", width: 100 }, 2);
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="gridView1" dataList="data:dataList1" style="width:600px;height:250px;" scrollByColumn="false" defaultCellHeight="20" rowNumVisible="true">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column width="100" inputType="text" id="h0" value="c0"></w2:column>
+					<w2:column width="100" inputType="text" id="h1" value="c1"></w2:column>
+					<w2:column width="100" inputType="text" id="h2" value="c2"></w2:column>
+					<w2:column width="100" inputType="text" id="h3" value="c3"></w2:column>
+					<w2:column width="100" inputType="text" id="h4" value="c4"></w2:column>
+					<w2:column width="100" inputType="text" id="h5" value="c5"></w2:column>
+					<w2:column width="100" inputType="text" id="h6" value="c6"></w2:column>
+					<w2:column width="100" inputType="text" id="h7" value="c7"></w2:column>
+					<w2:column width="100" inputType="text" id="h8" value="c8"></w2:column>
+					<w2:column width="100" inputType="text" id="h9" value="c9"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column width="100" inputType="text" id="c0"></w2:column>
+					<w2:column width="100" inputType="text" id="c1"></w2:column>
+					<w2:column width="100" inputType="text" id="c2"></w2:column>
+					<w2:column width="100" inputType="text" id="c3"></w2:column>
+					<w2:column width="100" inputType="text" id="c4"></w2:column>
+					<w2:column width="100" inputType="text" id="c5"></w2:column>
+					<w2:column width="100" inputType="text" id="c6"></w2:column>
+					<w2:column width="100" inputType="text" id="c7"></w2:column>
+					<w2:column width="100" inputType="text" id="c8"></w2:column>
+					<w2:column width="100" inputType="text" id="c9"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_addColumn" style="width:180px;height:23px;" ev:onclick="scwin.btn_addColumn_onclick">
+			<xf:label><![CDATA[addColumn X1 (at 2)]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>

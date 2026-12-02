@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-597 (WSQ-6157) multipleExcelDownload infoArr 에 inputType "image" 로 이미지 삽입(text = data:image Base64) · 확인 버전 12월 1702R -->
+		<!-- 첨부: gridview_excelDownload_image_WAEA-597_(WSQ-6157).xml 의 multipleExcelDownload excelInfo(startRowIndex·infoArr 제목·image)만 사용. file:// 방식은 서버 websquare.xml baseDir 설정이 필요해 제외, 이미지는 4x4 PNG Base64 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dsSample1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[Korea]]></col1>
+							<col2><![CDATA[100]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[Japan]]></col1>
+							<col2><![CDATA[200]]></col2>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGP4z8AARwzEcQCukw/x0F8jngAAAABJRU5ErkJggg==";
+
+scwin.btnExcelDownload1_onclick = function(e) {
+	WebSquare.util.multipleExcelDownload({
+		common: { fileName: "withURL.xlsx", multipleSheet: false },
+		excelInfo: [{
+			gridId: "gridViewSample1",
+			sheetName: "sheet1",
+			type: "1",
+			startRowIndex: 1 + 1 + 10,
+			startColumnIndex: 0,
+			infoArr: [
+				{ rowIndex: 1, colIndex: 0, rowSpan: 1, colSpan: 3, text: "gridViewSample1 이미지 제목" },
+				{ rowIndex: 2, colIndex: 0, rowSpan: 10, colSpan: 5, text: scwin.IMAGE, inputType: "image" }
+			]
+		}]
+	});
+};
+]]></script>
+	</head>
+	<body>
+		<w2:gridView id="gridViewSample1" dataList="data:dsSample1" scrollByColumn="false" style="position:absolute;left:10px;top:50px;width:300px;height:100px;">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="h_col1" inputType="text" width="100" value="name1"></w2:column>
+					<w2:column id="h_col2" inputType="text" width="100" value="name2"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="col1" inputType="text" width="100"></w2:column>
+					<w2:column id="col2" inputType="text" width="100"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btnExcelDownload1" style="position:absolute;left:10px;top:10px;width:130px;height:27px;" ev:onclick="scwin.btnExcelDownload1_onclick">
+			<xf:label><![CDATA[ExcelDownload]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ev="http://www.w3.org/2001/xml-events"
+	xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: gridView_excelupload_WESD-387_(WSQ-4532).xml 의 gridView(header 2줄·body rowSpan) 구성·데이터 3행·업로드 옵션만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+						<w2:column id="col5" name="name5" dataType="text"></w2:column>
+						<w2:column id="col6" name="name6" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+					</xf:model>
+		 <script type="text/javascript" lazy="false"><![CDATA[
+// WESD-387 (WSQ-4532) : gridView Body rowSpan 으로 병합된 엑셀을 수정해 업로드하면 Inconsistent array 오류 없이 반영 (확인 12월정기 1702R)
+scwin.onpageload = function() {
+	var json = [
+		{ "col1" : "col1", "col2" : "col2", "col3" : "col3", "col4" : "col4", "col5" : "col5", "col6" : "col6" },
+		{ "col1" : "col1", "col2" : "col2", "col3" : "col3", "col4" : "col4", "col5" : "col5", "col6" : "col6" },
+		{ "col1" : "col1", "col2" : "col2", "col3" : "col3", "col4" : "col4", "col5" : "col5", "col6" : "col6" }
+	];
+	dataList1.setJSON(json);
+};
+// 결과 : dataList1 각 Row 의 col1~col6 을 "|" 로 이은 목록
+scwin.getData = function() {
+	return dataList1.getAllJSON().map(function(r) { return [r.col1, r.col2, r.col3, r.col4, r.col5, r.col6].join("|"); }).join(",");
+};
+scwin.trigger1_onclick = function(e) {
+	grd.advancedExcelDownload({ fileName : "test.xlsx" });
+};
+scwin.trigger2_onclick = function(e) {
+	grd.advancedExcelUpload({ startRowIndex : 0, headerExist : 1, append : 0 });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd" style="width:500px;height:250px;" defaultCellHeight="20" dataList="data:dataList1">
+			<w2:header style="" id="header2">
+				<w2:row style="" id="row3">
+					<w2:column width="70" inputType="text" style="height:20px" id="column8" value="name1" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="column7" value="name2" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="column6" value="name3" displayMode="label"></w2:column>
+				</w2:row>
+				<w2:row style="" id="row3">
+					<w2:column width="70" inputType="text" style="height:20px" id="column5" value="name4" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="column4" value="name5" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="column3" value="name6" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody style="" id="gBody2">
+				<w2:row style="" id="row4">
+					<w2:column width="70" inputType="text" style="height:40px;" id="col1" displayMode="label" rowSpan="2"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="col2" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="col3" displayMode="label"></w2:column>
+				</w2:row>
+				<w2:row style="" id="row4">
+					<w2:column width="70" inputType="text" style="height:20px" id="col5" displayMode="label"></w2:column>
+					<w2:column width="70" inputType="text" style="height:20px" id="col6" displayMode="label"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" style="width:128px;height:33px;" id="trigger1" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[엑셀 다운]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" style="width:128px;height:33px;" id="trigger2" ev:onclick="scwin.trigger2_onclick">
+			<xf:label><![CDATA[엑셀 업로드]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>

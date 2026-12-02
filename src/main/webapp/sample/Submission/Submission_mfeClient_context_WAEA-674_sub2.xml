@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<w2:mfeSubmission>
+			<w2:mfeServer id="mfes_order_detail" channelId="ch_order_detail" target="data:json,dma_order_data" filter="topic === 'ORDER_DETAIL'"
+				ev:onbeforeaction="scwin.mfes_onbeforeaction" ev:onaction="scwin.mfes_onaction" ev:onactionerror="scwin.mfes_onactionerror">
+			</w2:mfeServer>
+		</w2:mfeSubmission>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_order_data"></w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	var mfeMessage = $p.getParameter("mfeMessage");
+	if (mfeMessage) {
+		scwin.display(mfeMessage.data.dma_order_request);
+	}
+};
+
+scwin.display = function(order) {
+	txt_order.setValue(order.orderId + " / " + order.customerName);
+};
+
+scwin.mfes_onbeforeaction = function(message) {
+	$p.top().scwin.log("E3");
+	return !!message.data.dma_order_request.orderId;
+};
+
+scwin.mfes_onaction = function(message) {
+	$p.top().scwin.log("E4");
+	var order = message.data.dma_order_request;
+	scwin.display(order);
+};
+
+scwin.mfes_onactionerror = function(error) {
+	$p.top().scwin.log("E5");
+};
+
+scwin.btn_close_onclick = function(e) {
+	$p.closePopup();
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:textbox id="txt_order" label="" style="width:300px;height:22px;"></w2:textbox>
+		<xf:trigger id="btn_close" type="button" style="width:80px;height:26px;" ev:onclick="scwin.btn_close_onclick"><xf:label><![CDATA[닫기]]></xf:label></xf:trigger>
+	</body>
+</html>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-992 (WSQ-2208) 엑셀 업로드 type=1 일 때 autoComplete Column label 값 셋팅 · 확인 버전 12월 1702R -->
+		<!-- 첨부: excelUpload_WPF-992_(WSQ-2208).xml 의 gridView 구성(autoComplete·subTotal·footer)·데이터·다운/업로드 옵션만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ "col1": "공정/처리", "col2": "1", "col3": "2" },
+		{ "col1": "공정/처리", "col2": "2", "col3": "3" },
+		{ "col1": "처리/*결과", "col2": "3", "col3": "4" },
+		{ "col1": "처리/*결과", "col2": "4", "col3": "5" }
+	]);
+};
+
+scwin.trigger1_onclick = function(e) {
+	gridView1.advancedExcelDownload({ "fileName": "test.xlsx", "type": "1", "useSubTotal": "true", "useFooter": "true", "useSubTotalData": "true" });
+};
+
+scwin.trigger2_onclick = function(e) {
+	gridView1.advancedExcelUpload({ "type": "1", "sheetNo": 0, "startRowIndex": 0, "headerExist": "1", "status": "C" });
+};
+
+scwin.fn_test = function(arg) {
+	return arg ? arg * 100 : "";
+};
+
+scwin.gridView1_onfilereadend = function(value) {
+	txa_result.setValue(scwin.getResult());
+};
+
+// Row 별 "col1|col3 value/col3 표시값"
+scwin.getResult = function() {
+	var arr = [];
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		arr.push(dataList1.getCellData(i, "col1") + "|" + dataList1.getCellData(i, "col3") + "/" + gridView1.getCellDisplayData(i, "col3"));
+	}
+	return arr.join(",");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView dataList="data:dataList1" scrollByColumn="false" id="gridView1" style="position:absolute;left:20px;top:10px;width:312px;height:196px;" fixedColumnWithHidden="true" useShiftKey="true" ev:onfilereadend="scwin.gridView1_onfilereadend">
+			<w2:header id="header1">
+				<w2:row id="row2">
+					<w2:column id="column9" style="height:20px" inputType="text" width="70" value="name1"></w2:column>
+					<w2:column id="column7" style="height:20px" inputType="text" width="70" value="name2"></w2:column>
+					<w2:column id="column3" style="height:20px" inputType="text" width="70" value="name3"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody4">
+				<w2:row id="row5">
+					<w2:column id="col1" style="height:20px" inputType="text" width="70"></w2:column>
+					<w2:column id="col2" style="height:20px" inputType="autoComplete" width="70">
+						<w2:choices></w2:choices>
+					</w2:column>
+					<w2:column id="col3" style="height:20px" inputType="autoComplete" width="70">
+						<w2:choices>
+							<w2:item>
+								<w2:label><![CDATA[JPN]]></w2:label>
+								<w2:value><![CDATA[2]]></w2:value>
+							</w2:item>
+							<w2:item>
+								<w2:label><![CDATA[KOR]]></w2:label>
+								<w2:value><![CDATA[3]]></w2:value>
+							</w2:item>
+						</w2:choices>
+					</w2:column>
+				</w2:row>
+			</w2:gBody>
+			<w2:subTotal id="subTotal11" targetColumnID="col1">
+				<w2:row id="row12">
+					<w2:column id="column15" style="height:20px;" width="70" inputType="expression" value="공정/처리 " expression="targetColValue()"></w2:column>
+					<w2:column id="column14" style="height:20px;" width="70" inputType="expression" expression="sum('col2')"></w2:column>
+					<w2:column id="column13" style="height:20px;" width="70" inputType="expression" expression="scwin.fn_test(sum('col3')/sum('col2'));"></w2:column>
+				</w2:row>
+			</w2:subTotal>
+			<w2:footer id="footer16">
+				<w2:row id="row17">
+					<w2:column id="column20" style="height:20px;" width="70" inputType="text" value="공정/처리"></w2:column>
+					<w2:column id="column19" style="height:20px;" width="70" inputType="expression" expression="sum('col2')"></w2:column>
+					<w2:column id="column18" style="height:20px;" width="70" inputType="text"></w2:column>
+				</w2:row>
+			</w2:footer>
+		</w2:gridView>
+		<xf:trigger type="button" id="trigger1" style="position:absolute;left:350px;top:10px;width:94px;height:27px;" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[exceldownload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="trigger2" style="position:absolute;left:350px;top:45px;width:94px;height:27px;" ev:onclick="scwin.trigger2_onclick">
+			<xf:label><![CDATA[excelupload]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="position:absolute;left:20px;top:215px;width:424px;height:60px;"></xf:textarea>
+	</body>
+</html>

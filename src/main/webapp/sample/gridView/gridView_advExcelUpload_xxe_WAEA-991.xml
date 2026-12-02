@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-991 (WSQ-6399, KVE-2026-0463) XXE 페이로드가 든 xlsx 업로드 차단 · 확인 버전 12월 1702R -->
+		<!-- 첨부: excel_csv_test_WAEA-991_(WSQ-6399).xml 의 gridView 앞 5개 Column·advancedExcelUpload 옵션만 사용, 업로드 파일 selection/xxe_test.xlsx -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dlt_tbsvDrvOrd" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="ORD_DD" name="name1" dataType="text"></w2:column>
+						<w2:column id="MKT_ID" name="name2" dataType="text"></w2:column>
+						<w2:column id="EXCH_ID" name="name3" dataType="text"></w2:column>
+						<w2:column id="ISU_CD" name="name4" dataType="text"></w2:column>
+						<w2:column id="ORD_ACPT_NO" name="name5" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.btn_excelUp_onclick = function(e) {
+	dlt_tbsvDrvOrd.removeAll();
+	txa_result.setValue("");
+	grd_test.advancedExcelUpload({ headerExist: "1", append: true });
+};
+
+scwin.grd_test_onfilereadend = function(value) {
+	txa_result.setValue(scwin.getResult());
+};
+
+// Row 별 "ORD_DD|ISU_CD|ORD_ACPT_NO"
+scwin.getResult = function() {
+	var arr = [];
+	for (var i = 0; i < dlt_tbsvDrvOrd.getRowCount(); i++) {
+		arr.push(dlt_tbsvDrvOrd.getCellData(i, "ORD_DD") + "|" + dlt_tbsvDrvOrd.getCellData(i, "ISU_CD") + "|" + dlt_tbsvDrvOrd.getCellData(i, "ORD_ACPT_NO"));
+	}
+	return arr.join(",");
+};
+]]></script>
+	</head>
+	<body>
+		<w2:gridView id="grd_test" dataList="data:dlt_tbsvDrvOrd" rowNumVisible="true" rowNumHeaderValue="No" rowNumWidth="50" style="position:absolute;left:10px;top:50px;width:600px;height:200px;" ev:onfilereadend="scwin.grd_test_onfilereadend">
+			<w2:header id="header1">
+				<w2:row id="headerRow1">
+					<w2:column id="h_ORD_DD" inputType="text" width="100" value="ORD_DD"></w2:column>
+					<w2:column id="h_MKT_ID" inputType="text" width="100" value="MKT_ID"></w2:column>
+					<w2:column id="h_EXCH_ID" inputType="text" width="100" value="EXCH_ID"></w2:column>
+					<w2:column id="h_ISU_CD" inputType="text" width="100" value="ISU_CD"></w2:column>
+					<w2:column id="h_ORD_ACPT_NO" inputType="text" width="100" value="ORD_ACPT_NO"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="bodyRow1">
+					<w2:column id="ORD_DD" inputType="text" width="100"></w2:column>
+					<w2:column id="MKT_ID" inputType="text" width="100"></w2:column>
+					<w2:column id="EXCH_ID" inputType="text" width="100"></w2:column>
+					<w2:column id="ISU_CD" inputType="text" width="100"></w2:column>
+					<w2:column id="ORD_ACPT_NO" inputType="text" width="100"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="btn_excelUp" style="position:absolute;left:10px;top:10px;width:130px;height:27px;" ev:onclick="scwin.btn_excelUp_onclick">
+			<xf:label><![CDATA[Excel Upload]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="position:absolute;left:10px;top:260px;width:600px;height:60px;"></xf:textarea>
+	</body>
+</html>

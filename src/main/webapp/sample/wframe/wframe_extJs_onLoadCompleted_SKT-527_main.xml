@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="javascript" src="js/wframe_extJs_onLoadCompleted_SKT-527_test1.js"></script>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * SKT-527 (WSQ-1124), 확인 버전 12월 정기 6.0_0.1702R
+ * 첨부: wframe_SKT-527_(WSQ-1124)_main2/sub3.xml·test1/test2.js 의 외부 js 구성·form_onLoadCompleted 호출만 사용(ngmf·config engine module 미사용)
+ * 외부 js 를 포함한 화면을 처음 wframe 에 연결해도(다른 화면을 거치지 않아도) 로드 완료 시 하위 form_onLoadCompleted 와 외부 js 함수가 호출되어야 한다.
+ * 6.0 은 setSrc 가 비동기이고 mode="sync" 는 미공개(SP5 이후 async 만 지원)이므로 wframe onwframeload 에서 호출한다.
+ * 결과 : spn_result = 하위 form_onLoadCompleted 결과 | 상위 외부 js 결과
+ */
+scwin.btn_setSrc_onclick = function(e) {
+	spn_result.setValue("");
+	w1.setSrc("/sample/wframe/wframe_extJs_onLoadCompleted_SKT-527_sub.xml");
+};
+
+scwin.w1_onwframeload = function() {
+	var sub = "";
+	try {
+		sub = w1.getObj("scwin").form_onLoadCompleted();
+	} catch (ex) {
+		sub = "fail - wframe:" + ex.message;
+	}
+	spn_result.setValue(sub + " | " + scwin.test1());
+};
+]]></script>
+	</head>
+	<body>
+		<xf:trigger id="btn_setSrc" type="button" style="width:120px;height:26px;" ev:onclick="scwin.btn_setSrc_onclick"><xf:label><![CDATA[wframe setSrc]]></xf:label></xf:trigger>
+		<w2:span id="spn_result" label="" style="width:600px;height:22px;"></w2:span>
+		<w2:wframe id="w1" scope="true" style="width:400px;height:80px;" ev:onwframeload="scwin.w1_onwframeload"></w2:wframe>
+	</body>
+</html>

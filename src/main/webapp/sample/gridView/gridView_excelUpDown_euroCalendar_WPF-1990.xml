@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WPF-1990 (WSQ-3126) dataType="euro"(customModelFormatter)·inputType="calendar" Column 엑셀 다운로드/업로드 시 화면 표시값 유지 · 확인 버전 12월 1702R -->
+		<!-- 첨부: gridView_input_dataType_WPF-1990_(WSQ-3126).xml 의 euro·calendar Column·다운/업로드 옵션만 사용(text Column·dataMap·config.xml 미사용) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="date"></w2:column>
+						<w2:column id="col5" name="name5" dataType="date"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[12345.67]]></col1>
+							<col4><![CDATA[20171231]]></col4>
+							<col5><![CDATA[20171231000000]]></col5>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.customModelFormatter = function(domValue) {
+	return domValue.replace(",", ".");
+};
+
+scwin.customModelUnformatter = function(domValue) {
+	return domValue.replace(".", ",");
+};
+
+scwin.trigger11_onclick = function(e) {
+	gridView1.advancedExcelDownload({ "fileName": "test.xlsx", "type": "1", "applyDataFormat": "false" });
+};
+
+scwin.trigger12_onclick = function(e) {
+	gridView1.advancedExcelUpload({ "headerExist": "1", "type": "1" });
+};
+
+scwin.trigger13_onclick = function(e) {
+	WebSquare.util.multipleExcelDownload({
+		common: { fileName: "excel.xlsx", useStyle: "true" },
+		excelInfo: [
+			{ gridId: "gridView1", sheetName: "sheetName1", type: "1", startRowIndex: 2, startColumnIndex: 1 },
+			{ gridId: "gridView2", sheetName: "sheetName2", type: "1", startRowIndex: 2, startColumnIndex: 1 }
+		]
+	});
+};
+
+scwin.gridView1_onfilereadend = function(value) {
+	txa_result.setValue(scwin.getResult());
+};
+
+// gridView1 Row 0 "표시값(col1|col4|col5)/데이터(col1|col4|col5)"
+scwin.getResult = function() {
+	var cols = ["col1", "col4", "col5"];
+	var disp = [], data = [];
+	for (var i = 0; i < cols.length; i++) {
+		disp.push(gridView1.getCellDisplayData(0, cols[i]));
+		data.push(dataList1.getCellData(0, cols[i]));
+	}
+	return disp.join("|") + "/" + data.join("|");
+};
+]]></script>
+	</head>
+	<body>
+		<w2:gridView id="gridView1" dataList="data:dataList1" style="position:absolute;left:20px;top:10px;width:400px;height:100px;" scrollByColumn="false" fixedColumnWithHidden="true" useShiftKey="true" euroMask="#.###,##" autoFit="allColumn" ev:onfilereadend="scwin.gridView1_onfilereadend">
+			<w2:header id="header1">
+				<w2:row id="row1">
+					<w2:column id="column1" width="70" inputType="text" value="name1"></w2:column>
+					<w2:column id="column4" width="100" inputType="text" value="name4"></w2:column>
+					<w2:column id="column6" width="120" inputType="text" value="name5"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row2">
+					<w2:column id="col1" style="height:20px" width="70" inputType="text" customModelFormatter="scwin.customModelFormatter" customModelUnformatter="scwin.customModelUnformatter" dataType="euro" applyFormat="all"></w2:column>
+					<w2:column id="col4" style="height:20px" width="100" inputType="calendar" calendarValueType="yearMonthDate"></w2:column>
+					<w2:column id="col5" width="120" inputType="calendar" calendarValueType="yearMonthDateTimeSec"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:gridView id="gridView2" dataList="data:dataList1" style="position:absolute;left:20px;top:120px;width:400px;height:100px;" scrollByColumn="false" fixedColumnWithHidden="true" useShiftKey="true" euroMask="#.###,##" autoFit="allColumn">
+			<w2:header id="header2">
+				<w2:row id="row3">
+					<w2:column id="column11" width="70" inputType="text" value="name1"></w2:column>
+					<w2:column id="column14" width="100" inputType="text" value="name4"></w2:column>
+					<w2:column id="column16" width="120" inputType="text" value="name5"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2">
+				<w2:row id="row4">
+					<w2:column id="col1" style="height:20px" width="70" inputType="text" customModelFormatter="scwin.customModelFormatter" customModelUnformatter="scwin.customModelUnformatter" dataType="euro" applyFormat="all"></w2:column>
+					<w2:column id="col4" style="height:20px" width="100" inputType="calendar" calendarValueType="yearMonthDate"></w2:column>
+					<w2:column id="col5" width="120" inputType="calendar" calendarValueType="yearMonthDateTimeSec"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" id="trigger11" style="position:absolute;left:440px;top:10px;width:170px;height:23px;" ev:onclick="scwin.trigger11_onclick">
+			<xf:label><![CDATA[advancedExcelDownload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="trigger12" style="position:absolute;left:440px;top:40px;width:170px;height:23px;" ev:onclick="scwin.trigger12_onclick">
+			<xf:label><![CDATA[advancedExcelUpload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="trigger13" style="position:absolute;left:440px;top:70px;width:170px;height:23px;" ev:onclick="scwin.trigger13_onclick">
+			<xf:label><![CDATA[multiple excel download]]></xf:label>
+		</xf:trigger>
+		<xf:textarea id="txa_result" style="position:absolute;left:20px;top:230px;width:590px;height:30px;"></xf:textarea>
+	</body>
+</html>

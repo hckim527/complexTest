@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- widgetContainer cols=4·unitHeightPixel=200(세로 스크롤) 위젯 드래그 중 마우스 휠 스크롤 후에도 위젯이 마우스 위치·정해진 컬럼 안에서 이동, rows(행 수 제한)·setRows / 원래 Jira WESD-1048 / WSQ-5094 / 확인 12월정기 1702R -->
+<!-- 첨부: widgetContainer_rows_WESD-1048_(WSQ-5094).xml 의 첫 번째 widgetContainer(cols=4, unitHeightPixel=200) 구성·위젯 9개만 사용, rows 제한은 원 Jira 댓글(cols+rows 함께 사용)대로 cols=2·rows=2 컨테이너 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	widgetContainers.addWidgets([
+		{ id: "widget1", title: "위젯1", x: 0, y: 0, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget2", title: "위젯2", x: 0, y: 1, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget3", title: "위젯3", x: 0, y: 2, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget4", title: "위젯4", x: 0, y: 3, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget5", title: "위젯5", x: 0, y: 4, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget6", title: "위젯6", x: 0, y: 5, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget7", title: "위젯7", x: 0, y: 6, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget8", title: "위젯8", x: 0, y: 7, unitWidth: 1, unitHeight: 1 },
+		{ id: "widget9", title: "위젯9", x: 0, y: 8, unitWidth: 1, unitHeight: 1 }
+	]);
+	wc_rows.addWidgets([
+		{ id: "r1", title: "R1", x: 0, y: 0, unitWidth: 1, unitHeight: 1 },
+		{ id: "r2", title: "R2", x: 0, y: 1, unitWidth: 1, unitHeight: 1 },
+		{ id: "r3", title: "R3", x: 1, y: 0, unitWidth: 1, unitHeight: 1 },
+		{ id: "r4", title: "R4", x: 1, y: 1, unitWidth: 1, unitHeight: 1 }
+	]);
+};
+
+scwin.widgetContainers_onwidgetmove = function(id, newPositionInfo, oldPositionInfo) {
+	txa_log.setValue(txa_log.getValue() + id + " x=" + newPositionInfo.x + " y=" + newPositionInfo.y + "\n");
+};
+
+scwin.getPos = function(id, wcId) {
+	var info = $p.getComponentById(wcId || "widgetContainers").exportWidget(id);
+	return info ? info.x + "," + info.y : "none";
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:widgetContainer id="widgetContainers" widgetMove="true" widgetResize="true" async="false" mode="pushpull" threshold="200"
+			minUnitWidth="1" maxUnitWidth="1" minUnitHeight="1" maxUnitHeight="1" horizontalMargin="40" verticalMargin="40" unitHeightPixel="200" cols="4"
+			ev:onwidgetmove="scwin.widgetContainers_onwidgetmove" style="position:absolute;left:10px;top:20px;width:900px;height:600px;border:1px solid #000000;">
+		</w2:widgetContainer>
+		<w2:widgetContainer id="wc_rows" widgetMove="true" async="false" mode="pushpull" minUnitWidth="1" maxUnitWidth="1" minUnitHeight="1" maxUnitHeight="1" horizontalMargin="10" verticalMargin="10" cols="2" rows="2"
+			style="position:absolute;left:920px;top:240px;width:350px;height:200px;border:1px solid #000000;">
+		</w2:widgetContainer>
+		<xf:textarea id="txa_log" style="position:absolute;left:920px;top:20px;width:300px;height:200px;"></xf:textarea>
+	</body>
+</html>

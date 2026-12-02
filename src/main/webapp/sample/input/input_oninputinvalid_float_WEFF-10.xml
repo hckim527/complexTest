@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input fireEventOnInvalid·oninputinvalid(dataType=float, maxlength=7.13) / 원래 Jira WEFF-10 / WSQ-3036 / 확인 12월정기 1702R -->
+<!-- 첨부: input_oninputinvalid_WEFF-10_(WSQ-3036).xml 의 input1 속성(dataType·maxlength·fireEventOnInvalid·autoPopupInvalidMessage·invalidMessage)·이벤트만 사용, 원본 blur 조건 info.type==="float" 은 1702R type 값(maxFloatLength)에 맞춰 detail.code==2 로 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.logs = [];
+
+scwin.addLog = function(str) {
+	scwin.logs.push(str);
+	txa_log.setValue(scwin.logs.join("\n"));
+};
+
+scwin.clearLog = function() {
+	scwin.logs = [];
+	txa_log.setValue("");
+};
+
+scwin.input1_oninputinvalid = function(info) {
+	var detail = info.detail;
+	scwin.addLog("oninputinvalid callerId=" + info.callerId + " type=" + info.type + " code=" + detail.code + " currentState=" + detail.currentState + " message=" + detail.message);
+	if (detail.code == 2) {
+		document.getElementById(info.callerId).blur();
+	}
+};
+
+scwin.input1_onviewchange = function(info) {
+	scwin.addLog("onviewchange newValue=" + info.newValue);
+};
+
+scwin.input1_onchange = function() {
+	scwin.addLog("onchange value=" + input1.getValue());
+};
+]]></script>
+	</head>
+	<body>
+		<xf:input id="input1" dataType="float" maxlength="7.13" fireEventOnInvalid="true" autoPopupInvalidMessage="true" invalidMessage="유효하지 않습니다." style="width:270px;height:40px;font-size:12pt;"
+			ev:oninputinvalid="scwin.input1_oninputinvalid" ev:onviewchange="scwin.input1_onviewchange" ev:onchange="scwin.input1_onchange">
+		</xf:input>
+		<xf:textarea id="txa_log" style="width:700px;height:200px;"></xf:textarea>
+	</body>
+</html>

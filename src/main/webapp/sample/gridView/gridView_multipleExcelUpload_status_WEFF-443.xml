@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WEFF-443 (WSQ-3791) multipleExcelUpload status:"C" 설정 시 모든 gridView DataList rowStatus C · 확인 버전 12월 1702R -->
+		<!-- 첨부: gridView_multipleExcel_WEFF-443_(WSQ-3791).xml 의 gridView 3개 구성·데이터·다운로드/업로드 옵션만 사용(advancedMultiUpload.html 은 엔진 기본 포함이라 미사용) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns=""/>
+			</xf:instance>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList id="dataList2" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList id="dataList3" baseNode="list" saveRemovedData="true" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+						<w2:column id="col5" name="name5" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+	dataList1.setJSON([
+		{ "col1": "1", "col2": "2", "col3": "3" },
+		{ "col1": "4", "col2": "5", "col3": "6" },
+		{ "col1": "7", "col2": "8", "col3": "9" },
+		{ "col1": "10", "col2": "11", "col3": "12" },
+		{ "col1": "13", "col2": "14", "col3": "15" },
+		{ "col1": "16", "col2": "17", "col3": "18" }
+	]);
+	dataList2.setJSON([
+		{ "col1": "가가", "col2": "가가", "col3": "가가", "col4": "가1" },
+		{ "col1": "나나", "col2": "나나", "col3": "나나", "col4": "나1" }
+	]);
+	dataList3.setJSON([
+		{ "col1": "AAA", "col2": "CCC", "col3": "EEE", "col4": "GGG", "col5": "III" },
+		{ "col1": "BBB", "col2": "DDD", "col3": "FFF", "col4": "HHH", "col5": "JJJ" }
+	]);
+};
+
+scwin.trigger1_onclick = function(e) {
+	WebSquare.util.multipleExcelDownload({
+		common: { fileName: "multipleExcel.xls" },
+		excelInfo: [
+			{ gridId: "gridView1", sheetName: "첫번째 sheet", type: "1", startRowIndex: 3, startColumnIndex: 0, headerColor: "#DBEEF3", bodyColor: "#92CDDC",
+				infoArr: [{ rowIndex: 1, colIndex: 1, rowSpan: 1, colSpan: 2, text: "첫번째 시트", textAlign: "center" }] },
+			{ gridId: "gridView2", sheetName: "두번째 sheet", type: "1", startRowIndex: 3, startColumnIndex: 0, headerColor: "#DBEEF3", bodyColor: "#92CDDC",
+				infoArr: [{ rowIndex: 1, colIndex: 1, rowSpan: 1, colSpan: 2, text: "두번째 시트", textAlign: "center" }] },
+			{ gridId: "gridView3", sheetName: "세번째 sheet", type: "1", startRowIndex: 3, startColumnIndex: 0, headerColor: "#DBEEF3", bodyColor: "#92CDDC",
+				infoArr: [{ rowIndex: 1, colIndex: 1, rowSpan: 1, colSpan: 2, text: "세번째 시트", textAlign: "center" }] }
+		]
+	});
+};
+
+scwin.trigger2_onclick = function(e) {
+	WebSquare.util.multipleExcelUpload({
+		common: { maxFileSize: 104857600 },
+		excelInfo: [
+			{ gridId: "gridView1", startRowIndex: 3, startColumnIndex: 0, sheetNo: 0, type: 1, headerExist: 1, status: "C" },
+			{ gridId: "gridView2", startRowIndex: 3, startColumnIndex: 0, sheetNo: 1, type: 1, headerExist: 1, status: "C" },
+			{ gridId: "gridView3", startRowIndex: 3, startColumnIndex: 0, sheetNo: 2, type: 1, headerExist: 1, status: "C" }
+		]
+	});
+};
+
+// DataList 별 "Row 수:rowStatus 목록"
+scwin.getResult = function() {
+	var arr = [];
+	var dls = [dataList1, dataList2, dataList3];
+	for (var i = 0; i < dls.length; i++) {
+		var st = [];
+		for (var r = 0; r < dls[i].getRowCount(); r++) {
+			st.push(dls[i].getRowStatus(r));
+		}
+		arr.push(dls[i].getRowCount() + ":" + st.join(""));
+	}
+	return arr.join(",");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:trigger type="button" id="trigger1" style="position:absolute;left:20px;top:10px;width:160px;height:25px;" ev:onclick="scwin.trigger1_onclick">
+			<xf:label><![CDATA[multipleExcelDownload]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="trigger2" style="position:absolute;left:190px;top:10px;width:160px;height:25px;" ev:onclick="scwin.trigger2_onclick">
+			<xf:label><![CDATA[multipleExcelUpload]]></xf:label>
+		</xf:trigger>
+		<w2:gridView id="gridView1" dataList="data:dataList1" style="position:absolute;left:20px;top:45px;width:250px;height:150px;" scrollByColumn="false" useShiftKey="true">
+			<w2:header id="header1">
+				<w2:row id="row11">
+					<w2:column id="h1_1" inputType="text" width="70" value="name1"></w2:column>
+					<w2:column id="h1_2" inputType="text" width="70" value="name2"></w2:column>
+					<w2:column id="h1_3" inputType="text" width="70" value="name3"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody1">
+				<w2:row id="row12">
+					<w2:column id="col1" inputType="text" width="70"></w2:column>
+					<w2:column id="col2" inputType="text" width="70"></w2:column>
+					<w2:column id="col3" inputType="text" width="70"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:gridView id="gridView2" dataList="data:dataList2" style="position:absolute;left:20px;top:205px;width:320px;height:150px;" scrollByColumn="false" useShiftKey="true">
+			<w2:header id="header2">
+				<w2:row id="row21">
+					<w2:column id="h2_1" inputType="text" width="70" value="name1"></w2:column>
+					<w2:column id="h2_2" inputType="text" width="70" value="name2"></w2:column>
+					<w2:column id="h2_3" inputType="text" width="70" value="name3"></w2:column>
+					<w2:column id="h2_4" inputType="text" width="70" value="name4"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody2">
+				<w2:row id="row22">
+					<w2:column id="col1" inputType="text" width="70"></w2:column>
+					<w2:column id="col2" inputType="text" width="70"></w2:column>
+					<w2:column id="col3" inputType="text" width="70"></w2:column>
+					<w2:column id="col4" inputType="text" width="70"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<w2:gridView id="gridView3" dataList="data:dataList3" style="position:absolute;left:20px;top:365px;width:390px;height:150px;" scrollByColumn="false" useShiftKey="true">
+			<w2:header id="header3">
+				<w2:row id="row31">
+					<w2:column id="h3_1" inputType="text" width="70" value="name1"></w2:column>
+					<w2:column id="h3_2" inputType="text" width="70" value="name2"></w2:column>
+					<w2:column id="h3_3" inputType="text" width="70" value="name3"></w2:column>
+					<w2:column id="h3_4" inputType="text" width="70" value="name4"></w2:column>
+					<w2:column id="h3_5" inputType="text" width="70" value="name5"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody id="gBody3">
+				<w2:row id="row32">
+					<w2:column id="col1" inputType="text" width="70"></w2:column>
+					<w2:column id="col2" inputType="text" width="70"></w2:column>
+					<w2:column id="col3" inputType="text" width="70"></w2:column>
+					<w2:column id="col4" inputType="text" width="70"></w2:column>
+					<w2:column id="col5" inputType="text" width="70"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+	</body>
+</html>

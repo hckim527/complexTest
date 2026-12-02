@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- config errorPage/errorHandler 지정 시 windowContainer 창(frameMode=wframe) src 가 404 이면 핸들러가 {status} 를 받아 반환한 화면을 창에 출력 / 원래 Jira WESE-1019 (WPFF-415) / WSQ-5898 / 확인 12월정기 1702R -->
+<!-- 첨부: windowContainer_errorPage_errorHandler_WESE-1019_(WSQ-5898).xml 의 createWindow(없는 src)·errorHandler 반환 화면만 사용(commonGlobal/commonScope.js 는 핸들러 전역 객체용이라 미사용 → 핸들러를 전역 함수로 정의), errorPage/errorHandler 는 TSCP 스크립트가 config 응답에 넣음 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * 결과 : 창에 핸들러 반환 화면 textbox("404 occured_WebSquare errorHandler"), window.WESE1019_status = 핸들러가 받은 status
+ */
+window.WESE1019_errorHandler = function(httpE) {
+	window.WESE1019_status = String(httpE.status);
+	var label = (String(httpE.status) === "404") ? "404 occured_WebSquare errorHandler" : "etc occured_WebSquare errorHandler";
+	return '<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">'
+		+ '<head></head><body><w2:textbox id="tbx_error" label="' + label + '" style="width:570px;height:30px;"></w2:textbox></body></html>';
+};
+
+scwin.onpageload = function() {
+	windowContainer1.createWindow({
+		"title": "404",
+		"src": "/sample/windowContainer/windowContainer_errorHandler_WESE-1019_notFound.xml",
+		"windowId": "window1",
+		"frameMode": "wframe"
+	});
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:windowContainer id="windowContainer1" style="position:relative;width:700px;height:300px;">
+			<w2:windowToolbar>
+				<w2:controlIconLayer></w2:controlIconLayer>
+				<w2:nameLayer></w2:nameLayer>
+				<w2:selectedNameLayer></w2:selectedNameLayer>
+			</w2:windowToolbar>
+		</w2:windowContainer>
+	</body>
+</html>

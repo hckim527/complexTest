@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- 첨부: windowContainer_gridView_upload_select_WEFF-884_(WSQ-4309)_sub.xml 의 gridView·select 컬럼 구성·데이터 9행·업로드 옵션만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WEFF-884 (WSQ-4309) 하위 화면 : select Column(col2) 의 itemset(dataList2) 에 없는 값 "03" 이 든 Row(이름3·6·9) 업로드
+scwin.onpageload = function() {
+	dataList2.setJSON([{ col1 : "M", col2 : "01" }, { col1 : "F", col2 : "02" }]);
+	dataList1.setJSON([
+		{ col1 : "이름1", col2 : "01", col3 : "주소1" },
+		{ col1 : "이름2", col2 : "02", col3 : "주소2" },
+		{ col1 : "이름3", col2 : "03", col3 : "주소3" },
+		{ col1 : "이름4", col2 : "01", col3 : "주소4" },
+		{ col1 : "이름5", col2 : "02", col3 : "주소5" },
+		{ col1 : "이름6", col2 : "03", col3 : "주소6" },
+		{ col1 : "이름7", col2 : "01", col3 : "주소7" },
+		{ col1 : "이름8", col2 : "02", col3 : "주소8" },
+		{ col1 : "이름9", col2 : "03", col3 : "주소9" }
+	]);
+};
+// 결과 : dataList1 각 Row 의 col1/col2 목록
+scwin.getData = function() {
+	return dataList1.getAllJSON().map(function(r) { return r.col1 + "/" + r.col2; }).join(",");
+};
+scwin.btn_down_onclick = function(e) {
+	grd.advancedExcelDownload({ type : "0", fileName : "excel.xlsx" });
+};
+scwin.btn_up_onclick = function(e) {
+	grd.advancedExcelUpload({ type : "0", headerExist : "1" });
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:gridView id="grd" style="width:500px;height:150px;" defaultCellHeight="20" dataList="data:dataList1" visibleRowNum="3">
+			<w2:header style="" id="header1">
+				<w2:row style="" id="row1">
+					<w2:column width="70" id="column7" value="name1"></w2:column>
+					<w2:column width="70" id="column8" value="name2"></w2:column>
+					<w2:column width="70" id="column9" value="name3"></w2:column>
+				</w2:row>
+			</w2:header>
+			<w2:gBody style="" id="gBody1">
+				<w2:row style="" id="row2">
+					<w2:column width="70" id="col1"></w2:column>
+					<w2:column width="70" id="col2" inputType="select">
+						<w2:choices>
+							<w2:itemset nodeset="data:dataList2">
+								<w2:label ref="col1"></w2:label>
+								<w2:value ref="col2"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:column>
+					<w2:column width="70" id="col3"></w2:column>
+				</w2:row>
+			</w2:gBody>
+		</w2:gridView>
+		<xf:trigger type="button" style="width:80px;height:23px;" id="btn_up" ev:onclick="scwin.btn_up_onclick">
+			<xf:label><![CDATA[업로드]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" style="width:80px;height:23px;" id="btn_down" ev:onclick="scwin.btn_down_onclick">
+			<xf:label><![CDATA[다운로드]]></xf:label>
+		</xf:trigger>
+	</body>
+</html>
