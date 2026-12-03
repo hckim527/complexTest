@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-952 (WSQ-6397, KVE-2026-1421) upload.wq·imageupload.wq Reflected XSS 조치 : callbackFunction 화이트리스트(개행 %0A·%0D 주입 차단)·domain JS 문자열 이스케이프 · 확인 버전 12월 1702R -->
+		<!-- 악용 시나리오(댓글) 재현: 조작된 callbackFunction/domain 을 action 에 넣은 업로드 폼을 숨은 iframe 대상으로 submit → 응답 페이지가 iframe 에서 실행. 응답 본문·parent.test 콜백 호출 여부를 표시(alert 발생 여부는 TSCP 스크립트가 dialog 로 확인) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 케이스별 업로드 API 쿼리(callbackFunction·domain 조작)
+scwin.query = {
+	lf: "callbackFunction=test%0Aalert(1)%0A",
+	cr: "callbackFunction=test%0Dalert(1)",
+	domain: "callbackFunction=test&domain=%27%2Balert(%27test%27)%3B%2F%2F",
+	normal: "callbackFunction=test"
+};
+
+scwin.onpageload = function() {
+	// 응답 페이지가 호출하는 parent.test 콜백
+	window.test = function() {
+		scwin.called = "Y";
+	};
+};
+
+scwin.send = function(key) {
+	var frame = document.getElementsByName(upload1.dom.form.target)[0];
+	scwin.called = "N";
+	txa_body.setValue("");
+	spn_callback.setValue("");
+	frame.onload = function() {
+		frame.onload = null;
+		var scripts = frame.contentDocument.getElementsByTagName("script");
+		var body = [];
+		for (var i = 0; i < scripts.length; i++) {
+			body.push(scripts[i].outerHTML);
+		}
+		txa_body.setValue(body.join("\n"));
+		// 응답 페이지의 window.onload(doInit) 가 먼저 실행된 뒤 콜백 호출 여부 표시
+		spn_callback.setValue("parent.test 호출=" + scwin.called);
+	};
+	upload1.changeFormAction("/websquare/" + rad_api.getValue() + "?" + scwin.query[key]);
+	upload1.submit();
+};
+
+scwin.btn_lf_onclick = function(e) {
+	scwin.send("lf");
+};
+
+scwin.btn_cr_onclick = function(e) {
+	scwin.send("cr");
+};
+
+scwin.btn_domain_onclick = function(e) {
+	scwin.send("domain");
+};
+
+scwin.btn_normal_onclick = function(e) {
+	scwin.send("normal");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:upload id="upload1" style="position:absolute;left:10px;top:10px;width:250px;height:23px;"></w2:upload>
+		<xf:select1 appearance="full" id="rad_api" renderType="radiogroup" cols="2" selectedIndex="0" style="position:absolute;left:270px;top:10px;width:260px;height:23px;">
+			<xf:choices>
+				<xf:item>
+					<xf:label><![CDATA[upload.wq]]></xf:label>
+					<xf:value><![CDATA[upload.wq]]></xf:value>
+				</xf:item>
+				<xf:item>
+					<xf:label><![CDATA[imageupload.wq]]></xf:label>
+					<xf:value><![CDATA[imageupload.wq]]></xf:value>
+				</xf:item>
+			</xf:choices>
+		</xf:select1>
+		<xf:trigger type="button" id="btn_lf" style="position:absolute;left:10px;top:45px;width:140px;height:23px;" ev:onclick="scwin.btn_lf_onclick">
+			<xf:label><![CDATA[callback %0A 주입]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_cr" style="position:absolute;left:160px;top:45px;width:140px;height:23px;" ev:onclick="scwin.btn_cr_onclick">
+			<xf:label><![CDATA[callback %0D 주입]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_domain" style="position:absolute;left:310px;top:45px;width:140px;height:23px;" ev:onclick="scwin.btn_domain_onclick">
+			<xf:label><![CDATA[domain 따옴표 주입]]></xf:label>
+		</xf:trigger>
+		<xf:trigger type="button" id="btn_normal" style="position:absolute;left:460px;top:45px;width:140px;height:23px;" ev:onclick="scwin.btn_normal_onclick">
+			<xf:label><![CDATA[정상 callback]]></xf:label>
+		</xf:trigger>
+		<w2:span id="spn_callback" label="" style="position:absolute;left:10px;top:80px;width:300px;height:23px;"></w2:span>
+		<xf:textarea id="txa_body" style="position:absolute;left:10px;top:110px;width:900px;height:120px;"></xf:textarea>
+	</body>
+</html>
