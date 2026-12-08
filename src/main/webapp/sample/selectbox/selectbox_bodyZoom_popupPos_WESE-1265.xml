@@ -46,10 +46,10 @@ scwin.checkPos = function(target) {
 	var pop = document.getElementById(target == "selectbox" ? sbx_city.id + "_itemTable" : ica_date.id + "_calendar");
 	var h = host.getBoundingClientRect();
 	var p = pop.getBoundingClientRect();
-	var gap = p.top - h.bottom;
+	var gap = p.top - h.bottom; // 구버전 Chrome(CSS zoom 표준화 전)은 zoom 90% 에서 부동소수 오차(-0.00001)가 생겨 -1 까지 정렬로 봄(autoComplete WESE-1476 샘플과 같은 기준)
 	scwin.setReturnValue((document.body.style.zoom || "100%") + "|" + target
 		+ "|left " + (Math.abs(p.left - h.left) <= 2 ? "정렬" : "어긋남(" + (p.left - h.left).toFixed(1) + ")")
-		+ "|top " + (gap >= 0 && gap <= 8 ? "정렬" : "어긋남(" + gap.toFixed(1) + ")"));
+		+ "|top " + (gap >= -1 && gap <= 8 ? "정렬" : "어긋남(" + gap.toFixed(1) + ")"));
 };
 
 // 리턴 값 초기화
