@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ref 없는 valueNotInList="keepValue" autoComplete·selectbox 에서 clearFilter(필터 없는 상태 반복 호출 포함) 시 선택값 유지 / WAEA-1235 / 확인 9월정기 1663R -->
+<!-- 첨부: 20260908_autoComplete_selectBox.xml 의 dsCombo(1~20)·onpageload setColumnFilter·autoComplete·selectbox 속성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dsCombo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var i = 1; i <= 20; i++) {
+		rows.push({ "label": String(i), "value": String(i) });
+	}
+	dsCombo.setJSON(rows);
+	dsCombo.setColumnFilter({ type: "row", colIndex: "value", key: "1", condition: "and", exactMatch: false });
+};
+
+scwin.btn_clearFilter_onclick = function(e) {
+	dsCombo.clearFilter();
+	scwin.setReturnValue("count=" + dsCombo.getRowCount());
+	scwin.setReturnValue("ac=" + autoComplete1.getValue() + "/" + autoComplete1.getText());
+	scwin.setReturnValue("sb=" + selectbox1.getValue() + "/" + selectbox1.getText());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1235] ref 없는 valueNotInList=keepValue autoComplete·selectbox 에서 clearFilter 를 실행해도 선택값이 유지됨&lt;/b&gt;&lt;br/&gt;[전제] 화면 열릴 때 목록에 필터(1,10~19) 적용&lt;br/&gt;[확인 방법] 두 콤보에서 12 선택 → clearFilter 클릭 → 두 콤보에서 5 선택 → clearFilter 2회 클릭&lt;br/&gt;[기대] 목록 20건 복원, 선택값 12 유지 / 필터 없는 상태에서 반복 클릭해도 선택값 5 유지"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="autoComplete" style="width:90px;"></w2:textbox>
+				<w2:autoComplete id="autoComplete1" editType="select" style="width:148px;height:21px;" submenuSize="auto" search="start" allOption="" chooseOption="" valueNotInList="keepValue">
+					<w2:choices>
+						<w2:itemset nodeset="data:dsCombo">
+							<w2:label ref="label"></w2:label>
+							<w2:value ref="value"></w2:value>
+						</w2:itemset>
+					</w2:choices>
+				</w2:autoComplete>
+				<w2:textbox id="" label="selectbox" style="width:70px;"></w2:textbox>
+				<xf:select1 id="selectbox1" appearance="minimal" style="width:148px;height:21px;" submenuSize="auto" allOption="" chooseOption="" direction="auto" valueNotInList="keepValue">
+					<xf:choices>
+						<xf:itemset nodeset="data:dsCombo">
+							<xf:label ref="label"></xf:label>
+							<xf:value ref="value"></xf:value>
+						</xf:itemset>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_clearFilter" label="clearFilter" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_clearFilter_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

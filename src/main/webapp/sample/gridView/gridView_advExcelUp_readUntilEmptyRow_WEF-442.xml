@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload POI readUntilEmptyRow 빈 행 판정(0·FALSE·오류·NBSP·서식 값은 값, 공백·탭·개행·서식만 행은 빈 행)·skipSpace 조합·SAX 무시 / WEF-442 / 11월정기 1694R -->
+<!-- 첨부 WEF_442_readUntilEmptyRow.xml·verify_WEF-442_upload.xml 조건(POI, headerExist 0, readUntilEmptyRow·skipSpace 조합)을 버튼으로 간소화, 엑셀은 TSCP data/upload 의 boundary·blank 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo></w2:layoutInfo>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.upload = function(loadingMode, readUntilEmptyRow, skipSpace) {
+	var opts = { loadingMode: loadingMode, status: "R", headerExist: "0", footerExist: "0", startRowIndex: 0, startColumnIndex: 0, endColumnIndex: 1 };
+	if (readUntilEmptyRow !== null) {
+		opts.readUntilEmptyRow = readUntilEmptyRow;
+	}
+	if (skipSpace !== null) {
+		opts.skipSpace = skipSpace;
+	}
+	gridView1.advancedExcelUpload(opts);
+};
+
+scwin.btn_default_onclick = function(e) { scwin.upload("POI", null, null); };
+scwin.btn_zero_onclick = function(e) { scwin.upload("POI", "0", null); };
+scwin.btn_skip_onclick = function(e) { scwin.upload("POI", null, "1"); };
+scwin.btn_read_onclick = function(e) { scwin.upload("POI", "1", null); };
+scwin.btn_both_onclick = function(e) { scwin.upload("POI", "1", "1"); };
+scwin.btn_sax_onclick = function(e) { scwin.upload("SAX", "1", null); };
+
+// 보이지 않는 문자 표기: NBSP=[NBSP], 탭=[TAB], 개행=[LF]
+scwin.vis = function(v) {
+	return String(v).replace(/ /g, "[NBSP]").replace(/\t/g, "[TAB]").replace(/\r?\n/g, "[LF]");
+};
+
+// 업로드 완료: "Row 수|name1:name2,…"
+scwin.gridView1_onfilereadend = function(value) {
+	var json = dataList1.getAllJSON();
+	var rows = [];
+	for (var i = 0; i < json.length; i++) {
+		rows.push(scwin.vis(json[i].col1) + ":" + scwin.vis(json[i].col2));
+	}
+	scwin.setReturnValue(json.length + "|" + rows.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WEF-442] POI 엑셀 업로드에서 readUntilEmptyRow &quot;1&quot; 이면 지정 열 범위가 모두 빈 첫 행에서 읽기를 끝내야 함&lt;/b&gt;&lt;br/&gt;[전제] 시작 행 0·열 0~1, headerExist 0. boundary 엑셀: FIRST / 0 / FALSE / #DIV/0! / NBSP / (A열 빈 값, B열 x6) / 0(서식 ;;; 로 안 보임) / LAST / 공백·탭·개행만 / B1. blank 엑셀: A1 / 배경색만 있는 빈 행 / 빈 행 / B1&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 엑셀 선택 → 업로드&lt;br/&gt;[기대] boundary — 빈 행 중단: LAST 까지 8행, 기본: 10행 / blank — 기본·0: 4행, skipSpace: 2행, 빈 행 중단·중단+skipSpace: 1행 / SAX 빈 행 중단: 옵션 무시(blank 엑셀 B1 까지 읽음)"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:150px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="180" value="name1"></w2:column>
+						<w2:column id="column2" inputType="text" width="180" value="name2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_default" label="기본 업로드" ev:onclick="scwin.btn_default_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_zero" label="readUntilEmptyRow 0" ev:onclick="scwin.btn_zero_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_skip" label="skipSpace" ev:onclick="scwin.btn_skip_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_read" label="빈 행 중단(readUntilEmptyRow 1)" ev:onclick="scwin.btn_read_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_both" label="중단+skipSpace" ev:onclick="scwin.btn_both_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_sax" label="SAX 빈 행 중단" ev:onclick="scwin.btn_sax_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload insertColumns·removeColumns 사용 시 마지막 열 값 누락·밀림·업로드 실패(203)·SAX 0건 / WESE-1442 (WESE-1388 후속) / 10월정기 1672R -->
+<!-- 첨부 WESE_1388_FU1_gridView_advancedExcelUpload_insertColumns_last.xml 의 13개 업로드 조건을 사용, 댓글 수정 내용 3(마지막 엑셀 열 removeColumns + insertColumns) 1건 추가. 엑셀은 첨부 8col·9col·10col xlsx, 9col xls -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+						<w2:column id="col5" name="name5" dataType="text"></w2:column>
+						<w2:column id="col6" name="name6" dataType="text"></w2:column>
+						<w2:column id="col7" name="name7" dataType="text"></w2:column>
+						<w2:column id="col8" name="name8" dataType="text"></w2:column>
+						<w2:column id="col9" name="name9" dataType="text"></w2:column>
+						<w2:column id="col10" name="name10" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 버튼별 advancedExcelUpload 옵션 (gridView 10열, 엑셀 파일은 버튼 이름 앞 [..] 표시)
+scwin.opts = {
+	btn_poiLast: { loadingMode: "POI", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_poiLastTwo: { loadingMode: "POI", insertColumns: [{ columnIndex: 8, columnValue: "X" }, { columnIndex: 9, columnValue: "Y" }] },
+	btn_xlsSaxLast: { loadingMode: "SAX", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_saxEnd8Last: { loadingMode: "SAX", endColumnIndex: 8, insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_saxLast: { loadingMode: "SAX", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_poiFirst: { loadingMode: "POI", insertColumns: [{ columnIndex: 0, columnValue: "INS" }] },
+	btn_poiFullLast: { loadingMode: "POI", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_poiEnd9Last: { loadingMode: "POI", endColumnIndex: 9, insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_poiRmFirst: { loadingMode: "POI", removeColumns: "1", insertColumns: [{ columnIndex: 0, columnValue: "INS" }] },
+	btn_poiRmLast: { loadingMode: "POI", removeColumns: "1", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_saxRmLast: { loadingMode: "SAX", removeColumns: "1", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] },
+	btn_poiRmOnly: { loadingMode: "POI", removeColumns: "1" },
+	btn_saxRmOnly: { loadingMode: "SAX", removeColumns: "1" },
+	btn_poiRmExLast: { loadingMode: "POI", removeColumns: "9", insertColumns: [{ columnIndex: 9, columnValue: "INS" }] }
+};
+
+// 버튼 id + "_onclick" 핸들러: 옵션대로 업로드 창 열기
+for (var id in scwin.opts) {
+	scwin[id + "_onclick"] = (function(opts) {
+		return function(e) {
+			dataList1.removeAll();
+			gridView1.advancedExcelUpload(opts);
+		};
+	})(scwin.opts[id]);
+}
+
+// 업로드 완료: "Row 수|1행 값|2행 값" (값은 col1~col10 을 , 로 연결)
+scwin.gridView1_onfilereadend = function(value) {
+	var rows = dataList1.getAllJSON();
+	var out = [rows.length];
+	for (var r = 0; r < rows.length; r++) {
+		var vals = [];
+		for (var i = 1; i <= 10; i++) {
+			vals.push(rows[r]["col" + i]);
+		}
+		out.push(vals.join(","));
+	}
+	scwin.setReturnValue(out.join("|"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1442] 엑셀 업로드 insertColumns·removeColumns 사용 시 마지막 열 값이 빠지거나 밀리지 않고, 업로드 실패·0건 없이 업로드되어야 함&lt;/b&gt;&lt;br/&gt;[전제] gridView 10열, 엑셀 2행(a1~ / b1~), 버튼 앞 [ ] 의 엑셀 파일 업로드(8열·9열·10열 xlsx, 9열 xls)&lt;br/&gt;[확인 방법] 버튼 클릭 → 업로드 창에서 엑셀 선택 → 업로드&lt;br/&gt;[기대] 삽입 열에 지정 값(INS·X·Y), 나머지 열은 엑셀 값이 순서대로 들어가고 업로드 오류 없이 2행"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:760px;height:100px;" scrollByColumn="false" autoFit="allColumn" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="hcol1" inputType="text" width="70" value="name1"></w2:column>
+						<w2:column id="hcol2" inputType="text" width="70" value="name2"></w2:column>
+						<w2:column id="hcol3" inputType="text" width="70" value="name3"></w2:column>
+						<w2:column id="hcol4" inputType="text" width="70" value="name4"></w2:column>
+						<w2:column id="hcol5" inputType="text" width="70" value="name5"></w2:column>
+						<w2:column id="hcol6" inputType="text" width="70" value="name6"></w2:column>
+						<w2:column id="hcol7" inputType="text" width="70" value="name7"></w2:column>
+						<w2:column id="hcol8" inputType="text" width="70" value="name8"></w2:column>
+						<w2:column id="hcol9" inputType="text" width="70" value="name9"></w2:column>
+						<w2:column id="hcol10" inputType="text" width="70" value="name10"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="70"></w2:column>
+						<w2:column id="col2" inputType="text" width="70"></w2:column>
+						<w2:column id="col3" inputType="text" width="70"></w2:column>
+						<w2:column id="col4" inputType="text" width="70"></w2:column>
+						<w2:column id="col5" inputType="text" width="70"></w2:column>
+						<w2:column id="col6" inputType="text" width="70"></w2:column>
+						<w2:column id="col7" inputType="text" width="70"></w2:column>
+						<w2:column id="col8" inputType="text" width="70"></w2:column>
+						<w2:column id="col9" inputType="text" width="70"></w2:column>
+						<w2:column id="col10" inputType="text" width="70"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_poiLast" label="[9열] POI 마지막 열 삽입" ev:onclick="scwin.btn_poiLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiLastTwo" label="[8열] POI 마지막 2열 삽입" ev:onclick="scwin.btn_poiLastTwo_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xlsSaxLast" label="[9열 xls] SAX 마지막 열 삽입" ev:onclick="scwin.btn_xlsSaxLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxEnd8Last" label="[9열] SAX endColumnIndex 8 + 마지막 열 삽입" ev:onclick="scwin.btn_saxEnd8Last_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxLast" label="[9열] SAX 마지막 열 삽입" ev:onclick="scwin.btn_saxLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiFirst" label="[9열] POI 첫 열 삽입" ev:onclick="scwin.btn_poiFirst_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiFullLast" label="[10열] POI 마지막 열 삽입" ev:onclick="scwin.btn_poiFullLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiEnd9Last" label="[9열] POI endColumnIndex 9 + 마지막 열 삽입" ev:onclick="scwin.btn_poiEnd9Last_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiRmFirst" label="[10열] POI removeColumns 1 + 첫 열 삽입" ev:onclick="scwin.btn_poiRmFirst_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiRmLast" label="[10열] POI removeColumns 1 + 마지막 열 삽입" ev:onclick="scwin.btn_poiRmLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxRmLast" label="[10열] SAX removeColumns 1 + 마지막 열 삽입" ev:onclick="scwin.btn_saxRmLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiRmOnly" label="[10열] POI removeColumns 1" ev:onclick="scwin.btn_poiRmOnly_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxRmOnly" label="[10열] SAX removeColumns 1" ev:onclick="scwin.btn_saxRmOnly_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiRmExLast" label="[10열] POI removeColumns 9 + 마지막 열 삽입" ev:onclick="scwin.btn_poiRmExLast_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

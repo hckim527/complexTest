@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload displayFormatter+displayFormat 화면값 보정 제외 대상(dataType 불일치·백분율·bigDecimal·서버 계산 소계·calcFooter) 엑셀 결과 / WAEA-1324(WAEA-865 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1324_QA_gridView_advancedExcelDownload_displayFormatter_gate.xml 의 그리드 구성·다운로드 옵션만 사용. dataProvider·splitProvider·dataHandler·footerDataProvider 는 서버 provider class 필요로 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_excel" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="grp" name="그룹"/>
+						<w2:column dataType="number" id="colC" name="colC"/>
+						<w2:column dataType="float" id="colL" name="colL"/>
+						<w2:column dataType="number" id="colI" name="colI"/>
+						<w2:column dataType="number" id="colJ" name="colJ"/>
+						<w2:column dataType="bigDecimal" id="colK" name="colK"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_excel.setJSON([
+		{ grp: "G1", colC: "2002.5", colL: "2002.5", colI: "1234", colJ: "0.5", colK: "12345678901234567.89" },
+		{ grp: "G1", colC: "2002.5", colL: "2002.5", colI: "1234", colJ: "0.5", colK: "12345678901234567.89" },
+		{ grp: "G2", colC: "1000", colL: "1000", colI: "5678", colJ: "0.25", colK: "1.5" }
+	]);
+};
+
+// 콤마 + 소수점 이하 0 생략: 2002.5 -> 2,002.5
+scwin.fmt_comma = function(data) {
+	return WebSquare.text.formatCurrency(data, "#,###.######");
+};
+
+// 백분율: 0.5 -> 50%
+scwin.fmt_pct = function(data) {
+	return data === "" || data == null ? "" : Math.round(Number(data) * 100) + "%";
+};
+
+// bigDecimal: 원본 문자열 앞에 표식(자릿수 유지 확인용)
+scwin.fmt_big = function(data) {
+	return data === "" || data == null ? "" : "BD " + data;
+};
+
+scwin.download = function(opts) {
+	opts.showProcess = false;
+	scwin.setReturnValue("advancedExcelDownload " + JSON.stringify(opts));
+	gridView1.advancedExcelDownload(opts);
+};
+
+scwin.btn_screen_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1324_screen.xlsx", type: "1", useSubTotal: "true", useSubTotalData: "true" });
+};
+
+scwin.btn_server_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1324_server.xlsx", type: "1", useSubTotal: "true", calcFooter: true });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1324] displayFormatter+displayFormat 엑셀 화면값 보정이 dataType 불일치·백분율·bigDecimal 컬럼과 서버 계산 소계·합계에 적용되지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [화면값 소계 다운로드]·[서버 계산 소계·합계 다운로드] 각각 클릭 후 엑셀 파일 확인&lt;br/&gt;[기대] 화면값 소계 파일: [C]·[L] 2,002.5 숫자(WAEA-865 유지), [I] 1234 숫자, [J] 50% 문자열, [K] BD 12345678901234567.89 문자열, 소계·합계 화면 문자열 / 서버 계산 파일: 소계 4005.000·합계 5005.000 숫자(서식 ####.000)"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="[C]·[L]·[J]·[K]·소계·합계 C = displayFormatter + displayFormat, [I] = gridView dataType text / dataList number" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_excel" defaultCellHeight="24" id="gridView1" scrollByColumn="false" style="width:900px;height:184px;">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column displayMode="label" id="h_grp" inputType="text" value="그룹" width="80"/>
+						<w2:column displayMode="label" id="h_C" inputType="text" value="[C] number" width="150"/>
+						<w2:column displayMode="label" id="h_L" inputType="text" value="[L] float" width="130"/>
+						<w2:column displayMode="label" id="h_I" inputType="text" value="[I] grid text/data number" width="170"/>
+						<w2:column displayMode="label" id="h_J" inputType="text" value="[J] 백분율" width="110"/>
+						<w2:column displayMode="label" id="h_K" inputType="text" value="[K] bigDecimal" width="250"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column displayMode="label" id="grp" inputType="text" width="80"/>
+						<w2:column displayFormat="####.000" displayFormatter="scwin.fmt_comma" displayMode="label" id="colC" inputType="text" width="150"/>
+						<w2:column displayFormat="####.000" displayFormatter="scwin.fmt_comma" displayMode="label" id="colL" inputType="text" width="130"/>
+						<w2:column dataType="text" displayMode="label" id="colI" inputType="text" width="170"/>
+						<w2:column displayFormat="0%" displayFormatter="scwin.fmt_pct" displayMode="label" id="colJ" inputType="text" width="110"/>
+						<w2:column displayFormat="#,##0.00" displayFormatter="scwin.fmt_big" displayMode="label" id="colK" inputType="text" width="250"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:subTotal id="subTotal1" targetColumnID="grp">
+					<w2:row id="row3">
+						<w2:column displayMode="label" id="subGrp" inputType="text" value="소계" width="80"/>
+						<w2:column dataType="number" displayFormat="####.000" displayFormatter="scwin.fmt_comma" displayMode="label" expression="sum('colC')" id="subC" inputType="expression" width="150"/>
+						<w2:column displayMode="label" id="subL" inputType="text" width="130"/>
+						<w2:column displayMode="label" id="subI" inputType="text" width="170"/>
+						<w2:column displayMode="label" id="subJ" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="subK" inputType="text" width="250"/>
+					</w2:row>
+				</w2:subTotal>
+				<w2:footer id="footer1">
+					<w2:row id="row4">
+						<w2:column displayMode="label" id="footGrp" inputType="text" value="합계" width="80"/>
+						<w2:column dataType="number" displayFormat="####.000" displayFormatter="scwin.fmt_comma" displayMode="label" expression="sum('colC')" id="footC" inputType="expression" width="150"/>
+						<w2:column displayMode="label" id="footL" inputType="text" width="130"/>
+						<w2:column displayMode="label" id="footI" inputType="text" width="170"/>
+						<w2:column displayMode="label" id="footJ" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="footK" inputType="text" width="250"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_screen_onclick" id="btn_screen" label="화면값 소계 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_server_onclick" id="btn_server" label="서버 계산 소계·합계 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

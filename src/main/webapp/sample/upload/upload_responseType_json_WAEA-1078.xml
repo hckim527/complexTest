@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1078(9월정기 1663R): upload responseType(xml 기본·json·raw) = ondone 1번째 인자 형태, 2번째 인자 = 서버 응답 원문(useXHR="true"). 업로드 서버 응답은 TSCP 스크립트가 page.route 로 대신한다 -->
+	<!-- 첨부: WAEA-1078_verify_sample.zip 의 main.xml 구성(useXHR upload·responseType 미지정/json/raw)·uploadResp.jsp 응답 형식만 사용 -->
+	<head meta_screenName="upload responseType (WAEA-1078)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// ondone 1번째 인자 요약: null / string:원문 / xml:루트명 / object:fileList[0].savedName
+scwin.describe = function(data) {
+    if (data === null || typeof data === "undefined") {
+        return "null";
+    }
+    if (typeof data === "string") {
+        return "string:" + data;
+    }
+    if (data.nodeType === 9) {
+        return "xml:" + data.documentElement.nodeName;
+    }
+    return "object:" + data.fileList[0].savedName;
+};
+
+// "업로드|1번째 인자 요약|2번째 인자(원문)"
+scwin.print = function(id, data, responseText) {
+    scwin.setReturnValue(id + "|" + scwin.describe(data) + "|" + responseText);
+};
+
+scwin.up_xml_ondone = function(data, responseText) {
+    scwin.print("기본", data, responseText);
+};
+
+scwin.up_json_ondone = function(data, responseText) {
+    scwin.print("json", data, responseText);
+};
+
+scwin.up_raw_ondone = function(data, responseText) {
+    scwin.print("raw", data, responseText);
+};
+
+scwin.btn_xml_onclick = function(e) {
+    up_xml.submit();
+};
+
+scwin.btn_json_onclick = function(e) {
+    up_json.submit();
+};
+
+scwin.btn_raw_onclick = function(e) {
+    up_raw.submit();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1078] 업로드 응답 형식(responseType) 지정 시 ondone 1번째 인자 = 해석 결과, 2번째 인자 = 서버 응답 원문&lt;/b&gt;&lt;br/&gt;[전제] 업로드 서버 응답은 자동화 스크립트가 형식별로 대신 응답(useXHR=&quot;true&quot;)&lt;br/&gt;[확인 방법] 각 업로드에서 파일 선택 → 아래 전송 버튼 클릭 (출력 = 업로드|1번째 인자|2번째 인자)&lt;br/&gt;[기대] 미지정: &amp;lt;ret&amp;gt;·다른 XML 응답 = XML Document, JSON 응답 = null / json: 객체(깨진 JSON = null) / raw: 원문 문자열 / 2번째 인자는 항상 원문"></w2:textbox>
+
+			<xf:group id="grp_target" style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="responseType 미지정" style="width:160px;height:24px;"></w2:textbox>
+					<w2:upload id="up_xml" useXHR="true" action="/sample/upload/upload_responseType_json_WAEA-1078_server" style="width:320px;height:24px;" ev:ondone="scwin.up_xml_ondone"></w2:upload>
+				</xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="responseType=&quot;json&quot;" style="width:160px;height:24px;"></w2:textbox>
+					<w2:upload id="up_json" useXHR="true" responseType="json" action="/sample/upload/upload_responseType_json_WAEA-1078_server" style="width:320px;height:24px;" ev:ondone="scwin.up_json_ondone"></w2:upload>
+				</xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="responseType=&quot;raw&quot;" style="width:160px;height:24px;"></w2:textbox>
+					<w2:upload id="up_raw" useXHR="true" responseType="raw" action="/sample/upload/upload_responseType_json_WAEA-1078_server" style="width:320px;height:24px;" ev:ondone="scwin.up_raw_ondone"></w2:upload>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_xml" label="미지정 전송" ev:onclick="scwin.btn_xml_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_json" label="json 전송" ev:onclick="scwin.btn_json_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_raw" label="raw 전송" ev:onclick="scwin.btn_raw_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

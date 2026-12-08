@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1297] wAI-Chart series.render3D (11월정기 1694R)">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+/*
+ * WAEA-1297 [농협은행] wAI-Chart 3D 공통 기능 구현, 확인 버전 11월정기 1694R
+ * 첨부: render3DOptions.xml 의 bar shape·pie depth·roseType minRadius 옵션 조합만 사용, verify_WAEA-1297_ext.xml 의 line(미지원 type) 케이스 추가.
+ * 결과(tbx_return 한 줄씩): 실제 그려진 series type, 막대 면 도형 수, 파이 윗면 높이, 로즈 A 조각 바깥 반지름, getOption() 의 type/render3D
+ */
+scwin.draw = function(cht, series, axis, label) {
+    var o = { animation: false, series: [series] };
+    if (axis) {
+        o.xAxis = { type: "category", data: ["A", "B", "C", "D"] };
+        o.yAxis = { type: "value", max: 100 };
+    }
+    cht.setOption(o, { notMerge: true });
+    scwin.output(cht, label, 0);
+};
+
+// 3D 파이는 3D 라이브러리를 비동기로 불러온 뒤 그려지므로, 그려진 series 가 바뀔 때까지 기다린 뒤 출력
+scwin.output = function(cht, label, count) {
+    var src = cht.getOption().series[0];
+    var nat = cht.getNativeInstance().getOption().series || [];
+    var types = nat.map(function(s) { return s.type; });
+    var pie3D = src.type === "pie" && src.render3D && src.render3D.enabled !== false;
+    if (pie3D && types.indexOf("surface") < 0 && count < 100) {
+        setTimeout(function() { scwin.output(cht, label, count + 1); }, 100);
+        return;
+    }
+    var uniq = types.filter(function(t, i) { return types.indexOf(t) === i; });
+    var s = label + " : 그려진 type=" + uniq.join(",") + "(" + nat.length + ")";
+    if (cht === cht_bar) {
+        var cnt = { polygon: 0, ellipse: 0, rect: 0 };
+        cht.getNativeInstance().getZr().storage.getDisplayList(true).forEach(function(el) {
+            if (cnt[el.type] !== undefined) { cnt[el.type]++; }
+        });
+        s += " polygon=" + cnt.polygon + " ellipse=" + cnt.ellipse + " rect=" + cnt.rect;
+    } else if (cht === cht_pie) {
+        var top = nat.filter(function(n) { return n.id === "__wq3d_0_0|0"; })[0];
+        s += " 윗면높이=" + (top ? Math.round(top.parametricEquation.z(0, 0) * 100) / 100 : "-");
+    } else {
+        var side = nat.filter(function(n) { return n.id === "__wq3d_0_0|2"; })[0];
+        s += " A바깥반지름=" + (side ? Math.round(Math.sqrt(Math.pow(side.parametricEquation.x(0, 0), 2) + Math.pow(side.parametricEquation.y(0, 0), 2)) * 1000) / 1000 : "-");
+    }
+    s += " getOption=" + src.type + "/" + JSON.stringify(src.render3D);
+    scwin.setReturnValue(s);
+};
+
+scwin.bar = function(r3, label, type) {
+    scwin.draw(cht_bar, { type: type || "bar", render3D: r3, data: [25, 50, 75, 100] }, true, label);
+};
+scwin.pie = function(r3, label) {
+    scwin.draw(cht_pie, { type: "pie", render3D: r3, radius: [0, "85%"], data: [{ name: "A", value: 25 }, { name: "B", value: 25 }, { name: "C", value: 25 }, { name: "D", value: 25 }] }, false, label);
+};
+scwin.rose = function(r3, label) {
+    scwin.draw(cht_rose, { type: "pie", roseType: "radius", radius: [0, "100%"], render3D: r3, data: [{ name: "A", value: 10 }, { name: "B", value: 30 }, { name: "C", value: 60 }, { name: "D", value: 100 }] }, false, label);
+};
+
+scwin.btn_barTrue_onclick = function(e) { scwin.bar(true, "bar true"); };
+scwin.btn_barCube_onclick = function(e) { scwin.bar({ shape: "cube" }, "bar cube"); };
+scwin.btn_barCylinder_onclick = function(e) { scwin.bar({ shape: "cylinder" }, "bar cylinder"); };
+scwin.btn_barFalse_onclick = function(e) { scwin.bar(false, "bar false"); };
+scwin.btn_lineTrue_onclick = function(e) { scwin.bar(true, "line true", "line"); };
+scwin.btn_pieTrue_onclick = function(e) { scwin.pie(true, "pie true"); };
+scwin.btn_pieThin_onclick = function(e) { scwin.pie({ depth: 0.06 }, "pie 0.06"); };
+scwin.btn_pieNormal_onclick = function(e) { scwin.pie({ depth: 0.18 }, "pie 0.18"); };
+scwin.btn_pieThick_onclick = function(e) { scwin.pie({ depth: 0.24 }, "pie 0.24"); };
+scwin.btn_pieFalse_onclick = function(e) { scwin.pie(false, "pie false"); };
+scwin.btn_roseTrue_onclick = function(e) { scwin.rose(true, "rose true"); };
+scwin.btn_roseMedium_onclick = function(e) { scwin.rose({ minRadius: "35%" }, "rose 35%"); };
+scwin.btn_roseLarge_onclick = function(e) { scwin.rose({ minRadius: "65%" }, "rose 65%"); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1297] 차트 series.render3D 로 막대·파이를 입체로 표시&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 차트 아래 버튼을 눌러 render3D 옵션을 적용&lt;br/&gt;[기대] 막대: true·cube 는 사각 기둥(다각형 면), cylinder 는 원기둥(타원 면), false 는 2D 막대 / 파이: true 는 기본 두께 0.18, depth 값대로 두께 변경, false 는 2D / 로즈: minRadius 값대로 작은 조각 바깥 반지름 증가 / line 은 render3D 미지원(2D 유지) / getOption 은 설정한 type·render3D 반환"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="width:400px;">
+					<w2:textbox id="" label="막대 (bar · shape)" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+					<w2:chart id="cht_bar" style="width:400px;height:250px;"></w2:chart>
+					<xf:group id="" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+						<w2:button ev:onclick="scwin.btn_barTrue_onclick" id="btn_barTrue" label="true" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_barCube_onclick" id="btn_barCube" label="cube" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_barCylinder_onclick" id="btn_barCylinder" label="cylinder" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_barFalse_onclick" id="btn_barFalse" label="false" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_lineTrue_onclick" id="btn_lineTrue" label="line true" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group id="" style="width:400px;">
+					<w2:textbox id="" label="파이 (pie · depth)" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+					<w2:chart id="cht_pie" style="width:400px;height:250px;"></w2:chart>
+					<xf:group id="" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+						<w2:button ev:onclick="scwin.btn_pieTrue_onclick" id="btn_pieTrue" label="true" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_pieThin_onclick" id="btn_pieThin" label="0.06" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_pieNormal_onclick" id="btn_pieNormal" label="0.18" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_pieThick_onclick" id="btn_pieThick" label="0.24" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_pieFalse_onclick" id="btn_pieFalse" label="false" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group id="" style="width:400px;">
+					<w2:textbox id="" label="로즈 파이 (roseType · minRadius)" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+					<w2:chart id="cht_rose" style="width:400px;height:250px;"></w2:chart>
+					<xf:group id="" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+						<w2:button ev:onclick="scwin.btn_roseTrue_onclick" id="btn_roseTrue" label="true" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_roseMedium_onclick" id="btn_roseMedium" label="35%" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button ev:onclick="scwin.btn_roseLarge_onclick" id="btn_roseLarge" label="65%" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

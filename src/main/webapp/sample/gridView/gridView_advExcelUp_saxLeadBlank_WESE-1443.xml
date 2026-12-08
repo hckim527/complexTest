@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload SAX 업로드 시 시트 앞 빈 행 + 업로드 창(기본 HTML·servletPopup JSP) useXHR 옵션 전송 / WESE-1443 / 10월정기 1672R -->
+<!-- 첨부 WESE_1443_gridView_advancedExcelUpload_SAX_leadingBlank_XHR.xml 의 grid=html·jsp 조건(SAX, startRowIndex 1, headerExist 1/0)을 버튼으로 간소화, 엑셀은 첨부 leadingEmptyRows·leading4Blank 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.upload = function(grid, useXHR, headerExist) {
+	var opts = { loadingMode: "SAX", status: "C", startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1, headerExist: headerExist };
+	if (useXHR) {
+		opts.useXHR = true;
+	}
+	grid.advancedExcelUpload(opts);
+};
+
+scwin.btn_xhr_onclick = function(e) { scwin.upload(gridView1, true, "1"); };
+scwin.btn_form_onclick = function(e) { scwin.upload(gridView1, false, "1"); };
+scwin.btn_xhrHeader0_onclick = function(e) { scwin.upload(gridView1, true, "0"); };
+scwin.btn_formHeader0_onclick = function(e) { scwin.upload(gridView1, false, "0"); };
+scwin.btn_jspXhr_onclick = function(e) { scwin.upload(gridView2, true, "1"); };
+
+// 업로드 완료: "Row 수|name1:name2,…"
+scwin.gridView_onfilereadend = function(value) {
+	var json = dataList1.getAllJSON();
+	var rows = [];
+	for (var i = 0; i < json.length; i++) {
+		rows.push(json[i].col1 + ":" + json[i].col2);
+	}
+	scwin.setReturnValue(json.length + "|" + rows.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1443] SAX 엑셀 업로드에서 시트 앞에 빈 행이 있어도 데이터가 모두 반영되고, useXHR 업로드에도 업로드 창 옵션이 반영되어야 함&lt;/b&gt;&lt;br/&gt;[전제] SAX, 시작 행 1·열 0~1, 엑셀 1~2행 빈 행·3행 name1/name2·4~9행 &quot;Test1&quot;~&quot;Test6&quot; (JSP 업로드 창은 250 확인 대기 — 로컬 미리보기 JSP 미지원)&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 엑셀 선택(필요 시 Header·Ignore blank spaces 변경) → 업로드&lt;br/&gt;[기대] 기본 옵션 form·useXHR(기본 창·JSP 창) 모두 7행 / headerExist 0 또는 Header Not include: 빈 행 1 + 7행, Ignore blank spaces 선택 시 7행 / 앞 빈 행 없는 엑셀: form·useXHR 결과 동일"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:150px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="180" value="name1"></w2:column>
+						<w2:column id="column2" inputType="text" width="180" value="name2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="" label="servletPopup JSP 업로드 창 (같은 dataList)" style="margin-top:8px;"></w2:textbox>
+			<w2:gridView id="gridView2" dataList="data:dataList1" servletPopup="true" style="width:400px;height:60px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+				<w2:header id="header2">
+					<w2:row id="row3">
+						<w2:column id="column3" inputType="text" width="180" value="name1"></w2:column>
+						<w2:column id="column4" inputType="text" width="180" value="name2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2">
+					<w2:row id="row4">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_xhr" label="useXHR 업로드" ev:onclick="scwin.btn_xhr_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_form" label="form 업로드" ev:onclick="scwin.btn_form_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xhrHeader0" label="useXHR 업로드(headerExist 0)" ev:onclick="scwin.btn_xhrHeader0_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_formHeader0" label="form 업로드(headerExist 0)" ev:onclick="scwin.btn_formHeader0_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_jspXhr" label="JSP 업로드 창 useXHR 업로드" ev:onclick="scwin.btn_jspXhr_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

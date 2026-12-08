@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1103(9월정기 1663R): idAuto 자동 채번 = 화면 정의상 위치 경로 기반(중복 ID 없음·재로딩 동일), 동적 생성은 화면 단위 순번 _d1·_d2. config idAuto(prefix=wqAuto)·exposeOriginalId 필요(스크립트가 config 교체) -->
+	<!-- 첨부: main.xml 의 6구간 구성(메인·tabControl content·includeFrame scope false/true·wframe scope=false 2개·동적 생성)과 중복 집계 로직, child.xml 만 사용 -->
+	<head meta_screenName="idAuto 구조 경로 기반 자동 채번 (WAEA-1103)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 같은 scope(DOM id 접두 동일)에서 data-wq-id 중복 종류 수. 프레임 간 중복(접두 상이)은 선언 id 도 같은 기존 동작이라 제외
+scwin.getSameScopeDup = function() {
+    var map = {};
+    document.querySelectorAll("[data-wq-id]").forEach(function(el) {
+        var key = el.getAttribute("data-wq-id");
+        (map[key] = map[key] || []).push(el.id.slice(0, el.id.length - key.length));
+    });
+    var dup = 0;
+    for (var k in map) {
+        if (map[k].length > 1 && new Set(map[k]).size < map[k].length) {
+            dup++;
+        }
+    }
+    return dup;
+};
+
+scwin.btn_check_onclick = function() {
+    scwin.setReturnValue("sameScopeDup=" + scwin.getSameScopeDup());
+    scwin.setReturnValue("collision=" + Object.keys(WebSquare.WebSquaredoc.idCollisionList || {}).length);
+    // 자동 채번된 요소(DOM 순서) "DOM id|data-wq-id"
+    document.querySelectorAll("[id*='wqAuto']").forEach(function(el) {
+        scwin.setReturnValue(el.id + "|" + (el.getAttribute("data-wq-id") || ""));
+    });
+};
+
+scwin.btn_dynamicCreate_onclick = function() {
+    var comp = $p.dynamicCreate(null, "input", { style: "width:150px;height:24px;" }, grp_dyn);
+    scwin.setReturnValue(comp.id + "|" + comp.render.getAttribute("data-wq-id"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1103] idAuto 자동 채번이 화면 위치 기준으로 부여되어 ID 가 겹치지 않고, 동적 생성 컴포넌트도 순번(_d1, _d2)이 부여됨&lt;/b&gt;&lt;br/&gt;[전제] config 에 idAuto(prefix=wqAuto)·exposeOriginalId 설정&lt;br/&gt;[확인 방법] 화면 로딩 → [ID 확인] → [동적 생성] 2회 → 새로 고침 후 반복&lt;br/&gt;[기대] 중복 ID 경고 없음, 중복 0, 새로 고쳐도 같은 ID, 동적 생성 _d1·_d2"></w2:textbox>
+
+			<xf:group id="grp_main" style="width:100%;">
+				<xf:input style="width:150px;height:24px;"></xf:input>
+				<xf:input style="width:150px;height:24px;"></xf:input>
+				<w2:tabControl id="tab_main" alwaysDraw="true" style="width:400px;height:80px;">
+					<w2:content id="content1" alwaysDraw="true" style="height:50px;">
+						<xf:group id="grp_tab1" style="width:100%;">
+							<xf:input style="width:150px;height:24px;"></xf:input>
+						</xf:group>
+					</w2:content>
+					<w2:tabs id="tabs1" label="Tab1" style="width:70px;height:28px;"></w2:tabs>
+				</w2:tabControl>
+				<w2:includeFrame id="inc_noscope" src="/sample/common_link/etc_idAuto_structPath_WAEA-1103_sub.xml" scope="false" style="width:400px;height:30px;"></w2:includeFrame>
+				<w2:includeFrame id="inc_scope" src="/sample/common_link/etc_idAuto_structPath_WAEA-1103_sub.xml" style="width:400px;height:30px;"></w2:includeFrame>
+				<w2:wframe id="wfr_ns1" src="/sample/common_link/etc_idAuto_structPath_WAEA-1103_sub.xml" scope="false" style="width:400px;height:30px;"></w2:wframe>
+				<w2:wframe id="wfr_ns2" src="/sample/common_link/etc_idAuto_structPath_WAEA-1103_sub.xml" scope="false" style="width:400px;height:30px;"></w2:wframe>
+				<xf:group id="grp_dyn" style="width:400px;min-height:30px;"></xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;">
+				<xf:trigger id="btn_check" type="button" ev:onclick="scwin.btn_check_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;">
+					<xf:label><![CDATA[ID 확인]]></xf:label>
+				</xf:trigger>
+				<xf:trigger id="btn_dynamicCreate" type="button" ev:onclick="scwin.btn_dynamicCreate_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;">
+					<xf:label><![CDATA[동적 생성]]></xf:label>
+				</xf:trigger>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

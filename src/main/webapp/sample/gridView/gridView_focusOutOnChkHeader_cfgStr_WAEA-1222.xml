@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- config.js gridView column(inputType=checkbox) focusOutOnCheckHeaderClick 값이 문자열("false")이어도 적용되어 헤더 체크박스 클릭 시 본문 포커스 유지 / WAEA-1222 / 확인 9월정기 1663R -->
+<!-- 첨부 gridView_checkbox_focusOutOnCheckHeaderClick.xml 의 checkbox 헤더 그리드를 간소화, config 는 TSCP 가 문자열 값 설정본으로 교체(route) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="chk" name="선택"/>
+						<w2:column dataType="text" id="code" name="종목코드"/>
+						<w2:column dataType="text" id="name" name="종목명"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><chk><![CDATA[0]]></chk><code><![CDATA[005930]]></code><name><![CDATA[삼성전자]]></name></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><code><![CDATA[000660]]></code><name><![CDATA[SK하이닉스]]></name></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><code><![CDATA[035420]]></code><name><![CDATA[NAVER]]></name></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><code><![CDATA[035720]]></code><name><![CDATA[카카오]]></name></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 포커스 셀·체크 건수 출력: focus=<Row>,<컬럼ID> / checked=<체크 건수>
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("focus=" + grd_data.getFocusedRowIndex() + "," + grd_data.getFocusedColumnID());
+	scwin.setReturnValue("checked=" + dlt_data.getMatchedIndex("chk", "1").length);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1222] config.js 의 checkbox 컬럼 focusOutOnCheckHeaderClick 값이 문자열(&quot;false&quot;)이어도 적용되어야 함&lt;/b&gt;&lt;br/&gt;[전제] config.js gridView column(inputType=checkbox) focusOutOnCheckHeaderClick @value=&quot;false&quot;(문자열)&lt;br/&gt;[확인 방법] 종목명 셀 클릭 → 선택 헤더 체크박스 클릭 → 포커스 확인 클릭&lt;br/&gt;[기대] 종목명 셀 포커스 유지(focus=1,name), 전체 체크(checked=4) / 기본 config 는 포커스 해제"></w2:textbox>
+
+			<w2:gridView id="grd_data" dataList="data:dlt_data" style="width:400px;height:150px;" defaultCellHeight="24" scrollByColumn="false">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="hChk" inputType="checkbox" value="선택" width="60" blockSelect="false" displayMode="label"></w2:column>
+						<w2:column id="hCode" inputType="text" value="종목코드" width="140" blockSelect="false" displayMode="label"></w2:column>
+						<w2:column id="hName" inputType="text" value="종목명" width="180" blockSelect="false" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="chk" inputType="checkbox" width="60" blockSelect="false" displayMode="label"></w2:column>
+						<w2:column id="code" inputType="text" width="140" blockSelect="false" displayMode="label"></w2:column>
+						<w2:column id="name" inputType="text" width="180" blockSelect="false" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="포커스 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

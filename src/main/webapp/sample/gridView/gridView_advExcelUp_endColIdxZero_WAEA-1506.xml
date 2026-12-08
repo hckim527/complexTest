@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload·WebSquare.util.multipleExcelUpload endColumnIndex 숫자 0 은 기본값(전체 열)으로 업로드 / WAEA-1506 (WAEA-1171 원복) / 11월정기 1694R -->
+<!-- 첨부 WAEA_1506_gridView_advancedExcelUpload_endColumnIndex_zero.xml 의 endColumnIndex 조건을 기본 업로드 창(팝업) 버튼으로 간소화, 엑셀은 첨부 6열×5행 파일(c{열}_{행}) 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col0" name="col0" dataType="text"></w2:column>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+						<w2:column id="col3" name="col3" dataType="text"></w2:column>
+						<w2:column id="col4" name="col4" dataType="text"></w2:column>
+						<w2:column id="col5" name="col5" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2">
+					<w2:columnInfo>
+						<w2:column id="col0" name="col0" dataType="text"></w2:column>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+						<w2:column id="col3" name="col3" dataType="text"></w2:column>
+						<w2:column id="col4" name="col4" dataType="text"></w2:column>
+						<w2:column id="col5" name="col5" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList3">
+					<w2:columnInfo>
+						<w2:column id="col0" name="col0" dataType="text"></w2:column>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+						<w2:column id="col3" name="col3" dataType="text"></w2:column>
+						<w2:column id="col4" name="col4" dataType="text"></w2:column>
+						<w2:column id="col5" name="col5" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.caseName = "";
+
+// "이름|Row 수|첫 행 값(빈 값은 -)"
+scwin.printList = function(name, list) {
+	var json = list.getAllJSON();
+	var row = [];
+	for (var j = 0; j < 6; j++) {
+		var v = json.length > 0 ? json[0]["col" + j] : "";
+		row.push(v === undefined || v === null || v === "" ? "-" : v);
+	}
+	scwin.setReturnValue(name + "|" + json.length + "|" + row.join(","));
+};
+
+// endColumnIndex 만 달리하여 advancedExcelUpload 실행(bSet false 면 옵션 미전달)
+scwin.runGrid = function(name, bSet, value) {
+	scwin.caseName = name;
+	var opt = { startRowIndex: 0 };
+	if (bSet === true) {
+		opt.endColumnIndex = value;
+	}
+	gridView1.advancedExcelUpload(opt);
+};
+
+scwin.gridView1_onfilereadend = function() {
+	scwin.printList(scwin.caseName, dataList1);
+};
+
+scwin.btn_zero_onclick = function(e) { scwin.runGrid("0", true, 0); };
+scwin.btn_undef_onclick = function(e) { scwin.runGrid("undefined", false); };
+scwin.btn_minus1_onclick = function(e) { scwin.runGrid("-1", true, -1); };
+scwin.btn_null_onclick = function(e) { scwin.runGrid("null", true, null); };
+scwin.btn_empty_onclick = function(e) { scwin.runGrid("''", true, ""); };
+scwin.btn_two_onclick = function(e) { scwin.runGrid("2", true, 2); };
+scwin.btn_str0_onclick = function(e) { scwin.runGrid("'0'", true, "0"); };
+
+// 업로드 공통 함수($c.data.uploadGridViewExcel) 기본 호출과 같은 옵션(endColumnIndex: options.endColumnIndex || 0)
+scwin.btn_common_onclick = function(e) {
+	var options = {};
+	scwin.caseName = "common";
+	gridView1.advancedExcelUpload({
+		type: options.type || "0",
+		sheetNo: options.sheetNo || 0,
+		startRowIndex: options.startRowIndex || 0,
+		startColumnIndex: options.startColumnIndex || 0,
+		endColumnIndex: options.endColumnIndex || 0,
+		headerExist: options.headerExist || "0",
+		footerExist: options.footerExist || "1",
+		append: options.append || "0"
+	});
+};
+
+// multipleExcelUpload: 대상1 endColumnIndex 0, 대상2 "0"
+scwin.btn_multi_onclick = function(e) {
+	var info = [];
+	var ends = [0, "0"];
+	var grids = ["gridView2", "gridView3"];
+	for (var i = 0; i < 2; i++) {
+		info.push({ gridId: grids[i], sheetNo: "0", type: "0", startRowIndex: 0, startColumnIndex: 0, endColumnIndex: ends[i], headerExist: "0", append: "0" });
+	}
+	$p.multipleExcelUpload({ common: { processMsg: "", loadingMode: "POI", callbackFunction: "scwin.multiCallback" }, excelInfo: info });
+};
+
+scwin.multiCallback = function() {
+	setTimeout(function() {
+		scwin.printList("multi 0", dataList2);
+		scwin.printList("multi '0'", dataList3);
+	}, 300);
+	return true;
+};
+
+// 리턴 값·데이터 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+	dataList2.removeAll();
+	dataList3.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1506] 엑셀 업로드 endColumnIndex 를 숫자 0 으로 지정하면 전체 열이 업로드되어야 함(WAEA-1171 원복)&lt;/b&gt;&lt;br/&gt;[전제] 업로드 엑셀 6열×5행(값 c{열}_{행}), 결과는 '조건|Row 수|첫 행 값'&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 엑셀 선택 → 업로드&lt;br/&gt;[기대] 숫자 0·미지정·-1·null·빈 문자열·업로드 공통 함수 기본 호출·다중 업로드 0 은 c0~c5 전체, 2 는 c0~c2, 문자열 '0' 은 c0 만"></w2:textbox>
+
+			<w2:textbox id="" label="대상(advancedExcelUpload)" style="height:24px;"></w2:textbox>
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:600px;height:80px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="h1c0" inputType="text" width="90" value="col0"></w2:column>
+						<w2:column id="h1c1" inputType="text" width="90" value="col1"></w2:column>
+						<w2:column id="h1c2" inputType="text" width="90" value="col2"></w2:column>
+						<w2:column id="h1c3" inputType="text" width="90" value="col3"></w2:column>
+						<w2:column id="h1c4" inputType="text" width="90" value="col4"></w2:column>
+						<w2:column id="h1c5" inputType="text" width="90" value="col5"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col0" inputType="text" width="90"></w2:column>
+						<w2:column id="col1" inputType="text" width="90"></w2:column>
+						<w2:column id="col2" inputType="text" width="90"></w2:column>
+						<w2:column id="col3" inputType="text" width="90"></w2:column>
+						<w2:column id="col4" inputType="text" width="90"></w2:column>
+						<w2:column id="col5" inputType="text" width="90"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:16px;margin-top:8px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="다중 업로드 대상1(endColumnIndex 0)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView2" dataList="data:dataList2" style="width:300px;height:80px;" scrollByColumn="false">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="h2c0" inputType="text" width="45" value="col0"></w2:column>
+								<w2:column id="h2c1" inputType="text" width="45" value="col1"></w2:column>
+								<w2:column id="h2c2" inputType="text" width="45" value="col2"></w2:column>
+								<w2:column id="h2c3" inputType="text" width="45" value="col3"></w2:column>
+								<w2:column id="h2c4" inputType="text" width="45" value="col4"></w2:column>
+								<w2:column id="h2c5" inputType="text" width="45" value="col5"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col0" inputType="text" width="45"></w2:column>
+								<w2:column id="col1" inputType="text" width="45"></w2:column>
+								<w2:column id="col2" inputType="text" width="45"></w2:column>
+								<w2:column id="col3" inputType="text" width="45"></w2:column>
+								<w2:column id="col4" inputType="text" width="45"></w2:column>
+								<w2:column id="col5" inputType="text" width="45"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="다중 업로드 대상2(endColumnIndex '0')" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView3" dataList="data:dataList3" style="width:300px;height:80px;" scrollByColumn="false">
+						<w2:header id="header3">
+							<w2:row id="row5">
+								<w2:column id="h3c0" inputType="text" width="45" value="col0"></w2:column>
+								<w2:column id="h3c1" inputType="text" width="45" value="col1"></w2:column>
+								<w2:column id="h3c2" inputType="text" width="45" value="col2"></w2:column>
+								<w2:column id="h3c3" inputType="text" width="45" value="col3"></w2:column>
+								<w2:column id="h3c4" inputType="text" width="45" value="col4"></w2:column>
+								<w2:column id="h3c5" inputType="text" width="45" value="col5"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody3">
+							<w2:row id="row6">
+								<w2:column id="col0" inputType="text" width="45"></w2:column>
+								<w2:column id="col1" inputType="text" width="45"></w2:column>
+								<w2:column id="col2" inputType="text" width="45"></w2:column>
+								<w2:column id="col3" inputType="text" width="45"></w2:column>
+								<w2:column id="col4" inputType="text" width="45"></w2:column>
+								<w2:column id="col5" inputType="text" width="45"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_zero" label="업로드(0)" ev:onclick="scwin.btn_zero_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_undef" label="업로드(미지정)" ev:onclick="scwin.btn_undef_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_minus1" label="업로드(-1)" ev:onclick="scwin.btn_minus1_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_null" label="업로드(null)" ev:onclick="scwin.btn_null_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_empty" label="업로드('')" ev:onclick="scwin.btn_empty_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_two" label="업로드(2)" ev:onclick="scwin.btn_two_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_str0" label="업로드('0')" ev:onclick="scwin.btn_str0_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_common" label="업로드(공통 함수 기본 호출)" ev:onclick="scwin.btn_common_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_multi" label="다중 업로드(0·'0')" ev:onclick="scwin.btn_multi_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

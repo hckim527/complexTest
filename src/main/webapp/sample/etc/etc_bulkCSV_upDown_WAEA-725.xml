@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridViewAsync bulkCSVUpload 옵션(headerExist·footer·encoding EUC-KR·escapeChar·trim)·bulkCSVDownload(기본·headerExist=0+delimiter) / WAEA-725 / 확인 9월정기 1663R -->
+<!-- 첨부 krx04_colFix.xml 의 gridViewAsync·컬럼 구성 중 업로드 CSV(bulk_upload_csv.zip) 의 11개 컬럼만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataListAsync baseNode="list" repeatNode="map" id="dlt1">
+					<w2:columnInfo>
+						<w2:column id="CHK" name="CHK" dataType="text"></w2:column>
+						<w2:column id="ORD_DD" name="ORD_DD" dataType="text"></w2:column>
+						<w2:column id="MKT_ID" name="MKT_ID" dataType="text"></w2:column>
+						<w2:column id="EXCH_ID" name="EXCH_ID" dataType="text"></w2:column>
+						<w2:column id="ISU_CD" name="ISU_CD" dataType="text"></w2:column>
+						<w2:column id="ORD_ACPT_NO" name="ORD_ACPT_NO" dataType="text"></w2:column>
+						<w2:column id="BRD_ID" name="BRD_ID" dataType="text"></w2:column>
+						<w2:column id="BLKTRD_TP_CD" name="BLKTRD_TP_CD" dataType="text"></w2:column>
+						<w2:column id="ORD_PRIOR_NO" name="ORD_PRIOR_NO" dataType="text"></w2:column>
+						<w2:column id="ORDBOK_PROCS_PRC" name="ORDBOK_PROCS_PRC" dataType="text"></w2:column>
+						<w2:column id="ORD_ACPT_SYSDD_TM" name="ORD_ACPT_SYSDD_TM" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 대용량 데이터 저장소 초기화(첨부 샘플과 같음)
+scwin.onpageload = async function() {
+	await dlt1.setData([]);
+};
+
+// 업로드 결과: 행 수 + 모든 Row 값(셀 구분 |)
+scwin.upload = async function(opt) {
+	opt.onSuccessCallback = async function(cnt) {
+		scwin.setReturnValue("rows:" + cnt);
+		for (var i = 0; i < cnt; i++) {
+			var row = await grd1.getRowData(i);
+			scwin.setReturnValue(row.join("|"));
+		}
+	};
+	opt.onFailureCallback = function(err) {
+		scwin.setReturnValue("fail:" + err.message);
+	};
+	await grd1.bulkCSVUpload(opt);
+};
+
+scwin.btn_basic_onclick = function(e) {
+	scwin.upload({ headerExist: "1", encoding: "UTF-8" });
+};
+scwin.btn_noHeader_onclick = function(e) {
+	scwin.upload({ headerExist: "0", encoding: "UTF-8", footer: "0" });
+};
+scwin.btn_euckr_onclick = function(e) {
+	scwin.upload({ headerExist: "1", encoding: "EUC-KR", footer: "0" });
+};
+scwin.btn_escape_onclick = function(e) {
+	scwin.upload({ headerExist: "1", encoding: "UTF-8", escapeChar: "\\", footer: "0" });
+};
+scwin.btn_trim0_onclick = function(e) {
+	scwin.upload({ headerExist: "1", encoding: "UTF-8", footer: "0" });
+};
+scwin.btn_trim1_onclick = function(e) {
+	scwin.upload({ headerExist: "1", encoding: "UTF-8", trim: "1", footer: "0" });
+};
+
+// 다운로드 완료: 행 수·열 수
+scwin.download = async function(opt) {
+	opt.onComplete = function(stats) {
+		scwin.setReturnValue("down:" + stats.totalRows + "x" + stats.columnCount);
+	};
+	await grd1.bulkCSVDownload(opt);
+};
+scwin.btn_down_onclick = function(e) {
+	scwin.download({ fileName: "bulkCSV_down.csv" });
+};
+scwin.btn_downOpt_onclick = function(e) {
+	scwin.download({ fileName: "bulkCSV_down_opt.csv", headerExist: "0", delimiter: ";" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-725] gridViewAsync 대용량 CSV 업로드(bulkCSVUpload)·다운로드(bulkCSVDownload)&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 업로드 버튼 클릭 → 파일 선택창에서 CSV 선택 / 업로드 후 다운로드 버튼 클릭&lt;br/&gt;[기대] 파일 선택창이 열리고 옵션대로 업로드(헤더 행 제외/포함, footer 미지정이면 마지막 행 제외, EUC-KR 한글, \&quot; 를 따옴표로, trim=1 이면 앞뒤 공백 제거), 다운로드 CSV 에 그리드 데이터가 옵션대로(헤더 포함·구분자) 저장"></w2:textbox>
+
+			<w2:textbox label="gridViewAsync (CSV 11개 컬럼)" style="height:23px;"></w2:textbox>
+			<w2:gridViewAsync id="grd1" dataList="data:dlt1" style="width:900px;height:200px;">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="h_CHK" inputType="text" width="50" value="CHK"></w2:column>
+						<w2:column id="h_ORD_DD" inputType="text" width="80" value="일자"></w2:column>
+						<w2:column id="h_MKT_ID" inputType="text" width="80" value="시장"></w2:column>
+						<w2:column id="h_EXCH_ID" inputType="text" width="80" value="거래소"></w2:column>
+						<w2:column id="h_ISU_CD" inputType="text" width="80" value="종목"></w2:column>
+						<w2:column id="h_ORD_ACPT_NO" inputType="text" width="80" value="접수번호"></w2:column>
+						<w2:column id="h_BRD_ID" inputType="text" width="80" value="보드"></w2:column>
+						<w2:column id="h_BLKTRD_TP_CD" inputType="text" width="80" value="구분"></w2:column>
+						<w2:column id="h_ORD_PRIOR_NO" inputType="text" width="80" value="우선번호"></w2:column>
+						<w2:column id="h_ORDBOK_PROCS_PRC" inputType="text" width="100" value="가격"></w2:column>
+						<w2:column id="h_ORD_ACPT_SYSDD_TM" inputType="text" width="80" value="시각"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="CHK" inputType="text" width="50"></w2:column>
+						<w2:column id="ORD_DD" inputType="text" width="80"></w2:column>
+						<w2:column id="MKT_ID" inputType="text" width="80"></w2:column>
+						<w2:column id="EXCH_ID" inputType="text" width="80"></w2:column>
+						<w2:column id="ISU_CD" inputType="text" width="80"></w2:column>
+						<w2:column id="ORD_ACPT_NO" inputType="text" width="80"></w2:column>
+						<w2:column id="BRD_ID" inputType="text" width="80"></w2:column>
+						<w2:column id="BLKTRD_TP_CD" inputType="text" width="80"></w2:column>
+						<w2:column id="ORD_PRIOR_NO" inputType="text" width="80"></w2:column>
+						<w2:column id="ORDBOK_PROCS_PRC" inputType="text" width="100"></w2:column>
+						<w2:column id="ORD_ACPT_SYSDD_TM" inputType="text" width="80"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridViewAsync>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_basic" label="업로드(headerExist=1·footer 미지정)" ev:onclick="scwin.btn_basic_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_noHeader" label="업로드(headerExist=0·footer=0)" ev:onclick="scwin.btn_noHeader_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_euckr" label="업로드(encoding=EUC-KR·footer=0)" ev:onclick="scwin.btn_euckr_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_escape" label="업로드(escapeChar=\·footer=0)" ev:onclick="scwin.btn_escape_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_trim0" label="업로드(trim 미지정·footer=0)" ev:onclick="scwin.btn_trim0_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_trim1" label="업로드(trim=1·footer=0)" ev:onclick="scwin.btn_trim1_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_down" label="bulkCSVDownload" ev:onclick="scwin.btn_down_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_downOpt" label="bulkCSVDownload(headerExist=0·delimiter=;)" ev:onclick="scwin.btn_downOpt_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

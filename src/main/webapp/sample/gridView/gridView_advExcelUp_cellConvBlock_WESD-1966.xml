@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WESD-1966 excelToGrid2.wq cellDataConvertor 임의 클래스 로드 차단 / 확인 9월정기 1663R -->
+<!-- 서버 websquare.xml 에 allowedProviders 미설정(default deny) 상태에서 판정. 정상 provider 업로드·초기화(static·constructor) 미실행 확인은 서버 class 배치·설정이 필요해 범위 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// cellDataConvertor 지정(빈 값이면 옵션 미사용)으로 wframe 업로드 창 열기
+scwin.upload = function(convertor) {
+	var options = { wframe: true, headerExist: "0", footerExist: "0" };
+	if (convertor) {
+		options.cellDataConvertor = convertor;
+	}
+	gridView1.advancedExcelUpload(options);
+};
+
+scwin.btn_unregistered_onclick = function(e) {
+	scwin.upload("qa.wesd1966.UnregisteredCellConverter");
+};
+
+scwin.btn_wrongType_onclick = function(e) {
+	scwin.upload("sample.ProviderSample");
+};
+
+scwin.btn_noConvertor_onclick = function(e) {
+	scwin.upload("");
+};
+
+// 업로드 완료: Row 별 "col1|col2"
+scwin.gridView1_onfilereadend = function(value) {
+	var arr = [];
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		arr.push(dataList1.getCellData(i, "col1") + "|" + dataList1.getCellData(i, "col2"));
+	}
+	scwin.setReturnValue("rows=" + arr.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1966] 엑셀 업로드에 등록되지 않은 cellDataConvertor 를 지정하면 업로드가 차단되고, 옵션을 쓰지 않으면 기존대로 업로드되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 서버 websquare.xml 에 allowedProviders 설정 없음&lt;br/&gt;[확인 방법] 각 업로드 버튼 클릭 → 업로드 창에서 엑셀 파일 선택 후 전송&lt;br/&gt;[기대] 미등록 class·변환기가 아닌 class = 오류 메시지 창(유효하지 않은 엑셀 형식)이 뜨고 gridView 에 데이터 없음, 옵션 미사용 = 파일의 5 Row 가 값 그대로 gridView 에 표시"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:150px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="180" value="col1"></w2:column>
+						<w2:column id="column2" inputType="text" width="180" value="col2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_unregistered" label="업로드(미등록 cellDataConvertor)" ev:onclick="scwin.btn_unregistered_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_wrongType" label="업로드(변환기가 아닌 class)" ev:onclick="scwin.btn_wrongType_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_noConvertor" label="업로드(옵션 미사용)" ev:onclick="scwin.btn_noConvertor_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

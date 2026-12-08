@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1301(10월정기 1672R): realtimeView 마우스 가운데(휠) 버튼 클릭 자동 스크롤 지원 및 스크롤 이벤트 발생 -->
+	<!-- 첨부: realTimeView_wheelScroll.xml 의 200건·컬럼 합계 1,120px / 폭 700px 구성 사용(zoom 셀 클릭은 WAEA-1300 별도) -->
+	<head meta_screenName="[WAEA-1301] realtimeView 휠 버튼 클릭 자동 스크롤" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="time" name="시간"></w2:column>
+						<w2:column dataType="text" id="code" name="종목코드"></w2:column>
+						<w2:column dataType="text" id="name" name="종목명"></w2:column>
+						<w2:column dataType="number" id="price" name="현재가"></w2:column>
+						<w2:column dataType="float" id="rate" name="등락률"></w2:column>
+						<w2:column dataType="number" id="volume" name="거래량"></w2:column>
+						<w2:column dataType="number" id="amount" name="거래대금"></w2:column>
+						<w2:column dataType="text" id="market" name="시장구분"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    var names = ["삼성전자", "SK하이닉스", "NAVER", "카카오", "현대차", "LG화학", "삼성SDI", "셀트리온", "KB금융", "신한지주"];
+    var codes = ["005930", "000660", "035420", "035720", "005380", "051910", "006400", "068270", "105560", "055550"];
+    var markets = ["KOSPI", "KOSDAQ", "KONEX", "OVERSEA"];
+    var list = [];
+    for (var i = 0; i < 200; i++) {
+        var price = 40000 + (i * 137) % 800000;
+        list.push({
+            "time": "09:" + ("0" + Math.floor(i / 60)).slice(-2) + ":" + ("0" + (i % 60)).slice(-2),
+            "code": codes[i % 10], "name": names[i % 10], "price": String(price),
+            "rate": ((i % 7) - 3) + "." + (i % 100), "volume": String(10000 + i * 733),
+            "amount": String(price * (10000 + i * 733)), "market": markets[i % 4]
+        });
+    }
+    dataList1.setJSON(list);
+};
+
+// 세로 스크롤 최하단 도달
+scwin.realtimeView1_onscrollend = function () {
+    scwin.setReturnValue("onscrollend");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1301] realtimeView 에서 마우스 휠(가운데) 버튼 클릭 시 자동 스크롤 및 최하단 도달 시 onscrollend 발생&lt;/b&gt;&lt;br/&gt;[확인 방법] realtimeView 안에서 휠 버튼 클릭 후 마우스를 아래/오른쪽으로 이동, ESC 또는 휠 버튼 재클릭으로 종료&lt;br/&gt;[기대] 자동 스크롤 커서 표시, 마우스 방향으로 계속 스크롤, 최하단 도달 시 출력 onscrollend, 종료 후 커서 복귀·스크롤 멈춤"></w2:textbox>
+
+			<w2:realtimeView id="realtimeView1" dataList="dataList1" defaultHeaderCellHeight="26" defaultCellHeight="24"
+				style="width:700px;height:300px;" ev:onscrollend="scwin.realtimeView1_onscrollend">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hTime" value="시간" width="110"></w2:column>
+						<w2:column id="hCode" value="종목코드" width="110"></w2:column>
+						<w2:column id="hName" value="종목명" width="150"></w2:column>
+						<w2:column id="hPrice" value="현재가" width="140"></w2:column>
+						<w2:column id="hRate" value="등락률" width="110"></w2:column>
+						<w2:column id="hVolume" value="거래량" width="150"></w2:column>
+						<w2:column id="hAmount" value="거래대금" width="210"></w2:column>
+						<w2:column id="hMarket" value="시장구분" width="140"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="time" dataType="text"></w2:column>
+						<w2:column id="code" dataType="text"></w2:column>
+						<w2:column id="name" dataType="text"></w2:column>
+						<w2:column id="price" dataType="number" displayFormat="#,##0"></w2:column>
+						<w2:column id="rate" dataType="float" displayFormat="#,##0.00"></w2:column>
+						<w2:column id="volume" dataType="number" displayFormat="#,##0"></w2:column>
+						<w2:column id="amount" dataType="number" displayFormat="#,##0"></w2:column>
+						<w2:column id="market" dataType="text"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:realtimeView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

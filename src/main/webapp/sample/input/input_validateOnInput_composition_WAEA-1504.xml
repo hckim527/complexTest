@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input·inputCalendar validateOnInput="true" 에서 모바일 키패드(조합) 입력 시 숫자만·길이 제한 유지 / WAEA-1504 / 확인 11월정기 1694R -->
+<!-- 첨부: TT006M01.xml 의 input·inputCalendar 설정 + Jira 댓글 적용 조건(validateOnInput="true", inputCalendar useEditFormat="false" applyFormat="display")만 사용, hotfix js 미사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// 컴포넌트별 getValue|화면 값
+scwin.btn_getValue_onclick = function(e) {
+	scwin.setReturnValue("ibx_num:" + ibx_num.getValue() + "|" + document.getElementById(ibx_num.id).value);
+	scwin.setReturnValue("cal_date:" + cal_date.getValue() + "|" + document.getElementById(cal_date.id + "_input").value);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1504] 모바일 키패드(조합) 입력에서도 입력박스·인풋캘린더에 숫자만, 지정 길이까지만 입력됨&lt;/b&gt;&lt;br/&gt;[전제] validateOnInput=true, 인풋캘린더는 useEditFormat=false·applyFormat=display / 키패드 입력은 조합 입력으로 모사(실기기 아님)&lt;br/&gt;[확인 방법] 각 칸에 ab2026cd1030xyz99 를 키패드(조합)로 입력 → getValue 클릭 → 숫자를 길이보다 길게 입력 후 a·가 입력 → 같은 값을 PC 키보드로 입력&lt;br/&gt;[기대] 입력박스 20261(5자리), 인풋캘린더 20261030(8자리), getValue 클릭 후 인풋캘린더 표시 2026-10-30 / 숫자를 길이보다 길게 입력한 뒤 영문·한글을 입력해도 숫자 5자리·8자리 유지 / PC 키보드 입력도 같은 결과(대조: validateOnInput 미지정 칸은 키패드 입력 시 제한 없음)"></w2:textbox>
+
+			<xf:group style="display:flex;gap:8px;align-items:center;">
+				<w2:textbox label="" style="width:420px;"></w2:textbox>
+				<w2:textbox label="validateOnInput=true" style="width:240px;"></w2:textbox>
+				<w2:textbox label="대조: validateOnInput 미지정" style="width:240px;"></w2:textbox>
+			</xf:group>
+			<xf:group style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+				<w2:textbox label="입력박스 (dataType=number, allowChar=0-9, maxlength=5)" style="width:420px;"></w2:textbox>
+				<xf:input validateOnInput="true" dataType="number" allowChar="0-9" maxlength="5" id="ibx_num" style="width:220px;height:21px;margin-right:20px;"></xf:input>
+				<xf:input dataType="number" allowChar="0-9" maxlength="5" id="ibx_numOff" style="width:220px;height:21px;"></xf:input>
+			</xf:group>
+			<xf:group style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+				<w2:textbox label="인풋캘린더 (calendarValueType=yearMonthDate, useEditFormat=false, applyFormat=display)" style="width:420px;"></w2:textbox>
+				<w2:inputCalendar validateOnInput="true" useEditFormat="false" applyFormat="display" calendarValueType="yearMonthDate" id="cal_date" style="width:150px;height:23px;margin-right:90px;"></w2:inputCalendar>
+				<w2:inputCalendar useEditFormat="false" applyFormat="display" calendarValueType="yearMonthDate" id="cal_dateOff" style="width:150px;height:23px;"></w2:inputCalendar>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_getValue_onclick" id="btn_getValue" label="getValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

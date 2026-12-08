@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input·gridView dataType="bigDecimal" + maskFormat="default" + displayFormat="#,###.00" 키 입력이 두 자리 이후 차단되지 않음(number mask 와 동일) / WAEA-1337 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1337_QA_input_bigDecimal_maskFormat.xml 의 input·gridView 컬럼 설정과 big.js 로드만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="gBd" name="gBd"/><w2:column dataType="text" id="gBdEmb" name="gBdEmb"/><w2:column dataType="text" id="gNum" name="gNum"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	// bigDecimal 값 변환에 big.js 가 필요(config 미등록 환경이면 엔진 포함 파일을 이 페이지에서 로드)
+	if (typeof window.Big === "function") {
+		scwin.init();
+		return;
+	}
+	var script = document.createElement("script");
+	script.src = WebSquare.baseURI + "_websquare_/externalJS/big/big.min.js";
+	script.onload = scwin.init;
+	document.getElementsByTagName("head")[0].appendChild(script);
+};
+
+scwin.init = function() {
+	dlt_grid.setJSON([{ gBd: "", gBdEmb: "", gNum: "" }]);
+};
+
+// 화면 표시값/getValue
+scwin.inputText = function(comp) {
+	return comp.render.value + "/" + comp.getValue();
+};
+
+// 셀 표시값/저장값
+scwin.cellText = function(colId) {
+	return grd_mask.getCellDisplayData(0, colId) + "/" + dlt_grid.getCellData(0, colId);
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("bdMask:" + scwin.inputText(ibx_bdMask) + " numMask:" + scwin.inputText(ibx_numMask) + " bdPlain:" + scwin.inputText(ibx_bdPlain));
+	scwin.setReturnValue("gBd:" + scwin.cellText("gBd") + " gBdEmb:" + scwin.cellText("gBdEmb") + " gNum:" + scwin.cellText("gNum"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1337] dataType=bigDecimal + maskFormat 입력란·그리드 셀에 숫자를 두 자리 넘게 입력할 수 있어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력란과 그리드 셀(gBd 더블클릭, gBdEmb 클릭)에 123456 입력 후 Tab/Enter → [값 확인]. 이어서 bdMask·numMask 전체 선택 후 a-9.8.7 입력 → [값 확인]&lt;br/&gt;[기대] bdMask·gBd·gBdEmb 1,234.56 (그리드 저장값 1234.56), number mask(numMask·gNum)와 같은 결과, mask 없는 bdPlain 123,456.00"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group id="grp_in1" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_bdMask" label="bdMask: bigDecimal / #,###.00 / maskFormat=default" style="width:380px;"></w2:textbox>
+					<xf:input dataType="bigDecimal" displayFormat="#,###.00" id="ibx_bdMask" maskFormat="default" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in2" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_numMask" label="numMask(대조): number / #,###.00 / maskFormat=default" style="width:380px;"></w2:textbox>
+					<xf:input dataType="number" displayFormat="#,###.00" id="ibx_numMask" maskFormat="default" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in3" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_bdPlain" label="bdPlain(대조): bigDecimal / #,###.00 / mask 없음" style="width:380px;"></w2:textbox>
+					<xf:input dataType="bigDecimal" displayFormat="#,###.00" id="ibx_bdPlain" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox id="lbl_grid" label="gridView: gBd(공용 편집)·gBdEmb(embeddedInput) = bigDecimal / #,###.00 / maskFormat=default, gNum(대조) = number mask" style="margin-top:16px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_grid" id="grd_mask" style="width:640px;height:90px;">
+				<w2:header id="hd"><w2:row id="hdr"><w2:column displayMode="label" id="h_gBd" inputType="text" value="gBd" width="200"/><w2:column displayMode="label" id="h_gBdEmb" inputType="text" value="gBdEmb" width="200"/><w2:column displayMode="label" id="h_gNum" inputType="text" value="gNum" width="200"/></w2:row></w2:header>
+				<w2:gBody id="bd"><w2:row id="bdr"><w2:column dataType="bigDecimal" displayFormat="#,###.00" displayMode="label" id="gBd" inputType="text" maskFormat="default" width="200"/><w2:column dataType="bigDecimal" displayFormat="#,###.00" displayMode="label" embeddedInput="true" id="gBdEmb" inputType="text" maskFormat="default" width="200"/><w2:column dataType="number" displayFormat="#,###.00" displayMode="label" id="gNum" inputType="text" maskFormat="default" width="200"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

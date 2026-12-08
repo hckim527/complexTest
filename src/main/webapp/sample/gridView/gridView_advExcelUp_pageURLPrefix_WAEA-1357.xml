@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 서버 다국어(pageURLPrefix 함수) 설정 시 gridView advancedExcelUpload·readCSV 의 wframe 업로드 창(엔진 내부 화면) 경로는 pageURLPrefix 함수에 전달되지 않고 업로드 창이 표시, 사용자 화면 wframePopup 은 pageURLPrefix 적용 유지 / WAEA-1357 / 확인 10월정기 1672R -->
+<!-- 첨부 config.js 의 pageURLPrefix(type=function, getI18nResourceUrl, ignoreW2xPath=true) 조건. 함수는 받은 경로를 기록하고 그대로 반환(로컬에 i18n.wq 없음). config 교체본 = TSCP data/config/ts_gridView_advExcelUp_pageURLPrefix_WAEA-1357. 기본 config 에서는 pageURLPrefix 미설정이라 함수 호출 없음 -->
+<!-- 서버 다국어 i18n.wq 의 경로 거부·WAS 로그 [I18N] Exception 은 서버 설정 필요 → 미판정 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="이름" dataType="text"></w2:column>
+						<w2:column id="col2" name="부서" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// config pageURLPrefix 함수(고객 getI18nResourceUrl 대체): 전달된 경로를 기록하고 그대로 반환
+window.__waea1357_calls = [];
+window.getI18nResourceUrl = function(url) {
+	window.__waea1357_calls.push(url);
+	return url;
+};
+
+// pageURLPrefix 함수에 전달된 경로의 파일명(쿼리 제외·중복 제거) 목록: "prefix=<파일명,...>"
+scwin.printPrefixCalls = function() {
+	var names = [];
+	for (var i = 0; i < window.__waea1357_calls.length; i++) {
+		var name = window.__waea1357_calls[i].split("?")[0].split("/").pop();
+		if (names.indexOf(name) < 0) names.push(name);
+	}
+	scwin.setReturnValue("prefix=" + names.join(","));
+};
+
+scwin.btn_excel_onclick = function(e) {
+	window.__waea1357_calls = [];
+	gridView1.advancedExcelUpload({ wframe: true, headerExist: "1" });
+	scwin.printPrefixCalls();
+};
+
+scwin.btn_csv_onclick = function(e) {
+	window.__waea1357_calls = [];
+	gridView1.readCSV({ wframe: true, header: "1" });
+	scwin.printPrefixCalls();
+};
+
+scwin.btn_userPopup_onclick = function(e) {
+	window.__waea1357_calls = [];
+	$p.openPopup("/sample/common_link/gridView_advExcelUp_pageURLPrefix_WAEA-1357_sub.xml", {
+		id: "pop_user", type: "wframePopup", popupName: "사용자 화면", modal: false, width: 300, height: 150, top: 100, left: 450
+	});
+	scwin.printPrefixCalls();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1357] 서버 다국어(pageURLPrefix 함수) 설정 시 wframe 엑셀·CSV 업로드 창이 열리고, 사용자 화면에만 pageURLPrefix 가 적용되어야 함&lt;/b&gt;&lt;br/&gt;[전제] config pageURLPrefix 함수(getI18nResourceUrl) 설정본으로 교체 — 함수는 받은 경로를 기록하고 그대로 반환&lt;br/&gt;[확인 방법] advancedExcelUpload(wframe) · readCSV(wframe) · 사용자 화면 wframePopup 클릭&lt;br/&gt;[기대] 업로드 창 두 개는 파일 선택 화면이 표시되고 prefix= 가 빈 값, 사용자 화면은 팝업이 표시되고 prefix= 에 사용자 화면 파일명"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:260px;height:100px;" scrollByColumn="false">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="120" value="이름"></w2:column>
+						<w2:column id="column2" inputType="text" width="120" value="부서"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="120"></w2:column>
+						<w2:column id="col2" inputType="text" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_excel" label="advancedExcelUpload(wframe)" ev:onclick="scwin.btn_excel_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_csv" label="readCSV(wframe)" ev:onclick="scwin.btn_csv_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_userPopup" label="사용자 화면 wframePopup" ev:onclick="scwin.btn_userPopup_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

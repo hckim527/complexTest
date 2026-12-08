@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input dataType=number + applyFormat=all + 소수부 displayFormat(#,##0.00) 붙여넣기 시 소수점 유지 / WAEA-1348 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1348_QA_input_number_decimal_paste.xml 의 #,##0.00·#,##0 구성 사용, 댓글 검증 표의 customPasteFormatter·.5·1.239·부분 선택 붙여넣기·gridView(편집·embeddedInput) 항목 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="number" id="gEdit" name="gEdit"/><w2:column dataType="number" id="gEmb" name="gEmb"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	ibx_sel.setValue("123.45");
+	dlt_grid.setJSON([{ gEdit: "", gEmb: "" }]);
+};
+
+// customPasteFormatter: 붙여넣은 문자열의 _ 를 . 으로 바꾼다 ("123_45" → "123.45")
+scwin.pasteFmt = function(value) {
+	return (value + "").replace(/_/g, ".");
+};
+
+scwin.btn_check_onclick = function(e) {
+	var list = [ibx_dec, ibx_custom, ibx_neg, ibx_half, ibx_trunc, ibx_sel, ibx_int, ibx_type, ibx_intOver];
+	for (var i = 0; i < list.length; i++) {
+		scwin.setReturnValue(list[i].getOriginalID() + "=" + list[i].getValue());
+	}
+	scwin.setReturnValue("grid gEdit=" + dlt_grid.getCellData(0, "gEdit") + " gEmb=" + dlt_grid.getCellData(0, "gEmb"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1348] dataType=number + applyFormat=all + #,##0.00 입력창에 소수 값을 붙여넣으면 소수점이 유지되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력창에 아래 값을 복사해 붙여넣기(Ctrl+V) → Tab / 123.45 의 45 선택 후 9 붙여넣기 / 그리드 왼쪽 셀은 더블클릭 후, 오른쪽 셀은 클릭 후 123.45 붙여넣기 → [getValue 확인]&lt;br/&gt;[기대] 123.45 · customPasteFormatter(123_45→123.45) 123.45 · -12.50 · 0.50 · 1.23 · 123.90 · #,##0 은 123 · 대조(키보드 123.45 입력 123.45, #,##0 에 1234567 붙여넣기 12,345) · 그리드 두 셀 123.45"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-wrap:wrap;gap:8px 24px;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="#,##0.00 maxlength=5 · 123.45 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_dec" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="customPasteFormatter(_→.) · 123_45 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" customPasteFormatter="scwin.pasteFmt" dataType="number" displayFormat="#,##0.00" id="ibx_custom" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="#,##0.00 maxlength=5 · -12.5 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_neg" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="#,##0.00 maxlength=5 · .5 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_half" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_5">
+					<w2:textbox id="lbl_5" label="#,##0.00 maxlength=5 · 1.239 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_trunc" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_6">
+					<w2:textbox id="lbl_6" label="#,##0.00 maxlength=5 · 123.45 의 45 선택 → 9 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_sel" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_7">
+					<w2:textbox id="lbl_7" label="#,##0 maxlength=8 · 123.45 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_int" maxlength="8" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_8">
+					<w2:textbox id="lbl_8" label="[대조] #,##0.00 maxlength=5 · 키보드 123.45 입력" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0.00" id="ibx_type" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_9">
+					<w2:textbox id="lbl_9" label="[대조] #,##0 maxlength=5 · 1234567 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_intOver" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox id="lbl_grid" label="gridView #,##0.00 applyFormat=all maxLength=5 (왼쪽 셀 편집, 오른쪽 셀 embeddedInput) · 123.45 붙여넣기" style="font-size:12px;margin-top:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_grid" id="grd_dec" style="width:420px;height:80px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="h_gEdit" inputType="text" value="편집" width="200"/><w2:column id="h_gEmb" inputType="text" value="embeddedInput" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r"><w2:column applyFormat="all" dataType="number" displayFormat="#,##0.00" id="gEdit" inputType="text" maxLength="5" textAlign="right" width="200"/><w2:column applyFormat="all" dataType="number" displayFormat="#,##0.00" embeddedInput="true" id="gEmb" inputType="text" maxLength="5" textAlign="right" width="200"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="getValue 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

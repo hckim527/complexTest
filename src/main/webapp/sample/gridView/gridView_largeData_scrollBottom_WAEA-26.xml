@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView 100만 행 세로 스크롤 맨 아래 이동 시 마지막 행(no 1000000) 표시 / WAEA-26 / 확인 11월정기 1694R -->
+<!-- 첨부 EX011M01.xml 은 고객 UDC 의존이라 쓰지 않음. 2컬럼 gridView 에 100만 행 setData 로 자체 구성 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="no" name="no"/>
+						<w2:column dataType="text" id="name" name="name"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// cnt 행 조회(no 1~cnt)
+scwin.load = function(cnt) {
+	var arr = new Array(cnt * 2);
+	for (var i = 0; i < cnt; i++) {
+		arr[i * 2] = String(i + 1);
+		arr[i * 2 + 1] = "name" + (i + 1);
+	}
+	dlt_data.setData(arr);
+	scwin.setReturnValue("행 수 " + dlt_data.getRowCount());
+};
+
+scwin.btn_load_onclick = function(e) {
+	scwin.load(1000000);
+};
+
+// 전체 삭제 후 21행 재조회
+scwin.btn_reload21_onclick = function(e) {
+	dlt_data.removeAll();
+	scwin.load(21);
+};
+
+// 표시 상태 출력: 표시 <첫 Row>~<마지막 Row> no <마지막 Row 의 no>
+scwin.btn_state_onclick = function(e) {
+	var b = grd_data.getBottomRowIndex();
+	scwin.setReturnValue("표시 " + grd_data.getTopRowIndex() + "~" + b + " no " + dlt_data.getCellData(b, "no"));
+};
+
+// 리턴 값 초기화(clear)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-26] 100만 행 그리드에서 세로 스크롤바를 맨 아래로 내리면 마지막 행이 보여야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [100만 행 조회] → 세로 스크롤바를 맨 아래·맨 위로 끌고 [표시 상태 출력] / [전체 삭제 후 21행 조회] → 맨 아래 → [100만 행 조회] → 맨 아래&lt;br/&gt;[기대] 맨 아래에서 마지막 행(no 1000000, 21행이면 no 21)이 보이고, 맨 위로 돌아오면 첫 행부터 표시"></w2:textbox>
+
+			<w2:gridView id="grd_data" dataList="data:dlt_data" style="width:300px;height:300px;" readOnly="true">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="h_no" inputType="text" value="no" width="100"></w2:column>
+						<w2:column id="h_name" inputType="text" value="name" width="150"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="no" inputType="text" width="100"></w2:column>
+						<w2:column id="name" inputType="text" width="150"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_load_onclick" id="btn_load" label="100만 행 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_reload21_onclick" id="btn_reload21" label="전체 삭제 후 21행 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="표시 상태 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WESE-1265 body zoom 화면에서 SelectBox 드롭다운·inputCalendar 달력 팝업 위치 보정 / 확인 9월정기 1663R -->
+<!-- 현재 Chromium 에서 body zoom 90%·100%·110% 의 팝업 좌측·하단 정렬만 확인. CEF 110(고객 브라우저)·OSR·DPI·멀티모니터·screenView 합성 조건은 범위 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_city" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="City" name="City"></w2:column>
+						<w2:column dataType="text" id="Code" name="Code"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><City><![CDATA[Seoul]]></City><Code><![CDATA[SE]]></Code></w2:row>
+						<w2:row><City><![CDATA[Paris]]></City><Code><![CDATA[PA]]></Code></w2:row>
+						<w2:row><City><![CDATA[London]]></City><Code><![CDATA[LN]]></Code></w2:row>
+						<w2:row><City><![CDATA[Beijing]]></City><Code><![CDATA[BJ]]></Code></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// body zoom 변경
+scwin.setZoom = function(zoom) {
+	document.body.style.zoom = zoom;
+};
+
+scwin.btn_zoom90_onclick = function(e) {
+	scwin.setZoom("90%");
+};
+
+scwin.btn_zoom100_onclick = function(e) {
+	scwin.setZoom("100%");
+};
+
+scwin.btn_zoom110_onclick = function(e) {
+	scwin.setZoom("110%");
+};
+
+// 열린 팝업의 좌측(본체 left 와 2px 이내)·상단(본체 bottom 아래 0~8px) 정렬 출력: "zoom|대상|left|top"
+scwin.checkPos = function(target) {
+	var host = target == "selectbox" ? sbx_city.render : ica_date.render;
+	var pop = document.getElementById(target == "selectbox" ? sbx_city.id + "_itemTable" : ica_date.id + "_calendar");
+	var h = host.getBoundingClientRect();
+	var p = pop.getBoundingClientRect();
+	var gap = p.top - h.bottom;
+	scwin.setReturnValue((document.body.style.zoom || "100%") + "|" + target
+		+ "|left " + (Math.abs(p.left - h.left) <= 2 ? "정렬" : "어긋남(" + (p.left - h.left).toFixed(1) + ")")
+		+ "|top " + (gap >= 0 && gap <= 8 ? "정렬" : "어긋남(" + gap.toFixed(1) + ")"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body style="zoom:90%;">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1265] body zoom 화면에서 SelectBox 목록과 inputCalendar 달력이 컨트롤 바로 아래에 맞춰 열려야 함&lt;/b&gt;&lt;br/&gt;[전제] 화면 처음 body zoom 90%&lt;br/&gt;[확인 방법] [zoom 90%]·[zoom 100%]·[zoom 110%] 선택 후 SelectBox 와 달력 버튼을 클릭해 팝업 위치 확인&lt;br/&gt;[기대] 모든 zoom 에서 팝업 좌측이 컨트롤 좌측과 같고 팝업 위쪽이 컨트롤 아래쪽에 붙어 표시"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:40px;margin-left:80px;">
+				<xf:select1 id="sbx_city" appearance="minimal" chooseOption="true" chooseOptionLabel="Choose." direction="auto" renderType="component" submenuSize="auto" visibleRowNum="5" style="width:148px;height:21px;">
+					<xf:choices>
+						<xf:itemset nodeset="data:dlt_city">
+							<xf:label ref="City"></xf:label>
+							<xf:value ref="Code"></xf:value>
+						</xf:itemset>
+					</xf:choices>
+				</xf:select1>
+				<w2:inputCalendar id="ica_date" calendarValueType="yearMonthDate" style="width:150px;height:23px;"></w2:inputCalendar>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_zoom90_onclick" id="btn_zoom90" label="zoom 90%" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_zoom100_onclick" id="btn_zoom100" label="zoom 100%" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_zoom110_onclick" id="btn_zoom110" label="zoom 110%" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

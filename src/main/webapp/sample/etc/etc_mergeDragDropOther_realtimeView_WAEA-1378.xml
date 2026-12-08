@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1378(11월정기 1694R): realtimeView 가로 병합(mergeCell rowSpan 1) 상태에서 dataDragDropOther 로 다른 realtimeView 로 Row 이동 -->
+	<!-- 첨부: realTimeView_mergeCell_row.xml 의 두 뷰·한 줄 병합·dataDragDropOther 구성만 사용(세로 병합은 댓글상 미지원 제약) -->
+	<head meta_screenName="[WAEA-1378] realtimeView 가로 병합 상태에서 다른 realtimeView 로 Row 이동" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlA" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="time" name="시간"></w2:column>
+						<w2:column dataType="text" id="code" name="코드"></w2:column>
+						<w2:column dataType="text" id="name" name="종목명"></w2:column>
+						<w2:column dataType="text" id="price" name="현재가"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlB" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="time" name="시간"></w2:column>
+						<w2:column dataType="text" id="code" name="코드"></w2:column>
+						<w2:column dataType="text" id="name" name="종목명"></w2:column>
+						<w2:column dataType="text" id="price" name="현재가"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    dlA.setJSON(scwin.rows("A"));
+    dlB.setJSON(scwin.rows("B"));
+    rvA.mergeCell({ rowIndex: 2, colIndex: 0, colSpan: 4, rowSpan: 1 }); // A2 행 한 줄 병합
+    rvB.mergeCell({ rowIndex: 1, colIndex: 0, colSpan: 4, rowSpan: 1 }); // B1 행 한 줄 병합
+};
+
+scwin.rows = function (p) {
+    var list = [];
+    for (var i = 0; i < 5; i++) {
+        list.push({ "time": p + i, "code": p + "C" + i, "name": p + "종목" + i, "price": String((i + 1) * 100) });
+    }
+    return list;
+};
+
+// Drop 대상 뷰에서 발생
+scwin.rv_ondatadropother = function (info) {
+    scwin.setReturnValue(this.getID() + " ondatadropother " + info.fromId + " " + info.fromRowIndex + "->" + info.toRowIndex);
+};
+
+// 두 뷰의 행 순서(시간 컬럼) 출력
+scwin.btn_rows_onclick = function (e) {
+    scwin.setReturnValue("A: " + scwin.times(dlA));
+    scwin.setReturnValue("B: " + scwin.times(dlB));
+};
+
+scwin.times = function (dl) {
+    return dl.getAllJSON().map(function (row) { return row.time; }).join(",");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1378] realtimeView 한 줄 병합 상태에서도 다른 realtimeView 로 Row 를 끌어 이동&lt;/b&gt;&lt;br/&gt;[전제] 두 뷰 모두 dataDragDropOther=true, A 는 A2 행·B 는 B1 행을 한 줄 병합(세로 병합은 미지원 제약)&lt;br/&gt;[확인 방법] A 의 병합 행·일반 행을 B 로 끌어 놓고 '행 목록 출력', A 안에서 끌어 놓기&lt;br/&gt;[기대] 다른 뷰로 이동되고 ondatadropother 발생, 병합은 해당 행을 따라 유지, 같은 뷰 안 이동은 안 됨"></w2:textbox>
+
+			<xf:group id="grp_views" style="display:flex;gap:16px;">
+				<xf:group id="grp_a" style="width:410px;">
+					<w2:textbox id="lbl_a" label="A: A2 행 한 줄 병합" style="height:20px;"></w2:textbox>
+					<w2:realtimeView id="rvA" dataList="dlA" style="width:410px;height:170px;" defaultHeaderCellHeight="22" defaultCellHeight="22"
+						dataDragDrop="true" dataDragDropOther="true" dragDisplayColumn="name" ev:ondatadropother="scwin.rv_ondatadropother">
+						<w2:header id="hA">
+							<w2:row id="hRowA">
+								<w2:column id="hA1" value="시간" width="90"></w2:column>
+								<w2:column id="hA2" value="코드" width="90"></w2:column>
+								<w2:column id="hA3" value="종목명" width="120"></w2:column>
+								<w2:column id="hA4" value="현재가" width="90"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="bA">
+							<w2:row id="bRowA">
+								<w2:column id="time" dataType="text"></w2:column>
+								<w2:column id="code" dataType="text"></w2:column>
+								<w2:column id="name" dataType="text"></w2:column>
+								<w2:column id="price" dataType="text"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group id="grp_b" style="width:410px;">
+					<w2:textbox id="lbl_b" label="B: B1 행 한 줄 병합" style="height:20px;"></w2:textbox>
+					<w2:realtimeView id="rvB" dataList="dlB" style="width:410px;height:170px;" defaultHeaderCellHeight="22" defaultCellHeight="22"
+						dataDragDrop="true" dataDragDropOther="true" dragDisplayColumn="name" ev:ondatadropother="scwin.rv_ondatadropother">
+						<w2:header id="hB">
+							<w2:row id="hRowB">
+								<w2:column id="hB1" value="시간" width="90"></w2:column>
+								<w2:column id="hB2" value="코드" width="90"></w2:column>
+								<w2:column id="hB3" value="종목명" width="120"></w2:column>
+								<w2:column id="hB4" value="현재가" width="90"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="bB">
+							<w2:row id="bRowB">
+								<w2:column id="time" dataType="text"></w2:column>
+								<w2:column id="code" dataType="text"></w2:column>
+								<w2:column id="name" dataType="text"></w2:column>
+								<w2:column id="price" dataType="text"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_rows_onclick" id="btn_rows" label="행 목록 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView 부분합·footer expression 나눗셈 결과 advancedExcelDownload 값이 화면값과 같아야 함(나눗셈 중간 소수 4자리 반올림 금지) / WAEA-1476 / 확인 11월정기 1694R -->
+<!-- 첨부: gridView_subtotalExcelFmt_20261027.xml 의 grd1 구성·다운로드 옵션만 사용(grd2~4 #,###.###0 은 WAEA-1477 범위로 제외). 음수 그룹·footer 는 댓글 확인 항목으로 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_ratio" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="grp" name="그룹"/>
+						<w2:column dataType="number" id="colA" name="분자"/>
+						<w2:column dataType="number" id="colB" name="분모"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+						<w2:column dataType="text" id="c5" name="c5"/>
+						<w2:column dataType="text" id="c6" name="c6"/>
+						<w2:column dataType="text" id="c7" name="c7"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<grp><![CDATA[A]]></grp>
+							<colA><![CDATA[83984786]]></colA>
+							<colB><![CDATA[2485719778]]></colB>
+						</w2:row>
+						<w2:row>
+							<grp><![CDATA[B]]></grp>
+							<colA><![CDATA[-1]]></colA>
+							<colB><![CDATA[3]]></colB>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.download = function(opts) {
+	opts.showProcess = false;
+	scwin.setReturnValue("advancedExcelDownload " + JSON.stringify(opts));
+	gridView1.advancedExcelDownload(opts);
+};
+
+scwin.btn_default_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1476_default.xlsx", useSubTotal: "true" });
+};
+
+scwin.btn_footer_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1476_calcFooter.xlsx", useSubTotal: "true", calcFooter: true });
+};
+
+scwin.btn_data_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1476_subTotalData.xlsx", useSubTotal: "true", useSubTotalData: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1476] 부분합·합계 나눗셈 수식의 엑셀 다운로드 값이 화면값과 같아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [기본 다운로드]·[합계 계산 다운로드]·[화면 부분합 다운로드] 각각 클릭 후 엑셀 부분합·합계 셀 값 확인&lt;br/&gt;[기대] A 부분합 3.3787(3.3800 아님), B 부분합 -33.3333(-33.3300 아님), 합계 3.3787 — 화면값과 동일"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="s4 = 83984786/2485719778*100 (bigDecimal) / s5·s6 = sum('colA')/sum('colB')*100 (number·bigDecimal) / s7 = sum('colA')*100/sum('colB') (곱셈 먼저, number) — 표시 형식 #,###.0000" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="allColumn" dataList="data:dlt_ratio" defaultCellHeight="24" id="gridView1" scrollByColumn="false" style="width:900px;height:180px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column displayMode="label" id="h1" inputType="text" value="grp" width="60"/>
+						<w2:column displayMode="label" id="h2" inputType="text" value="colA" width="110"/>
+						<w2:column displayMode="label" id="h3" inputType="text" value="colB" width="110"/>
+						<w2:column displayMode="label" id="h4" inputType="text" value="s4 리터럴 bd" width="110"/>
+						<w2:column displayMode="label" id="h5" inputType="text" value="s5 sum num" width="110"/>
+						<w2:column displayMode="label" id="h6" inputType="text" value="s6 sum bd" width="110"/>
+						<w2:column displayMode="label" id="h7" inputType="text" value="s7 곱먼저 num" width="110"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column displayMode="label" id="grp" inputType="text" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" displayMode="label" id="colA" inputType="text" textAlign="right" width="110"/>
+						<w2:column dataType="number" displayFormat="#,###" displayMode="label" id="colB" inputType="text" textAlign="right" width="110"/>
+						<w2:column displayMode="label" id="c4" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c5" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c6" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c7" inputType="text" width="110"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:subTotal id="subTotal1" targetColumnID="grp">
+					<w2:row id="srow1">
+						<w2:column displayMode="label" id="st1" inputType="text" value="소계"/>
+						<w2:column dataType="number" displayFormat="#,###" displayMode="label" expression="sum('colA')" id="st2" inputType="expression" textAlign="right"/>
+						<w2:column dataType="number" displayFormat="#,###" displayMode="label" expression="sum('colB')" id="st3" inputType="expression" textAlign="right"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.0000" displayMode="label" expression="83984786/2485719778*100" id="st4" inputType="expression" textAlign="right"/>
+						<w2:column dataType="number" displayFormat="#,###.0000" displayMode="label" expression="sum('colA')/sum('colB')*100" id="st5" inputType="expression" textAlign="right"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.0000" displayMode="label" expression="sum('colA')/sum('colB')*100" id="st6" inputType="expression" textAlign="right"/>
+						<w2:column dataType="number" displayFormat="#,###.0000" displayMode="label" expression="sum('colA')*100/sum('colB')" id="st7" inputType="expression" textAlign="right"/>
+					</w2:row>
+				</w2:subTotal>
+				<w2:footer id="footer1">
+					<w2:row id="frow1">
+						<w2:column displayMode="label" id="ft1" inputType="text" value="합계"/>
+						<w2:column displayMode="label" id="ft2" inputType="text"/>
+						<w2:column displayMode="label" id="ft3" inputType="text"/>
+						<w2:column displayMode="label" id="ft4" inputType="text"/>
+						<w2:column dataType="number" displayFormat="#,###.0000" displayMode="label" expression="sum('colA')/sum('colB')*100" id="ft5" inputType="expression" textAlign="right"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.0000" displayMode="label" expression="sum('colA')/sum('colB')*100" id="ft6" inputType="expression" textAlign="right"/>
+						<w2:column displayMode="label" id="ft7" inputType="text"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_default_onclick" id="btn_default" label="기본 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_footer_onclick" id="btn_footer" label="합계 계산 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_data_onclick" id="btn_data" label="화면 부분합 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

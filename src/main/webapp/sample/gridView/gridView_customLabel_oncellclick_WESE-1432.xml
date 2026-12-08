@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType="custom"(typeGetter) radio·checkbox 셀 label 클릭 시 oncellclick 1회 / WESE-1432 / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1432_QA_gridView_custom_label_oncellclick.xml 의 typeGetter·그리드 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grd1" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grd2" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grd3" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grd4" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grd5" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grd6" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="선택"/><w2:column dataType="text" id="col2" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.data = [{ col1: "0", col2: "row 1" }, { col1: "0", col2: "row 2" }, { col1: "0", col2: "row 3" }, { col1: "0", col2: "row 4" }];
+
+scwin.onpageload = function() {
+	dlt_grd1.setJSON(scwin.data);
+	dlt_grd2.setJSON(scwin.data);
+	dlt_grd3.setJSON(scwin.data);
+	dlt_grd4.setJSON(scwin.data);
+	dlt_grd5.setJSON(scwin.data);
+	dlt_grd6.setJSON(scwin.data);
+};
+
+// typeGetter: 행마다 radio / checkbox 셀 생성
+scwin.getRadio = function(info) {
+	return { id: "dynamic_radio_" + info.rowIndex + "_" + info.colIndex, inputType: "radio", options: { radioLabel: "선택" } };
+};
+scwin.getCheckbox = function(info) {
+	return { id: "dynamic_checkbox_" + info.rowIndex + "_" + info.colIndex, inputType: "checkbox", options: { checkboxLabel: "선택" } };
+};
+
+scwin.grd1_oncellclick = function(row, col) { scwin.setReturnValue("G1 oncellclick row:" + row + " col:" + col); };
+scwin.grd2_oncellclick = function(row, col) { scwin.setReturnValue("G2 oncellclick row:" + row + " col:" + col); };
+scwin.grd3_oncellclick = function(row, col) { scwin.setReturnValue("G3 oncellclick row:" + row + " col:" + col); };
+scwin.grd4_oncellclick = function(row, col) { scwin.setReturnValue("G4 oncellclick row:" + row + " col:" + col); };
+scwin.grd5_oncellclick = function(row, col) { scwin.setReturnValue("G5 oncellclick row:" + row + " col:" + col); };
+scwin.grd6_oncellclick = function(row, col) { scwin.setReturnValue("G6 oncellclick row:" + row + " col:" + col); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1432] gridView inputType=&quot;custom&quot; radio·checkbox 셀의 '선택' 글자(label) 클릭 시 oncellclick 이 1회만 발생해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 3행 '선택' 글자 클릭, G1·G3 3행 radio·checkbox 자체·셀 오른쪽 여백 클릭 후 리턴 값의 oncellclick 줄 수 확인&lt;br/&gt;[기대] 클릭 1회마다 oncellclick 1줄(row:2 col:0) — G1~G4 label·radio·checkbox 자체·여백, G5·G6 readOnly 열 label 모두 1회"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_grd1">
+					<w2:textbox id="lbl_grd1" label="G1 custom radio (preventMultipleClick=true)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd1" ev:oncellclick="scwin.grd1_oncellclick" id="grd1" preventMultipleClick="true" style="width:290px;height:210px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1c1" inputType="text" value="선택" width="140"/><w2:column id="h1c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getRadio" width="140"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_grd2">
+					<w2:textbox id="lbl_grd2" label="G2 custom radio (preventMultipleClick=false)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd2" ev:oncellclick="scwin.grd2_oncellclick" id="grd2" preventMultipleClick="false" style="width:290px;height:210px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2c1" inputType="text" value="선택" width="140"/><w2:column id="h2c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getRadio" width="140"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_grd3">
+					<w2:textbox id="lbl_grd3" label="G3 custom checkbox (preventMultipleClick=false)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd3" ev:oncellclick="scwin.grd3_oncellclick" id="grd3" preventMultipleClick="false" style="width:290px;height:210px;">
+						<w2:header id="h3"><w2:row id="h3r"><w2:column id="h3c1" inputType="text" value="선택" width="140"/><w2:column id="h3c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b3"><w2:row id="b3r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getCheckbox" width="140"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_grd4">
+					<w2:textbox id="lbl_grd4" label="G4 custom checkbox (senseReader=true)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd4" ev:oncellclick="scwin.grd4_oncellclick" id="grd4" senseReader="true" style="width:290px;height:210px;">
+						<w2:header id="h4"><w2:row id="h4r"><w2:column id="h4c1" inputType="text" value="선택" width="140"/><w2:column id="h4c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b4"><w2:row id="b4r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getCheckbox" width="140"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_grd5">
+					<w2:textbox id="lbl_grd5" label="G5 custom radio 열 readOnly (비활성)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd5" ev:oncellclick="scwin.grd5_oncellclick" id="grd5" style="width:290px;height:210px;">
+						<w2:header id="h5"><w2:row id="h5r"><w2:column id="h5c1" inputType="text" value="선택" width="140"/><w2:column id="h5c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b5"><w2:row id="b5r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getRadio" width="140" readOnly="true"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_grd6">
+					<w2:textbox id="lbl_grd6" label="G6 custom radio 열 readOnly + noDisabledOnReadOnly" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_grd6" ev:oncellclick="scwin.grd6_oncellclick" id="grd6" style="width:290px;height:210px;">
+						<w2:header id="h6"><w2:row id="h6r"><w2:column id="h6c1" inputType="text" value="선택" width="140"/><w2:column id="h6c2" inputType="text" value="이름" width="140"/></w2:row></w2:header>
+						<w2:gBody id="b6"><w2:row id="b6r"><w2:column id="col1" inputType="custom" typeGetter="scwin.getRadio" width="140" readOnly="true" noDisabledOnReadOnly="true"/><w2:column id="col2" inputType="text" width="140"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

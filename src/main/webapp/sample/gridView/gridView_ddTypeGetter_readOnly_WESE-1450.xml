@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView drilldown + inputType="custom" typeGetter options.readOnly 가 drilldownRealRowIndexAll="true" 에서 접힘 후에도 행별로 유지 / WESE-1450(WESE-1378 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1378_followup2_gridView_drilldown_typeGetter_readOnly_drilldownRealRowIndexAll.xml 의 그리드 구성·데이터·typeGetter 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_a" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="name1"/><w2:column dataType="text" id="col2" name="name2"/><w2:column dataType="text" id="level" name="name3"/><w2:column dataType="text" id="col4" name="name4"/><w2:column dataType="text" id="col5" name="name5"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_b" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="name1"/><w2:column dataType="text" id="col2" name="name2"/><w2:column dataType="text" id="level" name="name3"/><w2:column dataType="text" id="col4" name="name4"/><w2:column dataType="text" id="col5" name="name5"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// col5 == "1" 이면 편집 가능(readOnly false), 아니면 readOnly. 행 데이터는 실제 행 기준으로 조회
+scwin.rows = [
+	{ col1: "1", col2: "a", level: "1", col4: "a4", col5: "1" },
+	{ col1: "2", col2: "b", level: "2", col4: "b4", col5: "1" },
+	{ col1: "3", col2: "c", level: "3", col4: "c4", col5: "1" },
+	{ col1: "4", col2: "d", level: "4", col4: "d4", col5: "1" },
+	{ col1: "5", col2: "e", level: "1", col4: "e4", col5: "1" },
+	{ col1: "6", col2: "f", level: "2", col4: "f4", col5: "0" },
+	{ col1: "7", col2: "g", level: "3", col4: "g4", col5: "0" }
+];
+
+scwin.onpageload = function() {
+	dlt_a.setJSON(JSON.parse(JSON.stringify(scwin.rows)));
+	dlt_b.setJSON(JSON.parse(JSON.stringify(scwin.rows)));
+};
+
+scwin.makeText = function(prefix, info, row) {
+	var ro = row.col5 != "1";
+	return { id: prefix + "_" + info.realRowIndex + "_" + info.colIndex + (ro ? "_ro" : "_rw"), inputType: "text", options: { readOnly: ro } };
+};
+
+scwin.colA_typeGetter = function(info) {
+	return scwin.makeText("textA", info, dlt_a.getRowJSON(info.realRowIndex, { realRowIndex: true }));
+};
+
+scwin.colB_typeGetter = function(info) {
+	return scwin.makeText("textB", info, dlt_b.getRowJSON(info.realRowIndex, { realRowIndex: true }));
+};
+
+// DataList 의 name4 값 목록(접혀 숨은 행 포함 전체)
+scwin.col4List = function(dlt) {
+	return dlt.getAllJSON().map(function(r) { return r.col4; }).join(",");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("A " + scwin.col4List(dlt_a));
+	scwin.setReturnValue("B " + scwin.col4List(dlt_b));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1450] drilldown 항목을 접어도 custom 컬럼(typeGetter readOnly)의 행별 편집 가능 여부가 바뀌지 않아야 함&lt;/b&gt;&lt;br/&gt;[전제] name5 가 1 인 행(a~e)만 name4 편집 가능, f·g 는 readOnly&lt;br/&gt;[확인 방법] 각 그리드 name2 왼쪽 아이콘으로 b 접기 → b·c 펼치기 → a 접기 순으로 바꿀 때마다 name4 셀을 더블클릭해 값 입력 → [name4 값 확인]&lt;br/&gt;[기대] A·B 모두 e 행(숨겼던 d 행 포함)은 편집되고 f 행은 편집되지 않음, b 셀 편집 중 a 를 접어도 편집값 반영"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;gap:24px;align-items:flex-start;">
+				<xf:group id="grp_a">
+					<w2:textbox id="lbl_a" label="A drilldownRealRowIndexAll=&quot;true&quot;" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_a" drilldownRealRowIndexAll="true" id="gridA" readOnly="false" style="width:420px;height:320px;">
+						<w2:header id="hA"><w2:row id="hAr"><w2:column id="ha1" inputType="text" value="name1" width="50"/><w2:column id="ha2" inputType="text" value="name2" width="80"/><w2:column id="ha3" inputType="text" value="name3" width="50"/><w2:column id="ha4" inputType="text" value="name4" width="90"/><w2:column id="ha5" inputType="text" value="name5" width="50"/></w2:row></w2:header>
+						<w2:gBody id="bA"><w2:row id="bAr"><w2:column id="col1" inputType="text" readOnly="true" width="50"/><w2:column depthColumn="level" depthStartIndex="1" id="col2" inputType="drilldown" width="80"/><w2:column id="level" inputType="text" readOnly="true" width="50"/><w2:column id="col4" inputType="custom" typeGetter="scwin.colA_typeGetter" width="90"/><w2:column id="col5" inputType="text" readOnly="true" width="50"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_b">
+					<w2:textbox id="lbl_b" label="B drilldownRealRowIndexAll=&quot;false&quot; (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_b" drilldownRealRowIndexAll="false" id="gridB" readOnly="false" style="width:420px;height:320px;">
+						<w2:header id="hB"><w2:row id="hBr"><w2:column id="hb1" inputType="text" value="name1" width="50"/><w2:column id="hb2" inputType="text" value="name2" width="80"/><w2:column id="hb3" inputType="text" value="name3" width="50"/><w2:column id="hb4" inputType="text" value="name4" width="90"/><w2:column id="hb5" inputType="text" value="name5" width="50"/></w2:row></w2:header>
+						<w2:gBody id="bB"><w2:row id="bBr"><w2:column id="col1" inputType="text" readOnly="true" width="50"/><w2:column depthColumn="level" depthStartIndex="1" id="col2" inputType="drilldown" width="80"/><w2:column id="level" inputType="text" readOnly="true" width="50"/><w2:column id="col4" inputType="custom" typeGetter="scwin.colB_typeGetter" width="90"/><w2:column id="col5" inputType="text" readOnly="true" width="50"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="name4 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

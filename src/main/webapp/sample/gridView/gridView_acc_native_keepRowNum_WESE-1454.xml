@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView accessibility="true" + drawType="native" 직접 지정 시 visibleRowNum="5" accessibilityKeepVisibleRowNum="true" 가 전체 행 표시로 적용되던 현상 수정 / WESE-1454 / 확인 11월정기 1694R -->
+<!-- 첨부 WESE_1454_gridView_accessibility_drawType_matrix.xml 의 A/B 비교 구성 중 숫자·all·keep 미지정 조합만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="no" name="No" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function () {
+    var rows = [];
+    for (var i = 1; i <= 15; i++) {
+        rows.push({ no: String(i) });
+    }
+    dlt_list.setJSON(rows);
+};
+
+// 그리드 표시 상태(보이는 행 수·세로 스크롤·높이)
+scwin.getState = function (grid) {
+    var table = grid.render.querySelector("[id$='_body_table']");
+    var layer = table.parentNode;
+    var headH = table.querySelector("thead").offsetHeight;
+    var rowH = table.querySelector("tbody tr").offsetHeight;
+    return {
+        rows: Math.round((layer.clientHeight - headH) / rowH),
+        scroll: layer.scrollHeight > layer.clientHeight + 1,
+        height: grid.render.offsetHeight
+    };
+};
+
+scwin.printState = function () {
+    var a = scwin.getState(grd_num), b = scwin.getState(grd_numNative);
+    var c = scwin.getState(grd_all), d = scwin.getState(grd_allNative), e = scwin.getState(grd_noKeep);
+    scwin.setReturnValue("A: " + a.rows + "행 스크롤=" + a.scroll);
+    scwin.setReturnValue("B: " + b.rows + "행 스크롤=" + b.scroll + " A와높이같음=" + (Math.abs(a.height - b.height) <= 1));
+    scwin.setReturnValue("C: " + c.rows + "행 스크롤=" + c.scroll);
+    scwin.setReturnValue("D: " + d.rows + "행 스크롤=" + d.scroll + " C와높이같음=" + (Math.abs(c.height - d.height) <= 1));
+    scwin.setReturnValue("E: 높이=" + e.height + "px 스크롤=" + e.scroll);
+};
+
+scwin.btn_state_onclick = function (e) {
+    scwin.printState();
+};
+
+// A·B 에 setVisibleRowNum(3) 후 상태 출력
+scwin.btn_setVisibleRowNum_onclick = function (e) {
+    grd_num.setVisibleRowNum(3);
+    grd_numNative.setVisibleRowNum(3);
+    scwin.printState();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1454] 접근성 gridView 에 drawType=native 를 직접 지정해도 visibleRowNum=5 + accessibilityKeepVisibleRowNum 은 5행 높이로 고정&lt;/b&gt;&lt;br/&gt;[확인 방법] 15행 표시 상태에서 [높이 확인] → [setVisibleRowNum(3)] 클릭 (모든 그리드 accessibility=true, style 높이 300px)&lt;br/&gt;[기대] B 는 A 와 같은 5행 높이·스크롤 있음(setVisibleRowNum(3) 후 A·B 3행), D 는 C 와 같이 15행 전체·스크롤 없음, E(keep 없음)는 지정 높이 300px 유지"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:16px;align-items:flex-start;">
+			<xf:group id="" style="width:190px;">
+				<w2:textbox id="" label="A. visibleRowNum=5 + keep" style="height:40px;"></w2:textbox>
+				<w2:gridView id="grd_num" dataList="data:dlt_list" accessibility="true" visibleRowNum="5" accessibilityKeepVisibleRowNum="true" style="width:180px;height:300px;">
+					<w2:header id="hd_grd_num"><w2:row id="hr_grd_num">
+						<w2:column id="h_no_grd_num" width="160" inputType="text" value="No"></w2:column>
+					</w2:row></w2:header>
+					<w2:gBody id="gb_grd_num"><w2:row id="br_grd_num">
+						<w2:column id="no" width="160" inputType="text"></w2:column>
+					</w2:row></w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="width:190px;">
+				<w2:textbox id="" label="B. A + drawType=native" style="height:40px;"></w2:textbox>
+				<w2:gridView id="grd_numNative" dataList="data:dlt_list" accessibility="true" drawType="native" visibleRowNum="5" accessibilityKeepVisibleRowNum="true" style="width:180px;height:300px;">
+					<w2:header id="hd_grd_numNative"><w2:row id="hr_grd_numNative">
+						<w2:column id="h_no_grd_numNative" width="160" inputType="text" value="No"></w2:column>
+					</w2:row></w2:header>
+					<w2:gBody id="gb_grd_numNative"><w2:row id="br_grd_numNative">
+						<w2:column id="no" width="160" inputType="text"></w2:column>
+					</w2:row></w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="width:190px;">
+				<w2:textbox id="" label="C. visibleRowNum=all + keep" style="height:40px;"></w2:textbox>
+				<w2:gridView id="grd_all" dataList="data:dlt_list" accessibility="true" visibleRowNum="all" accessibilityKeepVisibleRowNum="true" style="width:180px;height:300px;">
+					<w2:header id="hd_grd_all"><w2:row id="hr_grd_all">
+						<w2:column id="h_no_grd_all" width="160" inputType="text" value="No"></w2:column>
+					</w2:row></w2:header>
+					<w2:gBody id="gb_grd_all"><w2:row id="br_grd_all">
+						<w2:column id="no" width="160" inputType="text"></w2:column>
+					</w2:row></w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="width:190px;">
+				<w2:textbox id="" label="D. C + drawType=native" style="height:40px;"></w2:textbox>
+				<w2:gridView id="grd_allNative" dataList="data:dlt_list" accessibility="true" drawType="native" visibleRowNum="all" accessibilityKeepVisibleRowNum="true" style="width:180px;height:300px;">
+					<w2:header id="hd_grd_allNative"><w2:row id="hr_grd_allNative">
+						<w2:column id="h_no_grd_allNative" width="160" inputType="text" value="No"></w2:column>
+					</w2:row></w2:header>
+					<w2:gBody id="gb_grd_allNative"><w2:row id="br_grd_allNative">
+						<w2:column id="no" width="160" inputType="text"></w2:column>
+					</w2:row></w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="width:190px;">
+				<w2:textbox id="" label="E. drawType=native, visibleRowNum=5 (keep 없음)" style="height:40px;"></w2:textbox>
+				<w2:gridView id="grd_noKeep" dataList="data:dlt_list" accessibility="true" drawType="native" visibleRowNum="5" style="width:180px;height:300px;">
+					<w2:header id="hd_grd_noKeep"><w2:row id="hr_grd_noKeep">
+						<w2:column id="h_no_grd_noKeep" width="160" inputType="text" value="No"></w2:column>
+					</w2:row></w2:header>
+					<w2:gBody id="gb_grd_noKeep"><w2:row id="br_grd_noKeep">
+						<w2:column id="no" width="160" inputType="text"></w2:column>
+					</w2:row></w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="높이 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setVisibleRowNum_onclick" id="btn_setVisibleRowNum" label="setVisibleRowNum(3)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

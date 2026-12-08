@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input(ref) focus 상태에서 setCellData 후 focus out 시 onchange 중복·onviewchange 발생하지 않음 / WAEA-1109 / 확인 9월정기 1663R -->
+<!-- 첨부: 20260806_inputbox_onchange.xml 의 input(ref)·dataList1·focus+setCellData 버튼만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[3]]></col1>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dataList1.setRowPosition(0);
+};
+
+// 입력창 focus 유지 상태에서 setCellData 실행
+scwin.btn_setCellData_onclick = function(e) {
+	input00.focus();
+	dataList1.setCellData(0, "col1", "1234567890");
+};
+
+scwin.input00_onchange = function(info) {
+	scwin.setReturnValue("onchange " + info.oldValue + ">" + info.newValue);
+};
+
+scwin.input00_onviewchange = function(info) {
+	scwin.setReturnValue("onviewchange " + info.oldValue + ">" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1109] input 에 focus 된 상태에서 setCellData 후 focus out 시 onchange·onviewchange 가 다시 발생하지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] [focus+setCellData] 버튼 클릭 → 입력창 바깥 빈 곳 클릭 / 버튼 클릭 → 입력창 끝에 1 입력 → 바깥 클릭&lt;br/&gt;[기대] setCellData 시 onchange 1회만 출력, focus out 시 추가 출력 없음 (직접 입력한 경우에만 onchange·onviewchange 1회씩)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="ref=dataList1.col1" style="width:140px;height:24px;"></w2:textbox>
+				<xf:input id="input00" style="width:144px;height:24px;" ref="data:dataList1.col1" ev:onchange="scwin.input00_onchange" ev:onviewchange="scwin.input00_onviewchange"></xf:input>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_setCellData" label="focus+setCellData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setCellData_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

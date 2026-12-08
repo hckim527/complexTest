@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView setColumnVisible 후 헤더 정렬 버튼·헤더 체크박스 Tab 제외가 컬럼 이동·병합 헤더에서 숨긴 헤더에만 적용, useRealColIndex="false" 에서 컬럼 이동 후 find visibleOnly·button 셀 Tab·gridViewAsync bulkCSVUpload(fillHidden=1) 판정 / WAEA-1334(WESE-1261 역반영, WAEA-1326 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1334_QA_gridView_setColumnVisible_headerTab.xml 의 그리드 구성(컬럼 이동·MultiLine 병합 헤더)·find 옵션만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="col1"/>
+						<w2:column dataType="text" id="col2" name="col2"/>
+						<w2:column dataType="text" id="col3" name="col3"/>
+						<w2:column dataType="text" id="col4" name="col4"/>
+						<w2:column dataType="text" id="col5" name="col5"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_ml" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="a" name="a"/>
+						<w2:column dataType="text" id="b" name="b"/>
+						<w2:column dataType="text" id="c" name="c"/>
+						<w2:column dataType="text" id="d" name="d"/>
+						<w2:column dataType="text" id="e" name="e"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_chk" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="chk" name="chk"/>
+						<w2:column dataType="text" id="name" name="name"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_btn" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="btn" name="btn"/>
+						<w2:column dataType="text" id="col1" name="col1"/>
+						<w2:column dataType="text" id="col2" name="col2"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataListAsync baseNode="list" id="dlt_async" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="a" name="a"/>
+						<w2:column dataType="text" id="b" name="b"/>
+						<w2:column dataType="text" id="c" name="c"/>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.rows = function(ids) {
+	var list = [];
+	for (var r = 0; r < 3; r++) {
+		var row = {};
+		for (var i = 0; i < ids.length; i++) {
+			row[ids[i]] = ids[i] + "-" + r;
+		}
+		list.push(row);
+	}
+	return list;
+};
+
+scwin.onpageload = async function() {
+	dlt_order.setJSON(scwin.rows(["col1", "col2", "col3", "col4", "col5"]));
+	dlt_ml.setJSON(scwin.rows(["a", "b", "c", "d", "e"]));
+	dlt_chk.setJSON(scwin.rows(["chk", "name"]));
+	dlt_btn.setJSON(scwin.rows(["btn", "col1", "col2"]));
+	await dlt_async.setData([]);
+	// 헤더·뒤 입력란으로 이동한 포커스를 기록
+	document.addEventListener("focusin", scwin.onFocusIn, true);
+	scwin.setReturnValue("useRealColIndex=" + WebSquare.core.getConfiguration("/WebSquare/gridView/getColumnVisible/@useRealColIndex"));
+};
+
+scwin.onpageunload = function() {
+	document.removeEventListener("focusin", scwin.onFocusIn, true);
+};
+
+scwin.onFocusIn = function(e) {
+	var th = e.target.closest ? e.target.closest("th[data-header_id]") : null;
+	if (th) {
+		scwin.setReturnValue("focus " + th.getAttribute("data-header_id"));
+	} else if (e.target.closest && e.target.closest("#" + ibx_after1.id + ",#" + ibx_after2.id)) {
+		scwin.setReturnValue("focus end");
+	}
+};
+
+// 정렬 버튼·헤더 체크박스가 Tab 제외(tabindex=-1)인 헤더 목록
+scwin.excluded = function(grid) {
+	var ths = document.getElementById(grid.id).querySelectorAll("th[data-header_id]");
+	var list = [];
+	for (var i = 0; i < ths.length; i++) {
+		var ctrl = ths[i].querySelector("button, input[type=checkbox]");
+		if (ctrl && ctrl.getAttribute("tabindex") === "-1") {
+			list.push(ths[i].getAttribute("data-header_id"));
+		}
+	}
+	return list.length ? list.join(",") : "없음";
+};
+
+scwin.show = function(name, grid) {
+	scwin.setReturnValue(name + " Tab 제외: " + scwin.excluded(grid));
+};
+
+scwin.btn_orderMove_onclick = function(e) {
+	grd_order.setColumnOrder(["col3", "col1", "col2", "col4", "col5"]);
+	scwin.show("setColumnOrder", grd_order);
+};
+scwin.btn_orderHide_onclick = function(e) {
+	grd_order.setColumnVisible("col1", false);
+	scwin.show("col1 숨김", grd_order);
+};
+scwin.btn_orderShow_onclick = function(e) {
+	grd_order.setColumnVisible("col1", true);
+	scwin.show("col1 표시", grd_order);
+};
+scwin.btn_find_onclick = function(e) {
+	var opt = { visibleOnly: true, highlightAll: false };
+	scwin.setReturnValue("find col1-=" + grd_order.find("col1-", opt).total + " col2-=" + grd_order.find("col2-", opt).total);
+};
+
+scwin.btn_mlHideC_onclick = function(e) {
+	grd_ml.setColumnVisible("c", false);
+	scwin.show("c 숨김", grd_ml);
+};
+scwin.btn_mlHideD_onclick = function(e) {
+	grd_ml.setColumnVisible("d", false);
+	scwin.show("d 숨김", grd_ml);
+};
+scwin.btn_mlShowA_onclick = function(e) {
+	grd_ml.setColumnVisible("a", true);
+	scwin.show("a 표시", grd_ml);
+};
+
+scwin.btn_chkHide_onclick = function(e) {
+	grd_chk.setColumnVisible("chk", false);
+	scwin.show("chk 숨김", grd_chk);
+};
+scwin.btn_chkShow_onclick = function(e) {
+	grd_chk.setColumnVisible("chk", true);
+	scwin.show("chk 표시", grd_chk);
+};
+
+// button 셀(1행) tabindex
+scwin.btnTab = function(name) {
+	var b = document.getElementById(grd_btn.id).querySelector("td[data-col_id=btn] button");
+	var t = b ? b.getAttribute("tabindex") : "버튼없음";
+	scwin.setReturnValue(name + " button tabindex=" + (t === null ? "없음" : t));
+};
+scwin.btn_btnMove_onclick = function(e) {
+	grd_btn.setColumnOrder(["col1", "btn", "col2"]);
+	scwin.btnTab("setColumnOrder");
+};
+scwin.btn_btnHide_onclick = function(e) {
+	grd_btn.setColumnVisible("col1", false);
+	scwin.btnTab("col1 숨김");
+};
+scwin.btn_btnRedraw_onclick = function(e) {
+	dlt_btn.setJSON(scwin.rows(["btn", "col1", "col2"]));
+	scwin.btnTab("setJSON");
+};
+
+scwin.btn_asyncMove_onclick = function(e) {
+	grd_async.setColumnOrder(["c", "a", "b"]);
+	grd_async.setColumnVisible("a", false);
+	scwin.setReturnValue("async setColumnOrder(c,a,b)+a 숨김");
+};
+scwin.btn_asyncUpload_onclick = function(e) {
+	grd_async.bulkCSVUpload({ headerExist: "0", footer: "0", fillHidden: "1", onSuccessCallback: async function(cnt) {
+		for (var i = 0; i < cnt; i++) {
+			var row = await grd_async.getRowData(i);
+			scwin.setReturnValue("a=" + row[0] + " b=" + row[1] + " c=" + row[2]);
+		}
+	} });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload" ev:onpageunload="scwin.onpageunload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1334] setColumnVisible 로 숨긴 헤더만 Tab 에서 빠지고(컬럼 이동·병합 헤더·헤더 체크박스), useRealColIndex=false 에서 컬럼 이동 후 find·button 셀·CSV 업로드가 숨긴 컬럼 기준으로 동작해야 함&lt;/b&gt;&lt;br/&gt;[전제] find·G4 는 config gridView getColumnVisible useRealColIndex=false 에서 확인(G5 gridViewAsync 는 해당 설정 없음=false 와 같은 판정)&lt;br/&gt;[확인 방법] G1 [setColumnOrder] → [col1 숨김] 후 앞 입력란 1 에서 Tab, [col1 표시] 후 Tab, [find visibleOnly] / G2 [c 숨김]·[d 숨김]·[a 표시] 마다 앞 입력란 2 에서 Tab / G3 [chk 숨김]·[chk 표시] / G4 [setColumnOrder] → [col1 숨김] → [setJSON] / G5 [컬럼 이동·a 숨김] → [CSV 업로드] 에서 x,y 한 줄 CSV 선택&lt;br/&gt;[기대] 숨긴 헤더만 Tab 제외(G1 n1, G2 C 만 숨기면 병합 A 유지·C·D 모두 숨기면 A 도 제외, 표시하면 복원)·Tab 은 보이는 헤더만 화면 순서대로, G3 헤더 체크박스 숨기면 제외·표시하면 복원, find 숨긴 col1 0건·보이는 col2 3건, G4 setJSON 후 button tabindex 없음, G5 a 빈값·b=x·c=y"></w2:textbox>
+
+			<w2:textbox id="lbl_order" label="G1 정렬 헤더 n1~n5 (컬럼 이동)" style="font-size:12px;"></w2:textbox>
+			<xf:input id="ibx_before1" placeholder="앞 입력란 1" style="width:120px;height:22px;"></xf:input>
+			<w2:gridView dataList="data:dlt_order" defaultCellHeight="22" id="grd_order" rowStatusVisible="false" sortHeaderDiv="true" sortable="true" style="width:420px;height:110px;margin:4px 0;">
+				<w2:header id="hd_order">
+					<w2:row id="hd_order_r">
+						<w2:column displayMode="label" id="n1" inputType="text" sortable="true" value="N1" width="80"/>
+						<w2:column displayMode="label" id="n2" inputType="text" sortable="true" value="N2" width="80"/>
+						<w2:column displayMode="label" id="n3" inputType="text" sortable="true" value="N3" width="80"/>
+						<w2:column displayMode="label" id="n4" inputType="text" sortable="true" value="N4" width="80"/>
+						<w2:column displayMode="label" id="n5" inputType="text" sortable="true" value="N5" width="80"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="bd_order">
+					<w2:row id="bd_order_r">
+						<w2:column displayMode="label" id="col1" inputType="text" width="80"/>
+						<w2:column displayMode="label" id="col2" inputType="text" width="80"/>
+						<w2:column displayMode="label" id="col3" inputType="text" width="80"/>
+						<w2:column displayMode="label" id="col4" inputType="text" width="80"/>
+						<w2:column displayMode="label" id="col5" inputType="text" width="80"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:input id="ibx_after1" placeholder="뒤 입력란 1" style="width:120px;height:22px;"></xf:input>
+			<xf:group style="display:flex;gap:8px;margin:8px 0 16px 0;">
+				<w2:button ev:onclick="scwin.btn_orderMove_onclick" id="btn_orderMove" label="setColumnOrder(col3,col1,col2,col4,col5)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_orderHide_onclick" id="btn_orderHide" label="col1 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_orderShow_onclick" id="btn_orderShow" label="col1 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_find_onclick" id="btn_find" label="find visibleOnly" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_ml" label="G2 병합 헤더 (1행: A(c·d 병합), B / 2행: C, D, E)" style="font-size:12px;"></w2:textbox>
+			<xf:input id="ibx_before2" placeholder="앞 입력란 2" style="width:120px;height:22px;"></xf:input>
+			<w2:gridView dataList="data:dlt_ml" defaultCellHeight="22" id="grd_ml" rowStatusVisible="false" sortHeaderDiv="true" sortable="true" style="width:340px;height:150px;margin:4px 0;">
+				<w2:header id="hd_ml">
+					<w2:row id="hd_ml_r1">
+						<w2:column colSpan="2" displayMode="label" id="hm_a" inputType="text" sortable="true" value="A" width="200"/>
+						<w2:column displayMode="label" id="hm_b" inputType="text" sortable="true" value="B" width="100"/>
+					</w2:row>
+					<w2:row id="hd_ml_r2">
+						<w2:column displayMode="label" id="hm_c" inputType="text" sortable="true" value="C" width="100"/>
+						<w2:column displayMode="label" id="hm_d" inputType="text" sortable="true" value="D" width="100"/>
+						<w2:column displayMode="label" id="hm_e" inputType="text" sortable="true" value="E" width="100"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="bd_ml">
+					<w2:row id="bd_ml_r1">
+						<w2:column colSpan="2" displayMode="label" id="a" inputType="text" width="200"/>
+						<w2:column displayMode="label" id="b" inputType="text" width="100"/>
+					</w2:row>
+					<w2:row id="bd_ml_r2">
+						<w2:column displayMode="label" id="c" inputType="text" width="100"/>
+						<w2:column displayMode="label" id="d" inputType="text" width="100"/>
+						<w2:column displayMode="label" id="e" inputType="text" width="100"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:input id="ibx_after2" placeholder="뒤 입력란 2" style="width:120px;height:22px;"></xf:input>
+			<xf:group style="display:flex;gap:8px;margin:8px 0 16px 0;">
+				<w2:button ev:onclick="scwin.btn_mlHideC_onclick" id="btn_mlHideC" label="c 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_mlHideD_onclick" id="btn_mlHideD" label="d 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_mlShowA_onclick" id="btn_mlShowA" label="a 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_chk" label="G3 헤더 체크박스 (정렬 버튼 없음)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_chk" defaultCellHeight="22" id="grd_chk" rowStatusVisible="false" style="width:240px;height:110px;margin:4px 0;">
+				<w2:header id="hd_chk">
+					<w2:row id="hd_chk_r">
+						<w2:column id="h_chk" inputType="checkbox" width="60"/>
+						<w2:column displayMode="label" id="h_name" inputType="text" value="이름" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="bd_chk">
+					<w2:row id="bd_chk_r">
+						<w2:column id="chk" inputType="checkbox" width="60"/>
+						<w2:column displayMode="label" id="name" inputType="text" width="120"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group style="display:flex;gap:8px;margin:8px 0 16px 0;">
+				<w2:button ev:onclick="scwin.btn_chkHide_onclick" id="btn_chkHide" label="chk 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_chkShow_onclick" id="btn_chkShow" label="chk 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_btn" label="G4 keyMoveEditMode button 셀 (btn, col1, col2)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_btn" defaultCellHeight="22" id="grd_btn" keyMoveEditMode="true" rowStatusVisible="false" style="width:300px;height:110px;margin:4px 0;">
+				<w2:header id="hd_btn">
+					<w2:row id="hd_btn_r">
+						<w2:column displayMode="label" id="h_btn" inputType="text" value="btn" width="90"/>
+						<w2:column displayMode="label" id="h_col1" inputType="text" value="col1" width="90"/>
+						<w2:column displayMode="label" id="h_col2" inputType="text" value="col2" width="90"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="bd_btn">
+					<w2:row id="bd_btn_r">
+						<w2:column id="btn" inputType="button" width="90"/>
+						<w2:column displayMode="label" id="col1" inputType="text" width="90"/>
+						<w2:column displayMode="label" id="col2" inputType="text" width="90"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group style="display:flex;gap:8px;margin:8px 0 16px 0;">
+				<w2:button ev:onclick="scwin.btn_btnMove_onclick" id="btn_btnMove" label="setColumnOrder(col1,btn,col2)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_btnHide_onclick" id="btn_btnHide" label="col1 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_btnRedraw_onclick" id="btn_btnRedraw" label="setJSON(다시 그리기)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_async" label="G5 gridViewAsync (a, b, c)" style="font-size:12px;"></w2:textbox>
+			<w2:gridViewAsync dataList="data:dlt_async" id="grd_async" style="width:300px;height:110px;margin:4px 0;">
+				<w2:header id="hd_async">
+					<w2:row id="hd_async_r">
+						<w2:column id="h_a" inputType="text" value="a" width="90"/>
+						<w2:column id="h_b" inputType="text" value="b" width="90"/>
+						<w2:column id="h_c" inputType="text" value="c" width="90"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="bd_async">
+					<w2:row id="bd_async_r">
+						<w2:column id="a" inputType="text" width="90"/>
+						<w2:column id="b" inputType="text" width="90"/>
+						<w2:column id="c" inputType="text" width="90"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridViewAsync>
+			<xf:group style="display:flex;gap:8px;margin:8px 0 16px 0;">
+				<w2:button ev:onclick="scwin.btn_asyncMove_onclick" id="btn_asyncMove" label="컬럼 이동(c,a,b)·a 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_asyncUpload_onclick" id="btn_asyncUpload" label="CSV 업로드(fillHidden=1)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

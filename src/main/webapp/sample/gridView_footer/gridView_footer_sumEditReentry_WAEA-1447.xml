@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView footer 합계·최대·최소 계산 중 편집 중인 셀이 확정되어도 예외 없이 확정 후 데이터 기준 값 표시 / WAEA-1447 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1447_sample_v2.zip main.xml 의 그리드 구성·데이터·oncelldatachange 연쇄·예외 계측만 사용(MIN 컬럼 추가) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_amt" repeatNode="map" ev:oncelldatachange="scwin.dlt_amt_oncelldatachange">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="chk" name="선택"/>
+						<w2:column dataType="text" id="name" name="항목"/>
+						<w2:column dataType="number" id="amt1" name="금액1"/>
+						<w2:column dataType="number" id="amt2" name="금액2"/>
+						<w2:column dataType="number" id="amt3" name="금액3"/>
+						<w2:column dataType="number" id="amt4" name="금액4"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.errorMsg = [];
+
+scwin.onpageload = function() {
+	// 엔진이 내부에서 처리(로그만 출력)하는 footer 계산 예외를 기록하기 위한 확인용 계측
+	var exc = WebSquare.exception;
+	scwin.orgPrintStackTrace = exc.printStackTrace;
+	exc.printStackTrace = function(e) {
+		if (e && /setting '(sum|max|min)'/.test(e.message)) {
+			scwin.errorMsg.push(e.message);
+		}
+		return scwin.orgPrintStackTrace.apply(this, arguments);
+	};
+	dlt_amt.setJSON([
+		{ chk: "0", name: "항목1", amt1: "100", amt2: "10", amt3: "1", amt4: "5" },
+		{ chk: "0", name: "항목2", amt1: "200", amt2: "20", amt3: "2", amt4: "4" },
+		{ chk: "0", name: "항목3", amt1: "300", amt2: "30", amt3: "3", amt4: "3" },
+		{ chk: "0", name: "항목4", amt1: "400", amt2: "40", amt3: "4", amt4: "2" },
+		{ chk: "0", name: "항목5", amt1: "500", amt2: "50", amt3: "5", amt4: "1" }
+	]);
+};
+
+scwin.onpageunload = function() {
+	WebSquare.exception.printStackTrace = scwin.orgPrintStackTrace;
+};
+
+// 업무 계산 연쇄: 금액1 이 바뀌면 같은 행 금액3 = 금액1 / 100
+scwin.dlt_amt_oncelldatachange = function(info) {
+	if (chk_chain.getValue() == "Y" && info.colID == "amt1") {
+		dlt_amt.setCellData(info.rowIndex, "amt3", String(Number(info.newValue) / 100));
+	}
+};
+
+// 셀 편집 중(확정 전) footer 재계산. 버튼 클릭은 편집을 먼저 확정하므로 편집 상태에서 직접 호출한다
+scwin.drawFooter = function(colId) {
+	if (colId) {
+		grd_amt.drawFooter(colId);
+	} else {
+		grd_amt.drawFooter();
+	}
+	scwin.btn_check_onclick();
+};
+
+scwin.footerText = function(footerId) {
+	var td = document.getElementById(grd_amt.id + "_" + footerId);
+	var text = td ? (td.textContent || "").replace(/^\s+|\s+$/g, "") : "";
+	return text === "" ? "(빈 값)" : text;
+};
+
+scwin.btn_check_onclick = function(e) {
+	var cnt = dlt_amt.getRowCount();
+	var sum1 = 0, sum2 = 0, max3 = null, min4 = null;
+	for (var i = 0; i < cnt; i++) {
+		sum1 += Number(dlt_amt.getCellData(i, "amt1"));
+		sum2 += Number(dlt_amt.getCellData(i, "amt2"));
+		var v3 = Number(dlt_amt.getCellData(i, "amt3"));
+		var v4 = Number(dlt_amt.getCellData(i, "amt4"));
+		max3 = (max3 === null || v3 > max3) ? v3 : max3;
+		min4 = (min4 === null || v4 < min4) ? v4 : min4;
+	}
+	scwin.setReturnValue("예외 " + scwin.errorMsg.length + "건" + (scwin.errorMsg.length ? " " + scwin.errorMsg.join(",") : ""));
+	scwin.setReturnValue("footer " + [scwin.footerText("ft_amt1"), scwin.footerText("ft_amt2"), scwin.footerText("ft_amt3"), scwin.footerText("ft_amt4")].join(","));
+	scwin.setReturnValue("데이터 " + [sum1, sum2, max3, min4].join(","));
+	scwin.setReturnValue("선택 " + grd_amt.getCheckedIndex("chk").length + "건");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload" ev:onpageunload="scwin.onpageunload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1447] 셀 편집 중(확정 전) Footer 합계·최대·최소를 다시 계산해도 예외 없이 편집 확정 후 데이터 기준 값이 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 1행 금액2(또는 금액1) 셀 클릭 → 999 입력(Enter 없이) → 콘솔에서 scwin.drawFooter() / scwin.drawFooter(&quot;amt3&quot;) / scwin.drawFooter(&quot;amt4&quot;) 실행, 또는 편집 중 헤더 선택 체크박스 클릭 후 [Footer 결과 확인]&lt;br/&gt;[기대] 예외 0건, footer 값 = 데이터 값(금액2 편집 시 1500,1139,5,1), 헤더 체크박스 클릭 시 5건 선택"></w2:textbox>
+
+			<w2:checkbox appearance="full" cols="1" id="chk_chain" renderType="checkboxgroup" rows="" selectedindex="-1" style="margin-bottom:8px;">
+				<w2:choices>
+					<w2:item>
+						<w2:label><![CDATA[금액1 변경 시 금액3 = 금액1 / 100 (oncelldatachange 연쇄)]]></w2:label>
+						<w2:value><![CDATA[Y]]></w2:value>
+					</w2:item>
+				</w2:choices>
+			</w2:checkbox>
+			<w2:gridView dataList="data:dlt_amt" editModeEvent="onclick" id="grd_amt" rowNumVisible="false" style="width:700px;height:200px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column id="hd_chk" inputType="checkbox" value="선택" width="60"/>
+						<w2:column id="hd_name" inputType="text" value="항목" width="100"/>
+						<w2:column id="hd_amt1" inputType="text" value="금액1" width="130"/>
+						<w2:column id="hd_amt2" inputType="text" value="금액2" width="130"/>
+						<w2:column id="hd_amt3" inputType="text" value="금액3" width="130"/>
+						<w2:column id="hd_amt4" inputType="text" value="금액4" width="130"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column id="chk" inputType="checkbox" width="60"/>
+						<w2:column id="name" inputType="text" readOnly="true" width="100"/>
+						<w2:column dataType="number" id="amt1" inputType="text" textAlign="right" width="130"/>
+						<w2:column dataType="number" id="amt2" inputType="text" textAlign="right" width="130"/>
+						<w2:column dataType="number" id="amt3" inputType="text" textAlign="right" width="130"/>
+						<w2:column dataType="number" id="amt4" inputType="text" textAlign="right" width="130"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer1">
+					<w2:row id="frow1">
+						<w2:column id="ft_chk" inputType="text" value="" width="60"/>
+						<w2:column id="ft_name" inputType="text" value="합계·최대·최소" width="100"/>
+						<w2:column expression="SUM('amt1')" id="ft_amt1" inputType="expression" textAlign="right" width="130"/>
+						<w2:column expression="SUM('amt2')" id="ft_amt2" inputType="expression" textAlign="right" width="130"/>
+						<w2:column expression="MAX('amt3')" id="ft_amt3" inputType="expression" textAlign="right" width="130"/>
+						<w2:column expression="MIN('amt4')" id="ft_amt4" inputType="expression" textAlign="right" width="130"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="Footer 결과 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

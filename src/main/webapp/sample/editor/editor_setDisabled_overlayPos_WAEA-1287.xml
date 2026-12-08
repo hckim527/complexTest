@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- editor setDisabled(true) 비활성 overlay 가 화면 최상단이 아닌 editor 영역(하단 테두리 포함)을 덮고, 크기 변경·숨김 후 재비활성화 시 높이 추종(기본 버전 CKEditor 5, CKEditor 4 는 _2) / WAEA-1287 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1287_editor_disabled_overlay_position.xml 의 editor 구성·크기 변경 시나리오만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 편집 영역 편집 가능 여부(CKEditor 4 = iframe body, CKEditor 5 = editable)
+scwin.isEditable = function(comp) {
+	var fr = comp.render.querySelector("iframe");
+	if (fr && fr.contentDocument) return fr.contentDocument.body.isContentEditable;
+	var ed = comp.render.querySelector(".ck-editor__editable");
+	return !!ed && ed.isContentEditable;
+};
+
+// overlay 가 editor 영역(테두리 포함)과 0.5px 이내로 일치하는지
+scwin.overlayState = function(comp) {
+	var ov = document.getElementById(comp.id + "_disabled_div");
+	if (!ov || ov.offsetHeight === 0 || window.getComputedStyle(ov).display === "none") return "overlay:없음";
+	var o = ov.getBoundingClientRect();
+	var r = comp.render.getBoundingClientRect();
+	var fit = Math.abs(o.top - r.top) <= 0.5 && Math.abs(o.left - r.left) <= 0.5 && Math.abs(o.right - r.right) <= 0.5 && Math.abs(o.bottom - r.bottom) <= 0.5;
+	return "overlay:" + (fit ? "editor영역" : "불일치");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("높이:" + ed_target.render.offsetHeight + " disabled:" + ed_target.getDisabled() + " " + scwin.overlayState(ed_target) + " 편집:" + scwin.isEditable(ed_target));
+};
+
+scwin.btn_disable_onclick = function(e) {
+	ed_target.setDisabled(true);
+};
+
+scwin.btn_enable_onclick = function(e) {
+	ed_target.setDisabled(false);
+};
+
+scwin.resizeDisable = function(h) {
+	ed_target.setDisabled(false);
+	ed_target.setSize(520, h);
+	ed_target.setDisabled(true);
+};
+
+scwin.btn_tall_onclick = function(e) {
+	scwin.resizeDisable(400);
+};
+
+scwin.btn_small_onclick = function(e) {
+	scwin.resizeDisable(180);
+};
+
+// 숨긴 상태에서 높이 변경 후 비활성화
+scwin.btn_hideResize_onclick = function(e) {
+	ed_target.setDisabled(false);
+	ed_target.render.style.display = "none";
+	ed_target.render.style.height = "380px";
+	ed_target.setDisabled(true);
+};
+
+scwin.btn_show_onclick = function(e) {
+	ed_target.render.style.display = "";
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1287] editor 비활성화 시 반투명 덮개가 화면 최상단이 아닌 editor 영역 전체(하단 테두리 포함)를 덮어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [setDisabled(true)] → [setDisabled(false)] → [높이 400 + 비활성화] → [높이 180 + 비활성화] → [숨김 + 높이 380 + 비활성화] → [다시 표시] 마다 [overlay 확인]&lt;br/&gt;[기대] 비활성화 상태에서 overlay 가 editor 영역과 일치(화면 상단 미덮음)·편집 불가, setDisabled(false) 후 overlay 없음·편집 가능, 높이 변경·다시 표시 후에도 현재 높이 전체를 덮음"></w2:textbox>
+
+			<w2:textbox id="lbl_target" label="editor (기본 버전 CKEditor 5)" style="font-size:12px;"></w2:textbox>
+			<w2:editor id="ed_target" style="width:520px;height:240px;"></w2:editor>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="overlay 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_disable_onclick" id="btn_disable" label="setDisabled(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_enable_onclick" id="btn_enable" label="setDisabled(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_tall_onclick" id="btn_tall" label="높이 400 + 비활성화" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_small_onclick" id="btn_small" label="높이 180 + 비활성화" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hideResize_onclick" id="btn_hideResize" label="숨김 + 높이 380 + 비활성화" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_show_onclick" id="btn_show" label="다시 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

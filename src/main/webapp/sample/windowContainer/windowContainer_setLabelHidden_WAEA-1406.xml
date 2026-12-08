@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1406(11월정기 1694R): 탭 없는 숨김 창(useNameLayer:false)에 setWindowLabel("toolbar"/"all") 호출 시 오류 없이 라벨 반영, 탭 있는 창은 기존처럼 탭 이름 변경 -->
+	<!-- 첨부: WAEA_1406_QA_setWindowLabel_hiddenWindow.xml 의 창 구성(탭 창 V-1·숨김 창 Hidden)과 일반·접근성 두 windowContainer 만 사용 -->
+	<head meta_screenName="windowContainer 숨김 창 setWindowLabel (WAEA-1406)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    [wc_nor, wc_acc].forEach(function(wc) {
+        wc.createWindow({ title: "V-1", windowTitle: "V-1", windowId: wc.getID() + "_V-1", src: "/websquare/blank.html", frameMode: "iframe" });
+        wc.createWindow({ title: "Hidden", windowTitle: "Hidden", windowId: wc.getID() + "_Hidden", src: "/websquare/blank.html", frameMode: "iframe", useNameLayer: false, selectWindowOnCreate: false });
+    });
+};
+
+// 엔진 오류 횟수
+scwin.getErrCnt = function() {
+    return WebSquare.exception.exceptionCnt || 0;
+};
+
+// 창(V-1/Hidden)에 setWindowLabel 호출 후 라벨·탭 이름·오류 수 출력
+// 예: nor Hidden: toolbar=A / window=Hidden / tooltip=Hidden / tab=none / err=0
+scwin.callLabel = function(name, type, value) {
+    [wc_nor, wc_acc].forEach(function(wc) {
+        var windowId = wc.getID() + "_" + name;
+        var errCnt = scwin.getErrCnt();
+        wc.setWindowLabel(windowId, type, value);
+        var uid = wc.getUniqueIdByWindowId(windowId)[0];
+        var tab = document.getElementById(wc.id + "_nameLayer_" + uid);
+        scwin.setReturnValue((wc === wc_nor ? "nor " : "acc ") + name
+            + ": toolbar=" + wc.getWindowLabel(windowId, "toolbar")
+            + " / window=" + wc.getWindowLabel(windowId, "window")
+            + " / tooltip=" + wc.getWindowLabel(windowId, "tooltip")
+            + " / tab=" + (tab ? tab.textContent.trim() : "none")
+            + " / err=" + (scwin.getErrCnt() - errCnt));
+    });
+};
+
+scwin.btn_hiddenToolbar_onclick = function(e) {
+    scwin.callLabel("Hidden", "toolbar", "HToolbar");
+};
+
+scwin.btn_hiddenAll_onclick = function(e) {
+    scwin.callLabel("Hidden", "all", "HAll");
+};
+
+scwin.btn_tabToolbar_onclick = function(e) {
+    scwin.callLabel("V-1", "toolbar", "VToolbar");
+};
+
+scwin.btn_tabAll_onclick = function(e) {
+    scwin.callLabel("V-1", "all", "VAll");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1406] 탭 없는 숨김 창에 setWindowLabel(&quot;toolbar&quot;/&quot;all&quot;) 을 호출하면 오류 없이 라벨 반영&lt;/b&gt;&lt;br/&gt;[전제] 두 영역 모두 탭 있는 창 V-1 과 탭 없는 숨김 창 Hidden 을 연다.&lt;br/&gt;[확인 방법] [Hidden toolbar]·[Hidden all]·[V-1 toolbar]·[V-1 all] 클릭 후 리턴 값의 라벨·탭 이름·오류 수 확인&lt;br/&gt;[기대] 숨김 창: toolbar 는 toolbar 라벨만, all 은 toolbar·window·tooltip 모두 새 값, 탭 없음(none), err=0. 탭 창 V-1: 라벨과 탭 이름이 새 값, err=0"></w2:textbox>
+
+			<w2:textbox id="" label="nor: useFixButton=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_nor" useFixButton="true" style="position:relative;width:900px;height:150px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<w2:textbox id="" label="acc: accessibility=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_acc" accessibility="true" style="position:relative;width:900px;height:150px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_hiddenToolbar_onclick" id="btn_hiddenToolbar" label="Hidden toolbar" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hiddenAll_onclick" id="btn_hiddenAll" label="Hidden all" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_tabToolbar_onclick" id="btn_tabToolbar" label="V-1 toolbar" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_tabAll_onclick" id="btn_tabAll" label="V-1 all" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

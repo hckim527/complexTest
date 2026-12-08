@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1496] EXC 컴포넌트 $p.dynamicCreate 옵션 객체 생성 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1496 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1496: 첨부 slip_pageList.xml(pageList 상속 EXC)을 common_link 축소판으로 대체 -->
+		<w2:exc src="/sample/common_link/p_dynamicCreate_excOptionObject_WAEA-1496_sub.xml" as="p1496PageList"></w2:exc>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1496 11월정기 1694R
+scwin.seq = 0;
+
+// 생성 결과 요약
+scwin.describe = function (comp) {
+    if (!comp) {
+        return "생성 안 됨";
+    }
+    var el = document.getElementById(comp.id);
+    return "EXC=" + comp._isEXC + " width=" + (el ? el.style.width : "DOM 없음") + " pageSize=" + comp.options.pageSize
+        + " compName=" + (typeof comp.getCompName === "function" ? comp.getCompName() : "없음");
+};
+
+// 옵션 객체로 동적 생성
+scwin.btn_option_onclick = async function (e) {
+    var id = "pgl_opt" + (++scwin.seq);
+    try {
+        var comp = await $p.dynamicCreate(id, "p1496PageList", { style: "width:300px;height:21px;", pageSize: "5" }, grp_target);
+        scwin.setReturnValue("옵션 " + scwin.describe(comp));
+    } catch (err) {
+        scwin.setReturnValue("옵션 오류 " + err.message);
+    }
+};
+
+// XML 문자열로 동적 생성
+scwin.btn_xml_onclick = async function (e) {
+    var id = "pgl_xml" + (++scwin.seq);
+    try {
+        var xml = '<w2:p1496PageList xmlns:w2="http://www.inswave.com/websquare" id="' + id + '" pageSize="5" style="width:300px;height:21px;"></w2:p1496PageList>';
+        var comp = await $p.dynamicCreate(id, "p1496PageList", xml, grp_target);
+        scwin.setReturnValue("XML " + scwin.describe(comp));
+    } catch (err) {
+        scwin.setReturnValue("XML 오류 " + err.message);
+    }
+};
+
+// 같은 id 로 두 번 동적 생성
+scwin.btn_dup_onclick = async function (e) {
+    try {
+        var comp1 = await $p.dynamicCreate("pgl_dup", "p1496PageList", { style: "width:300px;height:21px;" }, grp_target);
+        var comp2 = await $p.dynamicCreate("pgl_dup", "p1496PageList", { style: "width:300px;height:21px;" }, grp_target);
+        scwin.setReturnValue("중복 1회 " + scwin.describe(comp1));
+        scwin.setReturnValue("중복 2회 " + scwin.describe(comp2) + " DOM " + document.querySelectorAll('[id="mf_pgl_dup"]').length + "개");
+    } catch (err) {
+        scwin.setReturnValue("중복 오류 " + err.message);
+    }
+};
+
+// remove 후 같은 id 로 3회 재생성
+scwin.btn_recreate_onclick = async function (e) {
+    try {
+        for (var i = 1; i <= 3; i++) {
+            var comp = await $p.dynamicCreate("pgl_re", "p1496PageList", { style: "width:" + (200 + i * 10) + "px;height:21px;" }, grp_target);
+            scwin.setReturnValue("재생성" + i + " " + scwin.describe(comp));
+            comp.remove();
+        }
+        scwin.setReturnValue("remove 후 " + ($p.getComponentById("pgl_re") ? "남음" : "없음"));
+    } catch (err) {
+        scwin.setReturnValue("재생성 오류 " + err.message);
+    }
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1496] pageList 상속 EXC 컴포넌트를 $p.dynamicCreate 옵션 객체로 생성해도 오류 없이 생성됨&lt;/b&gt;&lt;br/&gt;[확인 방법] [옵션 객체로 생성] → [XML 문자열로 생성] → [같은 id 두 번 생성] → [remove 후 같은 id 재생성] 클릭&lt;br/&gt;[기대] 옵션 객체·XML 문자열 모두 EXC 로 생성되고 width 300px·pageSize 5 반영·EXC 함수 getCompName 호출 가능, 같은 id 두 번째는 생성 안 됨(1개 유지), remove 후 같은 id 3회 재생성 정상, 오류 없음"></w2:textbox>
+
+			<w2:textbox label="동적 생성 영역" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_target" style="border:1px solid #C4CDD5;min-height:60px;margin-bottom:8px;"></xf:group>
+
+			<xf:group style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_option_onclick" id="btn_option" label="옵션 객체로 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_xml_onclick" id="btn_xml" label="XML 문자열로 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_dup_onclick" id="btn_dup" label="같은 id 두 번 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_recreate_onclick" id="btn_recreate" label="remove 후 같은 id 재생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- treeview appendNode·appendXmlNodes 에 getCheckedNodes() 반환값을 전달해도 노드가 추가되어야 함 / WESE-1426 / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1426_QA_treeview_appendNode_getCheckedNodes.xml 의 메뉴 데이터·treeview 속성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_a" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="MENU_ID" name="MENU_ID"/><w2:column dataType="text" id="MENU_NM" name="MENU_NM"/><w2:column dataType="text" id="LEVEL_CNT" name="LEVEL_CNT"/><w2:column dataType="text" id="CHK" name="CHK"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_b" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="MENU_ID" name="MENU_ID"/><w2:column dataType="text" id="MENU_NM" name="MENU_NM"/><w2:column dataType="text" id="LEVEL_CNT" name="LEVEL_CNT"/><w2:column dataType="text" id="CHK" name="CHK"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_c" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="MENU_ID" name="MENU_ID"/><w2:column dataType="text" id="MENU_NM" name="MENU_NM"/><w2:column dataType="text" id="LEVEL_CNT" name="LEVEL_CNT"/><w2:column dataType="text" id="CHK" name="CHK"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [["menu1", "메뉴1", "1"], ["menu1-1", "메뉴1-1", "2"], ["menu1-2", "메뉴1-2", "2"], ["menu2", "메뉴2", "1"], ["menu2-1", "메뉴2-1", "2"], ["menu3", "메뉴3", "1"]];
+	var json = [];
+	for (var i = 0; i < rows.length; i++) {
+		json.push({ MENU_ID: rows[i][0], MENU_NM: rows[i][1], LEVEL_CNT: rows[i][2], CHK: "false" });
+	}
+	dlt_a.setJSON(json);
+	dlt_b.setJSON(json);
+	dlt_c.setJSON(json);
+};
+
+// 트리 상태 한 줄: <이름> <부모 값> 하위 [값 목록](트리 노드가 아니면 <element>) / 화면 라벨 목록
+scwin.printTree = function(name, tv, parentValue) {
+	var list = tv.getChildNodes(parentValue) || [];
+	var kids = [];
+	for (var i = 0; i < list.length; i++) {
+		kids.push(list[i] && typeof list[i].isRoot === "function" ? list[i].value : "<element>");
+	}
+	var text = document.getElementById(tv.id).innerText || "";
+	var labels = text.match(/메뉴[0-9](-[0-9])?/g) || [];
+	scwin.setReturnValue(name + " " + parentValue + ":[" + kids.join(",") + "] 화면:" + labels.join(","));
+};
+
+// A 체크 노드 → B 메뉴2 아래 복사 (다른 treeview)
+scwin.btn_copyAB_onclick = function(e) {
+	tv_b.appendNode(tv_b.findNodeByValue("menu2"), tv_a.getCheckedNodes()[0]);
+	scwin.printTree("B", tv_b, "menu2");
+	scwin.printTree("A", tv_a, "menu2");
+};
+
+// A 체크 노드 → A 메뉴2 아래 복사 (같은 treeview)
+scwin.btn_copyAA_onclick = function(e) {
+	tv_a.appendNode(tv_a.findNodeByValue("menu2"), tv_a.getCheckedNodes()[0]);
+	scwin.printTree("A", tv_a, "menu2");
+};
+
+// A 체크 노드(메뉴2) 아래 메뉴9 추가 (appendXmlNodes)
+scwin.btn_appendXml_onclick = function(e) {
+	var doc = WebSquare.xml.parse("<list><map><MENU_ID>menu9</MENU_ID><MENU_NM>메뉴9</MENU_NM><LEVEL_CNT>2</LEVEL_CNT><CHK>false</CHK></map></list>", true);
+	var nodes = [];
+	for (var c = doc.documentElement.firstChild; c; c = c.nextSibling) {
+		if (c.nodeType === 1) {
+			nodes.push(c);
+		}
+	}
+	tv_a.appendXmlNodes(tv_a.getCheckedNodes()[0], nodes);
+	scwin.printTree("A", tv_a, "menu2");
+};
+
+// C(virtual) 체크 노드 → C 메뉴2 아래 복사
+scwin.btn_copyCC_onclick = function(e) {
+	tv_c.appendNode(tv_c.findNodeByValue("menu2"), tv_c.getCheckedNodes()[0]);
+	scwin.printTree("C", tv_c, "menu2");
+};
+
+// 추가하지 않아야 하는 값: null·루트(보이지 않는 최상위 노드)·renderType 다른 C(virtual) 체크 노드 → A 메뉴2
+scwin.btn_invalid_onclick = function(e) {
+	tv_a.appendNode(tv_a.findNodeByValue("menu2"), null);
+	tv_a.appendNode(null, tv_a.findNodeByValue("menu3"));
+	tv_a.appendNode(tv_a.findNodeByValue("menu2"), tv_a.findNodeByIndex(0));
+	tv_a.appendNode(tv_a.findNodeByValue("menu2"), tv_c.getCheckedNodes()[0]);
+	scwin.printTree("A", tv_a, "menu2");
+};
+
+// 트리 노드 전달(기존 사용법): A 메뉴2-1 → A 메뉴1 아래 복사
+scwin.btn_treeNode_onclick = function(e) {
+	tv_a.appendNode(tv_a.findNodeByValue("menu1"), tv_a.findNodeByValue("menu2-1"));
+	scwin.printTree("A", tv_a, "menu1");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1426] treeview appendNode·appendXmlNodes 에 getCheckedNodes() 반환값을 전달해도 노드가 추가되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] A 에서 메뉴3 체크 → [A 체크 → B 메뉴2 복사] / [A 체크 → A 메뉴2 복사], A 에서 메뉴2 체크 → [A 체크 노드 아래 메뉴9 추가], C 에서 메뉴3 체크 → [C 체크 → C 메뉴2 복사], C 에서 메뉴3 체크 → [잘못된 값 전달], [트리 노드 전달]&lt;br/&gt;[기대] 체크한 노드가 대상 메뉴 아래에 추가(원본 유지), 잘못된 값(null·루트·renderType 다른 트리)은 추가 안 되고 트리 유지, 트리 노드 전달은 기존과 같이 추가"></w2:textbox>
+
+			<xf:group id="grp_trees" style="display:flex;gap:16px;align-items:flex-start;">
+				<xf:group id="grp_a">
+					<w2:textbox id="lbl_a" label="A : table, dynamicAppend=true" style="font-size:12px;"></w2:textbox>
+					<w2:treeview alwaysDraw="true" dataType="listed" dynamicAppend="true" hierarchy="true" id="tv_a" refreshCheckboxModel="true" renderType="table" showCheckbox="true" showTreeDepth="2" style="position:relative;width:220px;height:240px;border:1px dotted #D3D3D3;">
+						<w2:itemset nodeset="data:dlt_a"><w2:label ref="MENU_NM"/><w2:value ref="MENU_ID"/><w2:depth ref="LEVEL_CNT"/><w2:checkbox ref="CHK"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+				<xf:group id="grp_b">
+					<w2:textbox id="lbl_b" label="B : table, dynamicAppend=true (복사 대상)" style="font-size:12px;"></w2:textbox>
+					<w2:treeview alwaysDraw="true" dataType="listed" dynamicAppend="true" hierarchy="true" id="tv_b" refreshCheckboxModel="true" renderType="table" showCheckbox="true" showTreeDepth="2" style="position:relative;width:220px;height:240px;border:1px dotted #D3D3D3;">
+						<w2:itemset nodeset="data:dlt_b"><w2:label ref="MENU_NM"/><w2:value ref="MENU_ID"/><w2:depth ref="LEVEL_CNT"/><w2:checkbox ref="CHK"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+				<xf:group id="grp_c">
+					<w2:textbox id="lbl_c" label="C : virtual, dynamicAppend=true" style="font-size:12px;"></w2:textbox>
+					<w2:treeview alwaysDraw="true" dataType="listed" dynamicAppend="true" hierarchy="true" id="tv_c" refreshCheckboxModel="true" renderType="virtual" showCheckbox="true" showTreeDepth="2" style="position:relative;width:220px;height:240px;border:1px dotted #D3D3D3;">
+						<w2:itemset nodeset="data:dlt_c"><w2:label ref="MENU_NM"/><w2:value ref="MENU_ID"/><w2:depth ref="LEVEL_CNT"/><w2:checkbox ref="CHK"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btns" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_copyAB_onclick" id="btn_copyAB" label="A 체크 → B 메뉴2 복사" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_copyAA_onclick" id="btn_copyAA" label="A 체크 → A 메뉴2 복사" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_appendXml_onclick" id="btn_appendXml" label="A 체크 노드 아래 메뉴9 추가" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_copyCC_onclick" id="btn_copyCC" label="C 체크 → C 메뉴2 복사" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_invalid_onclick" id="btn_invalid" label="잘못된 값 전달" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_treeNode_onclick" id="btn_treeNode" label="트리 노드 전달" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

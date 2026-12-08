@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input dataType="float" displayFormat 미지정 표시값의 소수부 끝 0 유지·긴 값 소수부 유지(WAEA-742 회귀) / WAEA-1345 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1345_QA_input_float_trailing_zero.xml 의 float input 구성(displayFormat 없음·applyFormat=all·displayFormat 대조)만 사용, 댓글 검증 항목(setValue·ref·decimalDelimiter·maxlength) 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_data">
+					<w2:keyInfo><w2:key dataType="text" id="fAll" name="fAll"/></w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 화면 표시값/getValue
+scwin.inputText = function(comp) {
+	return comp.render.value + "/" + comp.getValue();
+};
+
+// 포커스 없이 setValue 후 표시값/getValue
+scwin.setFloat = function(value) {
+	ibx_set.setValue(value);
+	scwin.setReturnValue("set:" + scwin.inputText(ibx_set));
+};
+
+scwin.btn_set1_onclick = function(e) {
+	scwin.setFloat("12.50");
+};
+
+scwin.btn_set2_onclick = function(e) {
+	scwin.setFloat("0.10");
+};
+
+scwin.btn_set3_onclick = function(e) {
+	scwin.setFloat("12345678901234567890.123");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("type:" + scwin.inputText(ibx_type) + " all:" + scwin.inputText(ibx_all) + "/" + dma_data.get("fAll"));
+	scwin.setReturnValue("comma:" + scwin.inputText(ibx_comma) + " max5:" + scwin.inputText(ibx_max5) + " fmt:" + scwin.inputText(ibx_fmt));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1345] dataType=float, displayFormat 없는 입력란은 입력한 소수부(끝 0 포함)를 그대로 표시해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] type 에 12.50, all 에 3.50, comma 에 12,50, max5 에 123456.789, fmt 에 1234.5 입력 후 Tab → [값 확인]. set 은 setValue 버튼 클릭. type 에 12345. 입력 후 Tab&lt;br/&gt;[기대] type 12.50, all 화면·getValue·데이터 3.50, comma 12,50, max5 12345, fmt 1,234.50, set 12.50·0.10·정수부 20자리 값의 소수부 .123 유지, 12345. → 12345"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group id="grp_in1" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_type" label="type: float / displayFormat 없음" style="width:380px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_type" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in2" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_set" label="set: float / displayFormat 없음 (setValue 버튼)" style="width:380px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_set" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in3" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_all" label="all: float / applyFormat=all / ref 바인딩" style="width:380px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="float" id="ibx_all" ref="data:dma_data.fAll" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in4" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_comma" label="comma: float / decimalDelimiter=, / delimiter=." style="width:380px;"></w2:textbox>
+					<xf:input dataType="float" decimalDelimiter="," delimiter="." id="ibx_comma" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in5" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_max5" label="max5: float / maxlength=5" style="width:380px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_max5" maxlength="5" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_in6" style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox id="lbl_fmt" label="fmt(대조): float / displayFormat=#,##0.00" style="width:380px;"></w2:textbox>
+					<xf:input dataType="float" displayFormat="#,##0.00" id="ibx_fmt" style="width:240px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_set1_onclick" id="btn_set1" label="setValue(12.50)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_set2_onclick" id="btn_set2" label="setValue(0.10)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_set3_onclick" id="btn_set3" label="setValue(정수부 20자리)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

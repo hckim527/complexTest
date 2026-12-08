@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1249(10월정기 1672R): collapsible=false·independentPanel=false 에서 openPanel() 시 다른 열린 패널 닫힘, collapsible=true 또는 independentPanel=true 는 유지, 타이틀 클릭 동작 유지 -->
+	<!-- 첨부: fail_accordion_collapsible_openPanelClosesOthers.xml 의 accordion 패널 3개 구성만 사용 -->
+	<head meta_screenName="[WAEA-1249] accordion openPanel() 다른 패널 닫기 조건(collapsible·independentPanel)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 패널 id 에서 panels 이름만 출력
+scwin.pid = function (id) {
+    return String(id).split("_panel_").pop();
+};
+
+// 열린 패널 목록(panels 이름, 없으면 없음)
+scwin.openList = function (accId) {
+    var arr = $p.getComponentById(accId).getOpenPanelListInfo() || [];
+    var names = arr.map(function (p) { return scwin.pid(p.id); });
+    return names.length > 0 ? names.join(",") : "없음";
+};
+
+scwin.acc_onpanelload = function (id) {
+    var accId = this.org_id;
+    scwin.setReturnValue(accId + " onpanelload " + scwin.pid(id) + " / 열린 패널: " + scwin.openList(accId));
+};
+
+scwin.acc_onpanelunload = function (id) {
+    scwin.setReturnValue(this.org_id + " onpanelunload " + scwin.pid(id));
+};
+
+scwin.openPanel = function (accId, panelId) {
+    $p.getComponentById(accId).openPanel(panelId);
+};
+
+scwin.btn_close2_onclick = function (e) { scwin.openPanel("acc_close", "panels2"); };
+scwin.btn_close3_onclick = function (e) { scwin.openPanel("acc_close", "panels3"); };
+scwin.btn_coll2_onclick = function (e) { scwin.openPanel("acc_coll", "panels2"); };
+scwin.btn_coll3_onclick = function (e) { scwin.openPanel("acc_coll", "panels3"); };
+scwin.btn_indep2_onclick = function (e) { scwin.openPanel("acc_indep", "panels2"); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1249] accordion openPanel() 호출 시 다른 열린 패널 닫기 조건(collapsible·independentPanel)&lt;/b&gt;&lt;br/&gt;[전제] 세 accordion 모두 panelTitle1 이 열린 상태로 시작&lt;br/&gt;[확인 방법] accordion 별 openPanel 버튼 클릭 후 닫힌 패널 타이틀 클릭 (출력 = 이벤트·열린 패널)&lt;br/&gt;[기대] openPanel: collapsible=false 는 대상 패널만 열림(다른 패널 닫힘), collapsible=true·independentPanel=true 는 기존 패널 유지. 닫힌 패널 타이틀 클릭: collapsible=false·true 는 다른 패널 닫고 대상만 열림, independentPanel=true 는 유지"></w2:textbox>
+
+			<xf:group style="display:flex;gap:16px;">
+				<xf:group style="width:260px;">
+					<w2:textbox label="collapsible=false (independentPanel=false)" style="height:24px;"></w2:textbox>
+					<w2:accordion id="acc_close" collapsible="false" style="width:240px;height:260px;"
+						ev:onpanelload="scwin.acc_onpanelload" ev:onpanelunload="scwin.acc_onpanelunload">
+						<w2:panels id="panels1" style="">
+							<w2:panelTitle id="" label="panelTitle1" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content1" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels2" style="">
+							<w2:panelTitle id="" label="panelTitle2" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content2" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels3" style="">
+							<w2:panelTitle id="" label="panelTitle3" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content3" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+					</w2:accordion>
+					<xf:group style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_close2" label="openPanel('panels2')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_close2_onclick"></w2:button>
+						<w2:button id="btn_close3" label="openPanel('panels3')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_close3_onclick"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group style="width:260px;">
+					<w2:textbox label="collapsible=true" style="height:24px;"></w2:textbox>
+					<w2:accordion id="acc_coll" collapsible="true" style="width:240px;height:260px;"
+						ev:onpanelload="scwin.acc_onpanelload" ev:onpanelunload="scwin.acc_onpanelunload">
+						<w2:panels id="panels1" style="">
+							<w2:panelTitle id="" label="panelTitle1" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content1" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels2" style="">
+							<w2:panelTitle id="" label="panelTitle2" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content2" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels3" style="">
+							<w2:panelTitle id="" label="panelTitle3" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content3" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+					</w2:accordion>
+					<xf:group style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_coll2" label="openPanel('panels2')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_coll2_onclick"></w2:button>
+						<w2:button id="btn_coll3" label="openPanel('panels3')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_coll3_onclick"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group style="width:260px;">
+					<w2:textbox label="independentPanel=true (collapsible=false)" style="height:24px;"></w2:textbox>
+					<w2:accordion id="acc_indep" collapsible="false" independentPanel="true" style="width:240px;height:260px;"
+						ev:onpanelload="scwin.acc_onpanelload" ev:onpanelunload="scwin.acc_onpanelunload">
+						<w2:panels id="panels1" style="">
+							<w2:panelTitle id="" label="panelTitle1" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content1" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels2" style="">
+							<w2:panelTitle id="" label="panelTitle2" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content2" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+						<w2:panels id="panels3" style="">
+							<w2:panelTitle id="" label="panelTitle3" style=""></w2:panelTitle>
+							<w2:panelContent id="" style=""><w2:textbox label="content3" style="height:24px;"></w2:textbox></w2:panelContent>
+						</w2:panels>
+					</w2:accordion>
+					<xf:group style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_indep2" label="openPanel('panels2')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_indep2_onclick"></w2:button>
+					</xf:group>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

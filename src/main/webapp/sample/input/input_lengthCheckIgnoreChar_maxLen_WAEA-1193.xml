@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input lengthCheckIgnoreChar + maxLength: 제외 문자는 maxLength 길이 계산에서 빠짐(키 입력·validate·focus out·autoFocus), editFormat 은 maxLength 무시 / WAEA-1193 / 확인 9월정기 1663R -->
+<!-- 첨부: lengthCheckIgnoreCharMaxLength.xml 의 A1·A3·B3·C1·C4 input 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// focus out 시 값·validate() 결과 출력
+scwin.input_onblur = function(e) {
+	scwin.setReturnValue(this.getOriginalID() + " : " + this.getValue() + ", validate=" + this.validate());
+};
+
+scwin.btn_setValue_onclick = function(e) {
+	ipt_text.setValue("+54321");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1193] input 에 lengthCheckIgnoreChar 와 maxLength 를 함께 설정하면 제외 문자는 길이 계산에서 빠짐&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력창에 옆 라벨의 값 입력 → 바깥 클릭 / [setValue(+54321)] 클릭 → ipt_text 클릭 → 바깥 클릭&lt;br/&gt;[기대] 제외 문자를 뺀 5자리까지 입력되고 validate=true (+12345, -12345, 12,345), 5자리 입력 시 autoFocus 이동, editFormat 은 maxLength 대신 마스크 길이로 입력"></w2:textbox>
+
+			<xf:group id="" style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_text : maxLength=5, lengthCheckIgnoreChar=+ (입력 +123456)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_text" style="width:200px;height:24px;" maxLength="5" lengthCheckIgnoreChar="+" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_number : number, maxLength=5, lengthCheckIgnoreChar=+- (입력 -123456)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_number" style="width:200px;height:24px;" dataType="number" maxLength="5" lengthCheckIgnoreChar="+-" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_comma : maxLength=5, lengthCheckIgnoreChar=, (입력 12,3456)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_comma" style="width:200px;height:24px;" maxLength="5" lengthCheckIgnoreChar="," ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_plain : maxLength=5 (대조, 입력 123456)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_plain" style="width:200px;height:24px;" maxLength="5" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_autoFocus : number, autoFocus, maxLength=5, lengthCheckIgnoreChar=+- (입력 +12345)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_autoFocus" style="width:200px;height:24px;" dataType="number" autoFocus="true" nextTabID="ipt_target" maxLength="5" lengthCheckIgnoreChar="+-" ev:onblur="scwin.input_onblur"></xf:input>
+					<xf:input id="ipt_target" style="width:120px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ipt_editFormat : editFormat=###-###, maxLength=5 (입력 1234567)" style="width:460px;height:24px;"></w2:textbox>
+					<xf:input id="ipt_editFormat" style="width:200px;height:24px;" editFormat="###-###" maxLength="5" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_setValue" label="setValue(+54321)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setValue_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

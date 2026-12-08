@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload(기본 HTML 업로드 창) 데이터를 dataList onbeforeexcelupload 에서 적재 전에 검증·가공 / WAEA-1237 / 확인 10월정기 1672R -->
+<!-- 첨부 WAEA-1237-excel-upload-sample.zip 의 demo.xml 구성(code·amount·note, GridView amount=number 검증)과 input.xlsx(3건)·input100.xlsx(100건)만 사용. JSP 업로드 창은 WAEA-1362, 청크 취소·오류 알림은 WAEA-1364 에서 확인 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" ev:onbeforeexcelupload="scwin.dataList1_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="code" name="code" dataType="text"></w2:column>
+						<w2:column id="amount" name="amount" dataType="text"></w2:column>
+						<w2:column id="note" name="note" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.initRows = [{ code: "init1", amount: "1", note: "n1" }, { code: "init2", amount: "2", note: "n2" }, { code: "init3", amount: "3", note: "n3" }];
+scwin.mode = "none";
+scwin.lastInfo = null;
+
+scwin.onpageload = function() {
+	dataList1.setJSON(scwin.initRows);
+};
+
+// GridView 의 number 컬럼 값이 숫자가 아닌 행 제외
+scwin.filterByGridType = function(info) {
+	var grid = $p.getComponentById(info.gridId);
+	return info.data.filter(function(row) {
+		for (var i = 0; i < info.columnInfo.length; i++) {
+			var id = info.columnInfo[i].id;
+			if (grid.getDataType(id) == "number" && (String(row[id]).trim() === "" || !isFinite(Number(row[id])))) {
+				return false;
+			}
+		}
+		return true;
+	});
+};
+
+// 적재 전 이벤트: "before|입력 행 수|이벤트 시점 dataList Row 수"
+scwin.dataList1_onbeforeexcelupload = function(info) {
+	scwin.lastInfo = info;
+	scwin.setReturnValue("before|" + info.data.length + "|" + dataList1.getRowCount());
+	switch (scwin.mode) {
+		case "filter": // 오류 행 제외 + code 앞에 "OK-"
+			return { data: scwin.filterByGridType(info).map(function(row) { return { code: "OK-" + row.code, amount: row.amount, note: row.note }; }) };
+		case "cancel":
+			return false;
+		case "mutate": // info.data 만 수정하고 반환 생략
+			info.data[0].code = "MUT";
+			return;
+		case "empty":
+			return { data: [] };
+		case "extraCol": // 정의되지 않은 컬럼 포함
+			return { data: [{ code: "X", amount: "1", note: "x", extra: "1" }] };
+		case "promise":
+			return Promise.resolve({ data: info.data });
+	}
+};
+
+// 업로드 완료: "end|Row 수"
+scwin.gridView1_onfilereadend = function(value) {
+	scwin.setReturnValue("end|" + dataList1.getRowCount());
+};
+
+// append "0"/"1", status "R"/"C"
+scwin.upload = function(mode, append, status) {
+	scwin.mode = mode;
+	gridView1.advancedExcelUpload({ type: "0", headerExist: "0", append: append, status: status });
+};
+
+scwin.btn_filter_onclick = function(e) { scwin.upload("filter", "0", "R"); };
+scwin.btn_filterAppend_onclick = function(e) { scwin.upload("filter", "1", "C"); };
+scwin.btn_cancel_onclick = function(e) { scwin.upload("cancel", "0", "R"); };
+scwin.btn_mutate_onclick = function(e) { scwin.upload("mutate", "0", "R"); };
+scwin.btn_empty_onclick = function(e) { scwin.upload("empty", "0", "R"); };
+scwin.btn_emptyAppend_onclick = function(e) { scwin.upload("empty", "1", "R"); };
+scwin.btn_extraCol_onclick = function(e) { scwin.upload("extraCol", "0", "R"); };
+scwin.btn_promise_onclick = function(e) { scwin.upload("promise", "0", "R"); };
+
+// 이벤트 정보: "info|gridId|dataListId|fileName|type|append|status|청크 사용|컬럼(id:dataType:gridDataType)"
+scwin.btn_info_onclick = function(e) {
+	var i = scwin.lastInfo;
+	var cols = i.columnInfo.map(function(c) { return c.id + ":" + c.dataType + ":" + c.gridDataType; }).join(",");
+	scwin.setReturnValue("info|" + i.gridId + "|" + i.dataListId + "|" + i.fileName + "|" + i.uploadOptions.type + "|" + i.uploadOptions.append + "|" + i.uploadOptions.status + "|" + i.chunkInfo.enabled + "|" + cols);
+};
+
+// Row 확인: "rows|Row 수|첫 Row(code/amount/note/상태)|마지막 Row(code/amount/note/상태)" (note 줄바꿈은 / 로 표시)
+scwin.btn_rows_onclick = function(e) {
+	var n = dataList1.getRowCount();
+	var row = function(i) {
+		return i < 0 ? "-" : [dataList1.getCellData(i, "code"), dataList1.getCellData(i, "amount"), String(dataList1.getCellData(i, "note")).split("\n").join("/"), dataList1.getRowStatus(i)].join("/");
+	};
+	scwin.setReturnValue("rows|" + n + "|" + row(n > 0 ? 0 : -1) + "|" + row(n - 1));
+};
+
+// 리턴 값 초기화(초기 3 Row 로 되돌림)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.lastInfo = null;
+	dataList1.setJSON(scwin.initRows);
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1237] 엑셀 업로드 데이터를 dataList 에 적재하기 전에 onbeforeexcelupload 에서 검증·가공한 결과만 반영되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 초기 3 Row(init1~3, 상태 R), 금액 컬럼은 GridView number, 업로드 파일은 제목행 없는 코드/금액/설명(3건: 1000·ABC·2000, 100건: 오류 12건)&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 파일 선택 → 전송 → [이벤트 정보]·[Row 확인]&lt;br/&gt;[기대] 오류 행 제외: ABC 행 제외 2 Row(100건 파일은 88 Row)·code 가공 반영 / append: 기존 3 + 2(상태 C) / false: 기존 3 Row·상태 R 유지 / 반환 생략: 수정 무시하고 원본 3 Row / 빈 배열: 0 Row, append 면 3 Row 유지 / 추가 컬럼·Promise 반환: 반영 중단·기존 3 Row 유지"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:500px;height:150px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="h_code" inputType="text" width="100" value="코드"></w2:column>
+						<w2:column id="h_amount" inputType="text" width="120" value="금액(number)"></w2:column>
+						<w2:column id="h_note" inputType="text" width="260" value="설명"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="code" inputType="text" width="100"></w2:column>
+						<w2:column id="amount" inputType="text" width="120" dataType="number"></w2:column>
+						<w2:column id="note" inputType="text" width="260"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_filter" label="업로드(오류 행 제외)" ev:onclick="scwin.btn_filter_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_filterAppend" label="업로드(append·상태 C·오류 행 제외)" ev:onclick="scwin.btn_filterAppend_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_cancel" label="업로드(false 반환)" ev:onclick="scwin.btn_cancel_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_mutate" label="업로드(입력 수정·반환 생략)" ev:onclick="scwin.btn_mutate_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_empty" label="업로드(빈 배열)" ev:onclick="scwin.btn_empty_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_emptyAppend" label="업로드(append·빈 배열)" ev:onclick="scwin.btn_emptyAppend_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_extraCol" label="업로드(추가 컬럼 반환)" ev:onclick="scwin.btn_extraCol_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_promise" label="업로드(Promise 반환)" ev:onclick="scwin.btn_promise_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_info" label="이벤트 정보" ev:onclick="scwin.btn_info_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_rows" label="Row 확인" ev:onclick="scwin.btn_rows_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

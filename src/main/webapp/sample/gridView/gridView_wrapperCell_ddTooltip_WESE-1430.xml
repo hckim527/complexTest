@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView wrapperCell="true"·tooltipDisplay="true" drilldown 셀 hover 시 툴팁 표시·빈 wrapper 누적 없음, depthType=line·텍스트로 바뀐 셀 오류 없음 / WESE-1430(WESE-1429 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1430_QA_gridView_wrapperCell_tooltip_drilldown.xml 의 그리드 구성·wrapper 개수 계산 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_wrap" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="depth" name="depth"/><w2:column dataType="text" id="dd" name="드릴다운"/><w2:column dataType="text" id="name" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_line" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="depth" name="depth"/><w2:column dataType="text" id="dd" name="드릴다운"/><w2:column dataType="text" id="name" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_noWrap" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="depth" name="depth"/><w2:column dataType="text" id="dd" name="드릴다운"/><w2:column dataType="text" id="name" name="이름"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.data = [
+	{ depth: "1", dd: "드릴다운셀긴텍스트입니다툴팁확인용ABCDEFGHIJ0123", name: "일반텍스트셀긴값입니다툴팁확인용KLMNOPQRST4567" },
+	{ depth: "2", dd: "하위행", name: "짧은값" }
+];
+
+scwin.onpageload = function() {
+	dlt_wrap.setJSON(scwin.data);
+	dlt_line.setJSON(scwin.data);
+	dlt_noWrap.setJSON(scwin.data);
+};
+
+// 0행 셀 안 wrapper(div.w2grid_wrapperCell) 개수
+scwin.wrapCnt = function(grid, col) {
+	return grid.render.querySelector("td[id$='_cell_0_" + col + "']").getElementsByClassName("w2grid_wrapperCell").length;
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("W 드릴다운:" + scwin.wrapCnt(grd_wrap, 0) + " 이름:" + scwin.wrapCnt(grd_wrap, 1));
+	scwin.setReturnValue("L 드릴다운:" + scwin.wrapCnt(grd_line, 0));
+	scwin.setReturnValue("N 드릴다운:" + scwin.wrapCnt(grd_noWrap, 0));
+};
+
+// 0행 이름 셀 화면값을 데이터 태그 없는 텍스트로 바꿈(W·N 그리드)
+scwin.btn_text_onclick = function(e) {
+	var grids = [grd_wrap, grd_noWrap];
+	for (var i = 0; i < grids.length; i++) {
+		grids[i].render.querySelector("td[id$='_cell_0_1']").textContent = "스크립트로바꾼긴텍스트입니다툴팁확인용UVWXYZ8901";
+	}
+};
+
+scwin.btn_redraw_onclick = function(e) {
+	grd_wrap.redrawColumn("name");
+	grd_noWrap.redrawColumn("name");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1430] wrapperCell=&quot;true&quot;·tooltipDisplay=&quot;true&quot; 드릴다운 셀에 마우스를 올리면 툴팁이 표시되고 셀 안에 빈 wrapper 가 쌓이지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] W 드릴다운 셀에 마우스 올렸다 떼기 3회 → [wrapper 개수 확인], L·N 드릴다운 셀 hover, [이름 셀 텍스트로 변경] 후 W·N 이름 셀 hover → [redrawColumn]&lt;br/&gt;[기대] 매번 툴팁 표시, wrapper W 드릴다운 0·이름 1, L 0, N 0 유지, 개발자 콘솔 오류 없음, redrawColumn 후 원래 값"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_w">
+					<w2:textbox id="lbl_w" label="W wrapperCell=true" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_wrap" id="grd_wrap" readOnly="true" tooltipDisplay="true" wrapperCell="true" style="width:280px;height:90px;">
+						<w2:header id="hW"><w2:row id="hWr"><w2:column id="hW1" inputType="text" value="드릴다운" width="130"/><w2:column id="hW2" inputType="text" value="이름" width="130"/></w2:row></w2:header>
+						<w2:gBody id="bW"><w2:row id="bWr"><w2:column depthColumn="depth" id="dd" inputType="drilldown" showDepth="2" textAlign="left" width="130"/><w2:column id="name" inputType="text" width="130"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_l">
+					<w2:textbox id="lbl_l" label="L wrapperCell=true depthType=line" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_line" id="grd_line" readOnly="true" tooltipDisplay="true" wrapperCell="true" style="width:280px;height:90px;">
+						<w2:header id="hL"><w2:row id="hLr"><w2:column id="hL1" inputType="text" value="드릴다운" width="130"/><w2:column id="hL2" inputType="text" value="이름" width="130"/></w2:row></w2:header>
+						<w2:gBody id="bL"><w2:row id="bLr"><w2:column depthColumn="depth" depthType="line" id="dd" inputType="drilldown" showDepth="2" textAlign="left" width="130"/><w2:column id="name" inputType="text" width="130"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_n">
+					<w2:textbox id="lbl_n" label="N wrapperCell=false (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_noWrap" id="grd_noWrap" readOnly="true" tooltipDisplay="true" wrapperCell="false" style="width:280px;height:90px;">
+						<w2:header id="hN"><w2:row id="hNr"><w2:column id="hN1" inputType="text" value="드릴다운" width="130"/><w2:column id="hN2" inputType="text" value="이름" width="130"/></w2:row></w2:header>
+						<w2:gBody id="bN"><w2:row id="bNr"><w2:column depthColumn="depth" id="dd" inputType="drilldown" showDepth="2" textAlign="left" width="130"/><w2:column id="name" inputType="text" width="130"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="wrapper 개수 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_text_onclick" id="btn_text" label="이름 셀 텍스트로 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_redraw_onclick" id="btn_redraw" label="redrawColumn" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

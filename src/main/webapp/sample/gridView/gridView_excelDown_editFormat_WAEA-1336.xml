@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType=custom + typeGetter text 셀 editFormat 이 스크롤 미도달(미렌더) 행까지 엑셀 표시값 다운로드에 적용 / WAEA-1336(일반 text 는 WAEA-1244) / 확인 10월정기 1672R -->
+<!-- 첨부: gridViewEditFormat.xml 의 그리드 구성(300행·컬럼별 editFormat 옵션)·다운로드 옵션 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="seq" name="행"/>
+						<w2:column dataType="text" id="normal" name="일반"/>
+						<w2:column dataType="text" id="dynamic" name="동적"/>
+						<w2:column dataType="text" id="placeholder" name="빈값/부분"/>
+						<w2:column dataType="text" id="masked" name="마스킹"/>
+						<w2:column dataType="text" id="embedded" name="내장 입력"/>
+						<w2:column dataType="text" id="multi" name="복수 포맷"/>
+						<w2:column dataType="text" id="plain" name="포맷 없음"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var i = 0; i < 300; i++) {
+		var value = String(1200 + i);
+		rows.push({ seq: String(i + 1), normal: value, dynamic: value, placeholder: i % 3 === 0 ? "" : (i % 3 === 1 ? "1" : value), masked: value, embedded: value, multi: i % 2 ? "123456" : "1234", plain: value });
+	}
+	dataList1.setJSON(rows);
+};
+
+// 컬럼별 text 셀 동적 구성(plain 제외 editFormat ##-##)
+scwin.typeGetter = function(info) {
+	var id = gridView1.getColumnID(info.colIndex);
+	var options = {};
+	if (id !== "plain") options.editFormat = "##-##";
+	if (id === "placeholder") options.editPlaceholderChar = "_";
+	if (id === "masked") { options.editFormat = "##-{##}"; options.editDisplayChar = "*"; }
+	if (id === "embedded") options.embeddedInput = true;
+	if (id === "multi") options.editFormat = "##-##||###-###";
+	return { id: id + "_" + info.rowIndex, inputType: "text", options: options };
+};
+
+scwin.download = function(opts) {
+	opts.showProcess = false;
+	scwin.setReturnValue("advancedExcelDownload " + JSON.stringify(opts));
+	gridView1.advancedExcelDownload(opts);
+};
+
+scwin.btn_display_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1336_display.xlsx", type: "1" });
+};
+
+scwin.btn_raw_onclick = function(e) {
+	scwin.download({ fileName: "WAEA_1336_raw.xlsx", type: "0" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1336] inputType=custom·typeGetter text 셀 editFormat 이 스크롤하지 않은 행까지 엑셀 표시값 다운로드에 적용되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면 로딩 직후 / 그리드를 중간까지 스크롤한 뒤 / 마지막 행까지 스크롤한 뒤 각각 [표시값 다운로드] 클릭, [원본값 다운로드] 클릭 후 엑셀 파일 비교&lt;br/&gt;[기대] 표시값 파일 3개가 같고 300행 모두 [동적] 12-00 ~ 14-99 형식(마스킹 **, 빈값/부분 _ 채움, 복수 포맷 123-456), [포맷 없음] 원본값 / 원본값 파일은 1200 ~ 1499 원본값"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="[일반] = inputType text + editFormat ##-## / 나머지 = inputType custom + typeGetter(text 셀, options.editFormat), editFormatGetCellDisplayData=true, 300행" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dataList1" editFormatGetCellDisplayData="true" id="gridView1" scrollByColumn="false" style="width:1100px;height:280px;">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column displayMode="label" id="hseq" inputType="text" value="행" width="100"/>
+						<w2:column displayMode="label" id="hnormal" inputType="text" value="일반" width="130"/>
+						<w2:column displayMode="label" id="hdynamic" inputType="text" value="동적" width="130"/>
+						<w2:column displayMode="label" id="hplaceholder" inputType="text" value="빈값/부분" width="130"/>
+						<w2:column displayMode="label" id="hmasked" inputType="text" value="마스킹" width="130"/>
+						<w2:column displayMode="label" id="hembedded" inputType="text" value="내장 입력" width="130"/>
+						<w2:column displayMode="label" id="hmulti" inputType="text" value="복수 포맷" width="130"/>
+						<w2:column displayMode="label" id="hplain" inputType="text" value="포맷 없음" width="130"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column displayMode="label" id="seq" inputType="text" width="100"/>
+						<w2:column displayMode="label" editFormat="##-##" id="normal" inputType="text" width="130"/>
+						<w2:column displayMode="label" id="dynamic" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+						<w2:column displayMode="label" id="placeholder" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+						<w2:column displayMode="label" id="masked" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+						<w2:column displayMode="label" id="embedded" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+						<w2:column displayMode="label" id="multi" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+						<w2:column displayMode="label" id="plain" inputType="custom" typeGetter="scwin.typeGetter" width="130"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_display_onclick" id="btn_display" label="표시값 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_raw_onclick" id="btn_raw" label="원본값 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

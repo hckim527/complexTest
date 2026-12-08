@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1138(9월정기 1663R): config·화면 UDC require 의 type 빈 값/미지정/구방식 등록 시에도 UDC 가 등록되고 스킨 CSS 로딩이 중단되지 않음 -->
+	<!-- config 등록 UDC(udc_cfg_*)는 스크립트가 config 를 교체해 확인(data/config). 첨부 재현샘플 중 main·screen_*·udc1_old·udc2_new 구성만 사용 -->
+	<head meta_screenName="UDC require type 빈 값 (WAEA-1138)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model></xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// UDC 를 감싼 그룹별 화면 표시 문구(미생성 = 없음)와 스킨 CSS link 개수
+scwin.btn_check_onclick = function() {
+    [grp_cfg_old, grp_cfg_empty, grp_cfg_none, grp_scr_page, grp_scr_empty, grp_scr_none].forEach(function(grp) {
+        scwin.setReturnValue(grp.getOriginalID() + "=" + (grp.render.textContent.trim() || "없음"));
+    });
+    var skin = 0;
+    Array.prototype.forEach.call(document.getElementsByTagName("link"), function(link) {
+        skin += link.href.indexOf("/skin/") > -1 ? 1 : 0;
+    });
+    scwin.setReturnValue("skinCss=" + skin);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+		<w2:require as="udc1138sp" type="page" src="/sample/common_link/etc_udcRequire_typeEmpty_WAEA-1138_sub2.xml"></w2:require>
+		<w2:require as="udc1138se" type="" src="/sample/common_link/etc_udcRequire_typeEmpty_WAEA-1138_sub2.xml"></w2:require>
+		<w2:require as="udc1138sn" src="/sample/common_link/etc_udcRequire_typeEmpty_WAEA-1138_sub2.xml"></w2:require>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1138] UDC require 의 type 이 빈 값·미지정이어도 UDC 가 표시되고 스킨 CSS 가 그대로 적용됨&lt;/b&gt;&lt;br/&gt;[전제] config udc/requires 에 구방식(src 만)·as+type=&quot;&quot;·as+type 미지정으로 이 화면의 UDC 등록 (config UDC 3개)&lt;br/&gt;[확인 방법] UDC 확인 클릭&lt;br/&gt;[기대] config·화면 UDC 6개 모두 표시(없음 아님), 스킨 CSS 개수가 config 기본 상태와 같음"></w2:textbox>
+
+			<w2:textbox label="config 등록 (구방식 / type 빈 값 / type 미지정)" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_cfg" style="width:100%;">
+				<xf:group id="grp_cfg_old" style="display:inline-block;min-width:150px;">
+					<w2:udc1138_old id="udc_cfg_old"></w2:udc1138_old>
+				</xf:group>
+				<xf:group id="grp_cfg_empty" style="display:inline-block;min-width:150px;">
+					<w2:udc1138ce id="udc_cfg_empty" label="config type 빈 값"></w2:udc1138ce>
+				</xf:group>
+				<xf:group id="grp_cfg_none" style="display:inline-block;min-width:150px;">
+					<w2:udc1138cn id="udc_cfg_none" label="config type 미지정"></w2:udc1138cn>
+				</xf:group>
+			</xf:group>
+			<w2:textbox label="화면 등록 (type=page / type 빈 값 / type 미지정)" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_scr" style="width:100%;">
+				<xf:group id="grp_scr_page" style="display:inline-block;min-width:150px;">
+					<w2:udc1138sp id="udc_scr_page" label="화면 type=page"></w2:udc1138sp>
+				</xf:group>
+				<xf:group id="grp_scr_empty" style="display:inline-block;min-width:150px;">
+					<w2:udc1138se id="udc_scr_empty" label="화면 type 빈 값"></w2:udc1138se>
+				</xf:group>
+				<xf:group id="grp_scr_none" style="display:inline-block;min-width:150px;">
+					<w2:udc1138sn id="udc_scr_none" label="화면 type 미지정"></w2:udc1138sn>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;">
+				<w2:button id="btn_check" label="UDC 확인" ev:onclick="scwin.btn_check_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

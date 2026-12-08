@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType=spinner Column(embeddedInput 미설정) Row 비활성·셀 활성 셀 첫 편집 시 spinner 활성 / WAEA-1438(WAEA-1430 후속) / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1438_gridView_spinner_editDisabled_rowCellOverride.xml 의 Row/셀/Column 비활성 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_dis" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="txt" name="txt"/><w2:column dataType="number" id="spin" name="spin"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_key" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="txt" name="txt"/><w2:column dataType="number" id="spin" name="spin"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_col" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="txt" name="txt"/><w2:column dataType="number" id="spin" name="spin"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_dis.setJSON([
+		{ txt: "Row 0 : Row 비활성 + 셀 활성", spin: 10 }, { txt: "Row 1 : 정상", spin: 10 },
+		{ txt: "Row 2 : 셀 비활성", spin: 10 }, { txt: "Row 3 : Row 비활성", spin: 10 }
+	]);
+	grd_dis.setRowDisabled(0, true);
+	grd_dis.setCellDisabled(0, "spin", false);
+	grd_dis.setCellDisabled(2, "spin", true);
+	grd_dis.setRowDisabled(3, true);
+
+	dlt_key.setJSON([{ txt: "Row 0 : Row 비활성 + 셀 활성", spin: 10 }, { txt: "Row 1 : 정상", spin: 10 }]);
+	grd_key.setRowDisabled(0, true);
+	grd_key.setCellDisabled(0, "spin", false);
+
+	dlt_col.setJSON([{ txt: "Row 0 : Column 비활성 + 셀 활성", spin: 10 }, { txt: "Row 1 : Column 비활성", spin: 10 }]);
+	grd_col.setColumnDisabled("spin", true);
+	grd_col.setCellDisabled(0, "spin", false);
+};
+
+// spin 값 출력
+scwin.btn_value_onclick = function(e) {
+	var list = [["grd_dis", dlt_dis], ["grd_key", dlt_key], ["grd_col", dlt_col]];
+	for (var i = 0; i < list.length; i++) {
+		var vals = [];
+		for (var r = 0; r < list[i][1].getRowCount(); r++) vals.push(list[i][1].getCellData(r, "spin"));
+		scwin.setReturnValue(list[i][0] + " spin:" + vals.join("/"));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1438] spinner Column 에서 Row 비활성·셀 활성 셀을 처음 편집해도 spinner 가 활성이어야 함&lt;/b&gt;&lt;br/&gt;[전제] 페이지를 연 직후 다른 spin 셀을 먼저 편집하지 않음&lt;br/&gt;[확인 방법] 각 그리드 spin 셀 편집(더블클릭, 가운데 그리드는 키보드) → ▲ 클릭 → 편집 종료 → [값 확인]&lt;br/&gt;[기대] Row 비활성+셀 활성·정상·Column 비활성+셀 활성 Row 는 11, 셀 비활성·Row 비활성·Column 비활성 Row 는 편집 안 됨(10)"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;gap:16px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="더블클릭 편집" style="font-size:12px;"></w2:textbox>
+					<w2:gridView autoFit="none" dataList="data:dlt_dis" defaultCellHeight="30" id="grd_dis" scrollByColumn="false" style="width:400px;height:160px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="hTxt1" inputType="text" value="txt" width="220"/><w2:column id="hSpin1" inputType="text" value="spin" width="160"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="txt" inputType="text" readOnly="true" width="220"/><w2:column dataType="number" id="spin" inputType="spinner" width="160"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="키보드 편집 진입" style="font-size:12px;"></w2:textbox>
+					<w2:gridView autoFit="none" dataList="data:dlt_key" defaultCellHeight="30" id="grd_key" scrollByColumn="false" style="width:400px;height:100px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="hTxt2" inputType="text" value="txt" width="220"/><w2:column id="hSpin2" inputType="text" value="spin" width="160"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="txt" inputType="text" readOnly="true" width="220"/><w2:column dataType="number" id="spin" inputType="spinner" width="160"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<w2:textbox id="lbl_3" label="Column 비활성 (대조)" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_col" defaultCellHeight="30" id="grd_col" scrollByColumn="false" style="width:400px;height:100px;">
+				<w2:header id="h3"><w2:row id="h3r"><w2:column id="hTxt3" inputType="text" value="txt" width="220"/><w2:column id="hSpin3" inputType="text" value="spin" width="160"/></w2:row></w2:header>
+				<w2:gBody id="b3"><w2:row id="b3r"><w2:column id="txt" inputType="text" readOnly="true" width="220"/><w2:column dataType="number" id="spin" inputType="spinner" width="160"/></w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_value_onclick" id="btn_value" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

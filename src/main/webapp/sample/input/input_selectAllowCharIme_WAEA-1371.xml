@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input editType="select" + allowChar="0-9" + validateOnInput 값 전체 선택 상태에서 한글 조합 입력 시 기존 값 유지 / WAEA-1371 / 확인 11월정기 1694R -->
+<!-- 첨부: 20261007_inputbox.xml 의 input 설정(editType="select" allowChar="0-9" validateOnInput="true" ref 바인딩)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_data">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[12345]]></col1>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_data.setRowPosition(0);
+};
+
+// 화면 값|선택 범위(시작,끝)
+scwin.getState = function() {
+	var el = document.getElementById(ibx_num.id);
+	return el.value + "|" + el.selectionStart + "," + el.selectionEnd;
+};
+
+scwin.btn_getValue_onclick = function(e) {
+	scwin.setReturnValue("getValue:" + ibx_num.getValue() + " / data:" + dlt_data.getCellData(0, "col1"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1371] editType=select + allowChar=0-9 입력란에서 값이 전체 선택된 상태로 한글을 입력해도 기존 값이 사라지지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] 입력란 클릭(값 12345 전체 선택) → 한글 입력(가·각 조합 후 확정, 이어서 나 입력) → getValue 클릭 → 다시 클릭 후 숫자 7 입력 → getValue 클릭&lt;br/&gt;[기대] 한글 입력 후에도 12345 표시·전체 선택 유지, getValue:12345 / 숫자 입력 시 선택 값이 바뀌어 getValue:7"></w2:textbox>
+
+			<xf:group style="display:flex;gap:8px;align-items:center;">
+				<w2:textbox label="editType=select / allowChar=0-9 / validateOnInput" style="width:340px;"></w2:textbox>
+				<xf:input editType="select" allowChar="0-9" validateOnInput="true" id="ibx_num" ref="data:dlt_data.col1" style="width:144px;height:21px;"></xf:input>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_getValue_onclick" id="btn_getValue" label="getValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

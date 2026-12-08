@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView bigDecimal 컬럼 setMaxLength 소수형("N.M")↔정수형 전환 시 allowChar·maskFormat 검증 유지, 행 0건 전환 후 새 행 상태, autoComplete 오류 없음, embeddedInput 모든 행 정리 / WAEA-1321(WAEA-761 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1321_QA_gridView_bigDecimal_maxLength_mask_allowChar.xml 의 컬럼 구성·setMaxLength 순서·big.js 로드만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_eb" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="bdAllow" name="bdAllow"/><w2:column dataType="text" id="bdMask" name="bdMask"/><w2:column dataType="text" id="bdRows" name="bdRows"/><w2:column dataType="text" id="acBd" name="acBd"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_zero" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="e3" name="e3"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	// bigDecimal 셀 값 확정에 big.js 가 필요(config 미등록 환경이면 엔진 포함 파일을 이 페이지에서 로드)
+	if (typeof window.Big === "function") {
+		scwin.init();
+		return;
+	}
+	var script = document.createElement("script");
+	script.src = WebSquare.baseURI + "_websquare_/externalJS/big/big.min.js";
+	script.onload = scwin.init;
+	document.getElementsByTagName("head")[0].appendChild(script);
+};
+
+scwin.init = function() {
+	dlt_eb.setJSON([{ bdAllow: "1", bdMask: "1", bdRows: "1", acBd: "1" }, { bdAllow: "2", bdMask: "2", bdRows: "2", acBd: "2" }, { bdAllow: "3", bdMask: "3", bdRows: "3", acBd: "3" }]);
+};
+
+// 소수형 maxLength 적용(autoComplete 컬럼 포함) + 행 0건 그리드 12.3 → 12 전환 후 행 추가
+scwin.btn_float_onclick = function(e) {
+	var errs = 0;
+	var orgError = console.error;
+	console.error = function() {
+		errs++;
+		return orgError.apply(console, arguments);
+	};
+	try {
+		grd_eb.setMaxLength("bdAllow", "12.3");
+		grd_eb.setMaxLength("bdMask", "7.3");
+		grd_eb.setMaxLength("acBd", "12.3");
+		grd_zero.setMaxLength("e3", "12.3");
+		grd_zero.setMaxLength("e3", "12");
+	} catch (ex) {
+		errs++;
+	} finally {
+		console.error = orgError;
+	}
+	dlt_zero.insertRow(0);
+	scwin.setReturnValue("오류 " + errs + "건 acBd maxLength:" + grd_eb.getColumnOption("acBd", "maxLength"));
+};
+
+// 정수형 maxLength 전환
+scwin.btn_int_onclick = function(e) {
+	grd_eb.setMaxLength("bdAllow", "12");
+	grd_eb.setMaxLength("bdRows", "12");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("bdAllow:" + dlt_eb.getCellData(0, "bdAllow") + " bdMask:" + dlt_eb.getCellData(0, "bdMask") + " e3:" + dlt_zero.getCellData(0, "e3"));
+	scwin.setReturnValue("bdRows 1행:" + dlt_eb.getCellData(0, "bdRows") + " 3행:" + dlt_eb.getCellData(2, "bdRows"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1321] bigDecimal 컬럼 maxLength 를 소수형(12.3)↔정수형(12)으로 바꿔도 허용 문자·마스크 검증이 유지되고 이전 상태가 남지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [소수형 maxLength 적용] → bdAllow·bdMask·e3 1행 입력 → [값 확인] → [정수형 maxLength 전환] → bdAllow·bdRows 1·3행 입력 → [값 확인]&lt;br/&gt;[기대] 오류 0건, bdAllow 영문 차단·정수 12/소수 3자리, bdMask 는 마스크(#,###.00) 유지,e3(0건→12 전환 후 새 행) 소수 입력 가능, 정수형 전환 후 bdAllow 영문 차단·bdRows 모든 행 12자 제한"></w2:textbox>
+
+			<w2:textbox id="lbl_eb" label="grd_eb: bdAllow(입력칸, 허용문자 0-9., 10) / bdMask(마스크, 10) / bdRows(입력칸, 12.3) / acBd(autoComplete, 10)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_eb" id="grd_eb" rowNumVisible="true" style="width:880px;height:200px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="h_bdAllow" inputType="text" value="bdAllow" width="200"/><w2:column id="h_bdMask" inputType="text" value="bdMask" width="200"/><w2:column id="h_bdRows" inputType="text" value="bdRows" width="200"/><w2:column id="h_acBd" inputType="text" value="acBd" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r">
+					<w2:column id="bdAllow" inputType="text" width="200" textAlign="right" embeddedInput="true" dataType="bigDecimal" displayFormat="#,###.000" allowChar="0-9." maxLength="10"/>
+					<w2:column id="bdMask" inputType="text" width="200" textAlign="right" dataType="bigDecimal" displayFormat="#,###.00" maskFormat="default" maxLength="10"/>
+					<w2:column id="bdRows" inputType="text" width="200" textAlign="right" embeddedInput="true" dataType="bigDecimal" maxLength="12.3"/>
+					<w2:column id="acBd" inputType="autoComplete" width="200" dataType="bigDecimal" maxLength="10"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="lbl_zero" label="grd_zero: 행 0건 시작, e3(입력칸, 9.3)" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_zero" id="grd_zero" rowNumVisible="true" style="width:300px;height:100px;">
+				<w2:header id="h2"><w2:row id="h2r"><w2:column id="h_e3" inputType="text" value="e3" width="240"/></w2:row></w2:header>
+				<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="e3" inputType="text" width="240" textAlign="right" embeddedInput="true" dataType="bigDecimal" maxLength="9.3"/></w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_float_onclick" id="btn_float" label="소수형 maxLength 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_int_onclick" id="btn_int" label="정수형 maxLength 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

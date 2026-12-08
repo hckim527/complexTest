@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView accessibility="true" 시 inputType="spinner" 컬럼(number/date/time/dateSegment)에 embeddedInput 강제 적용 / WAEA-1411 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1411_sample.zip(main.xml) 의 컬럼 구성(number·date·time·dateSegment·embeddedInput=false)과 대조 그리드만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_acc" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="num" name="number"/><w2:column dataType="text" id="date" name="date"/><w2:column dataType="text" id="time" name="time"/><w2:column dataType="text" id="seg" name="dateSegment"/><w2:column dataType="text" id="noembed" name="embeddedInput=false"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_base" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="num" name="number"/><w2:column dataType="text" id="date" name="date"/><w2:column dataType="text" id="time" name="time"/><w2:column dataType="text" id="seg" name="dateSegment"/><w2:column dataType="text" id="noembed" name="embeddedInput=false"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.rows = [
+	{ num: "10", date: "20261031", time: "2359", seg: "20261031", noembed: "20261031" },
+	{ num: "20", date: "20261130", time: "0000", seg: "20261231", noembed: "20261130" },
+	{ num: "30", date: "20260228", time: "1200", seg: "20260228", noembed: "20260228" }
+];
+
+scwin.onpageload = function() {
+	dlt_acc.setJSON(scwin.rows);
+	dlt_base.setJSON(scwin.rows);
+};
+
+// 컬럼별 spinner 가 보이는 셀 수
+scwin.btn_count_onclick = function(e) {
+	var grids = [["grd_acc", grd_acc], ["grd_base", grd_base]];
+	var cols = ["num", "date", "time", "seg", "noembed"];
+	for (var g = 0; g < grids.length; g++) {
+		var cnt = [];
+		for (var c = 0; c < cols.length; c++) {
+			var n = 0;
+			for (var r = 0; r < scwin.rows.length; r++) {
+				var td = document.getElementById(grids[g][1].id + "_cell_" + r + "_" + c);
+				var sp = td ? td.querySelector(".w2spinner") : null;
+				if (sp && sp.getBoundingClientRect().width > 0) n++;
+			}
+			cnt.push(cols[c] + ":" + n);
+		}
+		scwin.setReturnValue(grids[g][0] + " spinner 셀 " + cnt.join(" "));
+	}
+};
+
+// 첫 번째 행(index 0) 데이터
+scwin.btn_data_onclick = function(e) {
+	scwin.setReturnValue("grd_acc 첫 번째 행 " + JSON.stringify(dlt_acc.getRowJSON(0)));
+	scwin.setReturnValue("grd_base 첫 번째 행 " + JSON.stringify(dlt_base.getRowJSON(0)));
+};
+
+scwin.grd_acc_onviewchange = function(info) {
+	scwin.setReturnValue("grd_acc onviewchange " + info.rowIndex + " " + info.colId + " " + info.oldValue + " -> " + info.newValue);
+};
+
+scwin.grd_base_onviewchange = function(info) {
+	scwin.setReturnValue("grd_base onviewchange " + info.rowIndex + " " + info.colId + " " + info.oldValue + " -> " + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1411] accessibility=&quot;true&quot; 그리드의 spinner 컬럼은 셀마다 spinner 가 표시되고 바로 입력·증감할 수 있어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [spinner 셀 수 확인] → 위 그리드 number 첫 번째 행 증가 버튼 클릭, date 첫 번째 행 클릭 후 ↑ 키 + Tab, time 첫 번째 행에 값 입력 + Tab → [첫 번째 행 데이터 확인] → 마지막 컬럼·아래 그리드 셀 더블클릭&lt;br/&gt;[기대] 위 그리드 number·date·time·dateSegment 는 모든 행에 spinner, embeddedInput=false 컬럼과 아래 그리드는 글자로 표시되고 더블클릭해야 spinner 표시, 조작한 값이 데이터에 반영"></w2:textbox>
+
+			<w2:textbox id="lbl_acc" label="accessibility=&quot;true&quot; (마지막 컬럼 embeddedInput=&quot;false&quot;)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView accessibility="true" autoFit="none" dataList="data:dlt_acc" defaultCellHeight="28" ev:onviewchange="scwin.grd_acc_onviewchange" id="grd_acc" scrollByColumn="false" style="width:760px;height:130px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="hAnum" inputType="text" value="number" width="130"/><w2:column id="hAdate" inputType="text" value="date" width="160"/><w2:column id="hAtime" inputType="text" value="time" width="120"/><w2:column id="hAseg" inputType="text" value="date dateSegment" width="170"/><w2:column id="hAnoembed" inputType="text" value="embeddedInput=false" width="170"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r"><w2:column dataType="number" id="num" inputType="spinner" width="130"/><w2:column dataType="date" id="date" inputType="spinner" width="160"/><w2:column dataType="time" dateIncrementType="minute" id="time" inputType="spinner" width="120"/><w2:column dataType="date" dateSegment="true" id="seg" inputType="spinner" width="170"/><w2:column dataType="date" embeddedInput="false" id="noembed" inputType="spinner" width="170"/></w2:row></w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="lbl_base" label="accessibility 미설정 (기존 동작)" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_base" defaultCellHeight="28" ev:onviewchange="scwin.grd_base_onviewchange" id="grd_base" scrollByColumn="false" style="width:760px;height:130px;">
+				<w2:header id="h2"><w2:row id="h2r"><w2:column id="hBnum" inputType="text" value="number" width="130"/><w2:column id="hBdate" inputType="text" value="date" width="160"/><w2:column id="hBtime" inputType="text" value="time" width="120"/><w2:column id="hBseg" inputType="text" value="date dateSegment" width="170"/><w2:column id="hBnoembed" inputType="text" value="embeddedInput=false" width="170"/></w2:row></w2:header>
+				<w2:gBody id="b2"><w2:row id="b2r"><w2:column dataType="number" id="num" inputType="spinner" width="130"/><w2:column dataType="date" id="date" inputType="spinner" width="160"/><w2:column dataType="time" dateIncrementType="minute" id="time" inputType="spinner" width="120"/><w2:column dataType="date" dateSegment="true" id="seg" inputType="spinner" width="170"/><w2:column dataType="date" embeddedInput="false" id="noembed" inputType="spinner" width="170"/></w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_count_onclick" id="btn_count" label="spinner 셀 수 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_data_onclick" id="btn_data" label="첫 번째 행 데이터 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

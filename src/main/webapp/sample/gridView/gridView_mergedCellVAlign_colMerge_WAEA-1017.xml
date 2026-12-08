@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView mergedCellVerticalAlign="middle" + colMerge="true": 최초 화면 밖 병합 컬럼을 가로 스크롤로 표시하면 refresh 없이 병합 값이 중앙 셀에 1회 표시 / WAEA-1017 / 확인 9월정기 1663R -->
+<!-- 첨부 20260721_gridview_colMerge.xml 의 그리드 구성(10컬럼·col10 colMerge·정적 데이터)을 바탕으로 병합 그룹 2개(name10 0~3행 A·4~6행 B)와 기본값 대조 그리드 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"/>
+						<w2:column id="col2" name="name2" dataType="text"/>
+						<w2:column id="col3" name="name3" dataType="text"/>
+						<w2:column id="col4" name="name4" dataType="text"/>
+						<w2:column id="col5" name="name5" dataType="text"/>
+						<w2:column id="col6" name="name6" dataType="text"/>
+						<w2:column id="col7" name="name7" dataType="text"/>
+						<w2:column id="col8" name="name8" dataType="text"/>
+						<w2:column id="col9" name="name9" dataType="text"/>
+						<w2:column id="col10" name="name10" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>01</col1><col2>02</col2><col3>03</col3><col4>04</col4><col5>05</col5><col6>06</col6><col7>07</col7><col8>08</col8><col9>09</col9><col10>A</col10></w2:row>
+						<w2:row><col1>11</col1><col2>12</col2><col3>13</col3><col4>14</col4><col5>15</col5><col6>16</col6><col7>17</col7><col8>18</col8><col9>19</col9><col10>A</col10></w2:row>
+						<w2:row><col1>21</col1><col2>22</col2><col3>23</col3><col4>24</col4><col5>25</col5><col6>26</col6><col7>27</col7><col8>28</col8><col9>29</col9><col10>A</col10></w2:row>
+						<w2:row><col1>31</col1><col2>32</col2><col3>33</col3><col4>34</col4><col5>35</col5><col6>36</col6><col7>37</col7><col8>38</col8><col9>39</col9><col10>A</col10></w2:row>
+						<w2:row><col1>41</col1><col2>42</col2><col3>43</col3><col4>44</col4><col5>45</col5><col6>46</col6><col7>47</col7><col8>48</col8><col9>49</col9><col10>B</col10></w2:row>
+						<w2:row><col1>51</col1><col2>52</col2><col3>53</col3><col4>54</col4><col5>55</col5><col6>56</col6><col7>57</col7><col8>58</col8><col9>59</col9><col10>B</col10></w2:row>
+						<w2:row><col1>61</col1><col2>62</col2><col3>63</col3><col4>64</col4><col5>65</col5><col6>66</col6><col7>67</col7><col8>68</col8><col9>69</col9><col10>B</col10></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 화면에 표시된 name10 셀 값: <그리드> name10=<행:값,...> (값이 있는 셀만)
+scwin.getMergeText = function(grd, name) {
+	var arr = [];
+	for (var r = 0; r < dlt_data.getRowCount(); r++) {
+		var td = document.getElementById(grd.id + "_cell_" + r + "_9");
+		var txt = td ? (td.textContent || "").trim() : "(없음)";
+		if (txt !== "") {
+			arr.push(r + ":" + txt);
+		}
+	}
+	return name + " name10=" + arr.join(",");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue(scwin.getMergeText(grd1, "grd1"));
+	scwin.setReturnValue(scwin.getMergeText(grd2, "grd2"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1017] gridView mergedCellVerticalAlign=middle·colMerge 컬럼이 처음에 화면 밖이면 가로 스크롤로 보였을 때 병합 값이 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드를 오른쪽 끝까지 가로 스크롤해 name10 을 보이게 한 뒤 [name10 표시 값 확인] 클릭, 좌우 스크롤을 반복한 뒤 다시 확인&lt;br/&gt;[기대] grd1(middle) name10 = A·B 가 병합 구간 가운데 셀에 1번씩 표시(refresh 없이), grd2(기본) = 병합 구간 첫 셀에 1번씩 표시, 반복 스크롤 후에도 같음"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd1 : mergedCellVerticalAlign=middle" style="height:24px;"></w2:textbox>
+					<w2:gridView id="grd1" dataList="data:dlt_data" style="width:500px;height:340px;" readOnly="true" scrollByColumn="false" mergedCellVerticalAlign="middle">
+						<w2:header id="header1">
+							<w2:row id="hRow1">
+								<w2:column id="h1col1" inputType="text" value="name1" width="70" displayMode="label"/>
+								<w2:column id="h1col2" inputType="text" value="name2" width="70" displayMode="label"/>
+								<w2:column id="h1col3" inputType="text" value="name3" width="70" displayMode="label"/>
+								<w2:column id="h1col4" inputType="text" value="name4" width="70" displayMode="label"/>
+								<w2:column id="h1col5" inputType="text" value="name5" width="70" displayMode="label"/>
+								<w2:column id="h1col6" inputType="text" value="name6" width="70" displayMode="label"/>
+								<w2:column id="h1col7" inputType="text" value="name7" width="70" displayMode="label"/>
+								<w2:column id="h1col8" inputType="text" value="name8" width="70" displayMode="label"/>
+								<w2:column id="h1col9" inputType="text" value="name9" width="70" displayMode="label"/>
+								<w2:column id="h1col10" inputType="text" value="name10" width="70" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="bRow1">
+								<w2:column id="col1" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col3" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col4" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col5" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col6" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col7" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col8" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col9" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col10" inputType="text" width="70" displayMode="label" colMerge="true"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd2 : mergedCellVerticalAlign 미설정(기본)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="grd2" dataList="data:dlt_data" style="width:500px;height:340px;" readOnly="true" scrollByColumn="false">
+						<w2:header id="header2">
+							<w2:row id="hRow2">
+								<w2:column id="h2col1" inputType="text" value="name1" width="70" displayMode="label"/>
+								<w2:column id="h2col2" inputType="text" value="name2" width="70" displayMode="label"/>
+								<w2:column id="h2col3" inputType="text" value="name3" width="70" displayMode="label"/>
+								<w2:column id="h2col4" inputType="text" value="name4" width="70" displayMode="label"/>
+								<w2:column id="h2col5" inputType="text" value="name5" width="70" displayMode="label"/>
+								<w2:column id="h2col6" inputType="text" value="name6" width="70" displayMode="label"/>
+								<w2:column id="h2col7" inputType="text" value="name7" width="70" displayMode="label"/>
+								<w2:column id="h2col8" inputType="text" value="name8" width="70" displayMode="label"/>
+								<w2:column id="h2col9" inputType="text" value="name9" width="70" displayMode="label"/>
+								<w2:column id="h2col10" inputType="text" value="name10" width="70" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="bRow2">
+								<w2:column id="col1" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col3" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col4" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col5" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col6" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col7" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col8" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col9" inputType="text" width="70" displayMode="label"/>
+								<w2:column id="col10" inputType="text" width="70" displayMode="label" colMerge="true"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="name10 표시 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

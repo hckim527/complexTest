@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1455 groupby 기본 상태 dataList.setCellData 화면·그룹 footer 반영 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1455 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dl_def">
+					<w2:columnInfo>
+						<w2:column id="grp" name="그룹" dataType="text"></w2:column>
+						<w2:column id="item" name="항목" dataType="text"></w2:column>
+						<w2:column id="amt" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dl_idx">
+					<w2:columnInfo>
+						<w2:column id="grp" name="그룹" dataType="text"></w2:column>
+						<w2:column id="item" name="항목" dataType="text"></w2:column>
+						<w2:column id="amt" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataListAsync baseNode="list" repeatNode="map" id="dla_async">
+					<w2:columnInfo>
+						<w2:column id="grp" name="그룹" dataType="text"></w2:column>
+						<w2:column id="item" name="항목" dataType="text"></w2:column>
+						<w2:column id="amt" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1455 (11월정기 1694R): groupby 기본 상태(groupbyDisplayRowIndex 미지정) gridView·gridViewAsync 에서 dataList.setCellData 가 화면·그룹 footer 에 바로 반영
+scwin.ROWS = [{ grp: "A", item: "a1", amt: 5 }, { grp: "A", item: "a2", amt: 3 }, { grp: "B", item: "b1", amt: 2 }, { grp: "B", item: "b2", amt: 4 }];
+scwin.OPT = { sortIndex: [0], sortOrder: [1], groupbyHeader: [{ colSpan: 3, inputType: "toggleButton", depthVisible: true, align: "left" }], groupbyFooter: [{ colSpan: 2, inputType: "expression", expression: " '계' " }, { colSpan: 1, inputType: "expression", expression: " sum('amt') " }] };
+
+scwin.onpageload = async function () {
+    dl_def.setJSON(scwin.ROWS);
+    dl_idx.setJSON(scwin.ROWS);
+    await dla_async.setJSON(scwin.ROWS);
+};
+
+scwin.btn_groupby_onclick = function (e) {
+    grd_def.groupby(scwin.OPT);
+    grd_idx.groupby(scwin.OPT);
+    grd_async.groupby(scwin.OPT);
+    scwin.setReturnValue("groupby");
+};
+
+scwin.btn_set_onclick = async function (e) {
+    dl_def.setCellData(1, "amt", 33);
+    dl_def.setCellData(3, "amt", 44);
+    dl_idx.setCellData(1, "amt", 33);
+    dl_idx.setCellData(3, "amt", 44);
+    await dla_async.setCellData(1, "amt", 33);
+    await dla_async.setCellData(3, "amt", 44);
+    scwin.setReturnValue("setCellData a2=33 b2=44");
+};
+
+scwin.btn_setA1_onclick = async function (e) {
+    dl_def.setCellData(0, "amt", 11);
+    dl_idx.setCellData(0, "amt", 11);
+    await dla_async.setCellData(0, "amt", 11);
+    scwin.setReturnValue("setCellData a1=11");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1455] groupby 상태에서 dataList 값을 바꾸면 그리드 화면 값과 그룹 '계' 가 바로 바뀜(기본·groupbyDisplayRowIndex·gridViewAsync)&lt;/b&gt;&lt;br/&gt;[확인 방법] groupby 클릭 → 'a2=33, b2=44 변경' 클릭 → 그룹 A 접기 → 'a1=11 변경' 클릭 → 그룹 A 펼치기&lt;br/&gt;[기대] 세 그리드 모두 a2 33·b2 44, 계 A 38·B 46 이 바로 표시되고, 접은 상태에서 계 A 44, 펼친 뒤 a1 11 표시"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="기본(groupbyDisplayRowIndex 미지정)" style="font-size:14px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_def" dataList="data:dl_def" rowNumVisible="false" rowStatusVisible="false" style="width:320px;height:400px;">
+						<w2:header id="h_grd_def">
+							<w2:row id="hr_grd_def">
+								<w2:column id="h1_grd_def" inputType="text" value="그룹" width="100"></w2:column>
+								<w2:column id="h2_grd_def" inputType="text" value="항목" width="100"></w2:column>
+								<w2:column id="h3_grd_def" inputType="text" value="금액" width="100"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="b_grd_def">
+							<w2:row id="br_grd_def">
+								<w2:column id="grp" inputType="text" width="100"></w2:column>
+								<w2:column id="item" inputType="text" width="100"></w2:column>
+								<w2:column id="amt" inputType="text" dataType="number" width="100"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="groupbyDisplayRowIndex=true" style="font-size:14px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_idx" dataList="data:dl_idx" groupbyDisplayRowIndex="true" rowNumVisible="false" rowStatusVisible="false" style="width:320px;height:400px;">
+						<w2:header id="h_grd_idx">
+							<w2:row id="hr_grd_idx">
+								<w2:column id="h1_grd_idx" inputType="text" value="그룹" width="100"></w2:column>
+								<w2:column id="h2_grd_idx" inputType="text" value="항목" width="100"></w2:column>
+								<w2:column id="h3_grd_idx" inputType="text" value="금액" width="100"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="b_grd_idx">
+							<w2:row id="br_grd_idx">
+								<w2:column id="grp" inputType="text" width="100"></w2:column>
+								<w2:column id="item" inputType="text" width="100"></w2:column>
+								<w2:column id="amt" inputType="text" dataType="number" width="100"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="gridViewAsync" style="font-size:14px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridViewAsync id="grd_async" dataList="data:dla_async" rowNumVisible="false" rowStatusVisible="false" style="width:320px;height:400px;">
+						<w2:header id="h_grd_async">
+							<w2:row id="hr_grd_async">
+								<w2:column id="h1_grd_async" inputType="text" value="그룹" width="100"></w2:column>
+								<w2:column id="h2_grd_async" inputType="text" value="항목" width="100"></w2:column>
+								<w2:column id="h3_grd_async" inputType="text" value="금액" width="100"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="b_grd_async">
+							<w2:row id="br_grd_async">
+								<w2:column id="grp" inputType="text" width="100"></w2:column>
+								<w2:column id="item" inputType="text" width="100"></w2:column>
+								<w2:column id="amt" inputType="text" dataType="number" width="100"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridViewAsync>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_groupby_onclick" id="btn_groupby" label="groupby" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_set_onclick" id="btn_set" label="a2=33, b2=44 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setA1_onclick" id="btn_setA1" label="a1=11 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

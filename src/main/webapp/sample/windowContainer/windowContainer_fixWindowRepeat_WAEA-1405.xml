@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1405(11월정기 1694R): 같은 창에 fixWindow 를 반복 호출해도 unfixWindow·고정 핀 해제·창 닫기 후에는 정렬에서 고정 창처럼 처리되지 않음, 다시 고정한 창은 정렬 맨 앞(기존 동작) -->
+	<!-- 첨부: WAEA_1405_QA_fixWindow_repeat_unfix.xml 의 windowContainer 구성(useFixButton·nameLayerRearrange)과 시나리오 A·C, 댓글의 창 닫기·재고정 정렬 순서 -->
+	<head meta_screenName="windowContainer fixWindow 반복 호출 후 고정 해제 정렬 (WAEA-1405)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    for (var i = 1; i <= 3; i++) {
+        wc_fix.createWindow({ title: "W" + i, windowTitle: "W" + i, windowId: "W" + i, src: "/websquare/blank.html", frameMode: "iframe" });
+    }
+};
+
+scwin.fix = function(windowId) {
+    scwin.setReturnValue("fixWindow(" + windowId + "): " + wc_fix.fixWindow(wc_fix.getUniqueIdByWindowId(windowId)[0]));
+};
+
+scwin.btn_fixW2_onclick = function(e) {
+    scwin.fix("W2");
+};
+
+scwin.btn_fixW3_onclick = function(e) {
+    scwin.fix("W3");
+};
+
+scwin.btn_unfixW2_onclick = function(e) {
+    scwin.setReturnValue("unfixWindow(W2): " + wc_fix.unfixWindow(wc_fix.getUniqueIdByWindowId("W2")[0]));
+};
+
+// 탭 표시 순서(고정 탭은 * 표시)와 선택된 창, 예: W1,W2*,W3 / W3
+scwin.btn_order_onclick = function(e) {
+    var bar = document.getElementById(wc_fix.id + "_name");
+    var list = [];
+    for (var i = 0; i < bar.children.length; i++) {
+        var node = bar.children[i];
+        var a = node.hasAttribute("data-windowtitle") ? node : node.querySelector("[data-windowtitle]");
+        if (a) {
+            list.push(a.getAttribute("data-windowtitle") + (node.querySelector(".w2windowContainer_nameLayer_fixOn") ? "*" : ""));
+        }
+    }
+    scwin.setReturnValue(list.join(",") + " / " + wc_fix.getSelectedWindowId());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1405] 같은 창에 fixWindow 를 두 번 호출한 뒤 고정을 풀거나 창을 닫으면 정렬에서 고정 창처럼 처리되지 않음&lt;/b&gt;&lt;br/&gt;[전제] 창 W1·W2·W3 를 열고 W3 가 선택된 상태. 탭 순서 출력은 고정 탭에 * 표시, / 뒤는 선택된 창.&lt;br/&gt;[확인 방법] [fixWindow(W2)] 2회 → [unfixWindow(W2)](또는 W2 탭 고정 핀 클릭·W2 창 닫기) → 탭 줄 왼쪽 정렬 아이콘 클릭 → [탭 순서 출력]&lt;br/&gt;[기대] 정렬 후 탭 순서 W1,W2,W3(닫은 경우 W1,W3)·선택 W3 그대로. 다시 고정한 창은 정렬 맨 앞"></w2:textbox>
+
+			<w2:textbox id="" label="useFixButton=&quot;true&quot; + nameLayerRearrange=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_fix" useFixButton="true" nameLayerRearrange="true" style="position:relative;width:900px;height:200px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_fixW2_onclick" id="btn_fixW2" label="fixWindow(W2)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_unfixW2_onclick" id="btn_unfixW2" label="unfixWindow(W2)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_fixW3_onclick" id="btn_fixW3" label="fixWindow(W3)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="탭 순서 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

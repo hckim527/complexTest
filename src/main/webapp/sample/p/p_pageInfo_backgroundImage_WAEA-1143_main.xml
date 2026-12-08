@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-1143 pageInfo backgroundImage 배경 표시(원본 크기·반복 없음)·최상위 최소 영역·프레임 크기 유지·전환 시 제거 · 확인 버전 9월정기 1663R -->
+		<!-- WAEA-1143 10월정기 1672R 추가(10/08·10/12) : 최상위 화면 body style 에 px 등 고정 길이로 지정한 축은 min 미설정·지정 크기 우선, %·auto 는 미지정 취급(iframe 안 최상위 화면 sub3~sub5 로 확인) -->
+		<!-- 배경 이미지 /img/p_pageInfo_backgroundImage_WAEA-1143.png(상대경로 지정) = 1400x1000 격자(뷰포트보다 큰 용지) -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<w2:pageInfo type="전표" backgroundImage="../../img/p_pageInfo_backgroundImage_WAEA-1143.png"/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.SUB = "/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_";
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+
+// 배경 이미지 로딩 여부(경로 해석 확인)
+scwin.loaded = function (url) {
+	return new Promise(function (res) {
+		var img = new Image();
+		img.onload = function () { res(img.naturalWidth + "x" + img.naturalHeight); };
+		img.onerror = function () { res("error"); };
+		img.src = url;
+	});
+};
+
+// 결과 : 이름: 배경 경로 / 반복 / 크기 / 표시 영역 / 최소 크기 / 이미지 로딩
+scwin.info = async function (name, el) {
+	var s = getComputedStyle(el), r = el.getBoundingClientRect();
+	var m = /url\("?(.*?)"?\)/.exec(el.style.backgroundImage);
+	var path = m ? new URL(m[1], location.href).pathname : "none";
+	var img = m ? await scwin.loaded(m[1]) : "-";
+	scwin.setReturnValue(name + ": bg=" + path + " repeat=" + (el.style.backgroundRepeat || "-") + " size=" + (el.style.backgroundSize || "-")
+		+ " box=" + Math.round(r.width) + "x" + Math.round(r.height) + " min=" + s.minWidth + "/" + s.minHeight + " img=" + img);
+};
+
+scwin.btn_info_onclick = async function (e) {
+	var bodyEl = document.body, r = bodyEl.getBoundingClientRect(), s = getComputedStyle(bodyEl);
+	var m = /url\("?(.*?)"?\)/.exec(bodyEl.style.backgroundImage);
+	var img = m ? await scwin.loaded(m[1]) : "-";
+	// 최소 영역은 이미지 로딩 후 적용되므로 최대 2초 대기
+	for (var i = 0; i < 20 && !bodyEl.style.minWidth; i++) {
+		await new Promise(function (res) { setTimeout(res, 100); });
+	}
+	scwin.setReturnValue("body: bg=" + (m ? new URL(m[1], location.href).pathname : "none") + " repeat=" + bodyEl.style.backgroundRepeat
+		+ " size=" + bodyEl.style.backgroundSize + " min=" + s.minWidth + "/" + s.minHeight
+		+ " boxCover=" + (r.width >= 1400 && r.height >= 1000) + " group=" + getComputedStyle(grp_root.render).backgroundColor + " img=" + img);
+	await scwin.info("wframe", wfm_bg.render);
+	await scwin.info("includeFrame", ifm_bg.render);
+	await scwin.info("pageFrame", pfm_bg.render);
+};
+
+// 10월정기(10/12): iframe 으로 연 최상위 화면(sub3~sub5)의 body 지정 크기 우선 확인
+// 결과 : body style / 최소 크기 / 실제 크기
+scwin.btn_size_onclick = async function (e) {
+	var list = [ifr_width, ifr_height, ifr_both];
+	var names = ["width:500px;height:100%", "width:auto;height:500px", "width:500px;height:500px"];
+	for (var i = 0; i < list.length; i++) {
+		var win = list[i].getWindow(), bodyEl = null;
+		// iframe 화면 로딩·배경 적용 대기(최대 5초)
+		for (var j = 0; j < 50; j++) {
+			bodyEl = win.document && win.document.body;
+			if (bodyEl && bodyEl.getAttribute("data-wq-pageinfo-background")) break;
+			await new Promise(function (res) { setTimeout(res, 100); });
+		}
+		var m = /url\("?(.*?)"?\)/.exec(bodyEl.style.backgroundImage);
+		if (m) await scwin.loaded(new URL(m[1], win.location.href).href);
+		// 최소 크기는 이미지 로딩 후 적용되므로 잠시 대기
+		await new Promise(function (res) { setTimeout(res, 300); });
+		var s = win.getComputedStyle(bodyEl), r = bodyEl.getBoundingClientRect();
+		scwin.setReturnValue(names[i] + ": min=" + s.minWidth + "/" + s.minHeight
+			+ " box=" + Math.round(r.width) + "x" + Math.round(r.height) + " repeat=" + bodyEl.style.backgroundRepeat + " size=" + bodyEl.style.backgroundSize);
+	}
+};
+
+scwin.setSrcAll = function (suffix) {
+	wfm_bg.setSrc(scwin.SUB + suffix);
+	ifm_bg.setSrc(scwin.SUB + suffix);
+	pfm_bg.setSrc(scwin.SUB + suffix);
+};
+
+scwin.btn_none_onclick = function (e) {
+	scwin.setSrcAll("sub2.xml");
+};
+
+scwin.btn_bg_onclick = function (e) {
+	scwin.setSrcAll("sub1.xml");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1143] 화면 정보(pageInfo)의 배경 이미지가 최상위 화면과 프레임(wframe·includeFrame·pageFrame)에 원본 크기로 표시&lt;/b&gt;&lt;br/&gt;[전제] 배경 이미지 1400x1000 격자, 이 화면과 세 프레임 화면에 배경 선언(프레임 화면은 절대경로)&lt;br/&gt;[확인 방법] 배경 정보 확인 클릭 → 배경 없는 화면으로 전환 후 확인 → 배경 화면으로 전환 후 확인&lt;br/&gt;[기대] 반복 없음·원본 크기, 최상위는 이미지 크기만큼 최소 영역 확보·그룹 배경 투명, 프레임은 지정 크기(300x120) 유지, 배경 없는 화면 전환 시 배경 제거·다시 전환 시 재적용&lt;br/&gt;[확인 방법(10월 추가)] body 크기 지정 화면 확인 클릭(iframe 안 최상위 화면 3개)&lt;br/&gt;[기대(10월 추가)] body 에 px 로 지정한 축은 이미지 최소 크기 미설정·지정 크기 유지, %·auto 축은 이미지 크기만큼 최소 영역 확보"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="wframe" style="margin-bottom:8px;"></w2:textbox>
+					<w2:wframe id="wfm_bg" src="/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub1.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:wframe>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="includeFrame" style="margin-bottom:8px;"></w2:textbox>
+					<w2:includeFrame id="ifm_bg" src="/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub1.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:includeFrame>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="pageFrame" style="margin-bottom:8px;"></w2:textbox>
+					<w2:pageFrame id="pfm_bg" src="/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub1.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:pageFrame>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:16px;margin-top:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="body width:500px;height:100%" style="margin-bottom:8px;"></w2:textbox>
+					<w2:iframe id="ifr_width" src="/websquare/websquare.html?w2xPath=/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub3.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:iframe>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="body width:auto;height:500px" style="margin-bottom:8px;"></w2:textbox>
+					<w2:iframe id="ifr_height" src="/websquare/websquare.html?w2xPath=/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub4.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:iframe>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="body width:500px;height:500px" style="margin-bottom:8px;"></w2:textbox>
+					<w2:iframe id="ifr_both" src="/websquare/websquare.html?w2xPath=/sample/common_link/p_pageInfo_backgroundImage_WAEA-1143_sub5.xml" style="width:300px;height:120px;border:1px solid #C4CDD5;box-sizing:border-box;"></w2:iframe>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_info" label="배경 정보 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_info_onclick"></w2:button>
+				<w2:button id="btn_none" label="배경 없는 화면으로 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_none_onclick"></w2:button>
+				<w2:button id="btn_bg" label="배경 화면으로 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_bg_onclick"></w2:button>
+				<w2:button id="btn_size" label="body 크기 지정 화면 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_size_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

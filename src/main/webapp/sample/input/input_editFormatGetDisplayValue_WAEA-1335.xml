@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input editFormatGetDisplayValue 속성 추가(비공개)·기본 제공 config true: editFormat 적용 시 getDisplayValue = 화면 표시값(getFormattedValue 와 동일) / WAEA-1335 / 확인 10월정기 1672R -->
+<!-- 첨부: inputEditDisplay.xml 의 input 설정만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_bind">
+					<w2:keyInfo><w2:key dataType="text" id="bound" name="bound"/></w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ids = ["ibx_cfg", "ibx_partial", "ibx_empty", "ibx_mask", "ibx_multi", "ibx_both", "ibx_false", "ibx_bothFalse", "ibx_fmtFalse", "ibx_plain", "ibx_plainFmt", "ibx_key", "ibx_bound"];
+
+scwin.onpageload = function() {
+	dma_bind.set("bound", "1234");
+};
+
+scwin.display = function(value) {
+	return "F[" + value + "]";
+};
+
+// getValue / getDisplayValue / getFormattedValue
+scwin.btn_check_onclick = function(e) {
+	for (var i = 0; i < scwin.ids.length; i++) {
+		var comp = $p.getComponentById(scwin.ids[i]);
+		scwin.setReturnValue(scwin.ids[i].replace("ibx_", "") + ":" + comp.getValue() + "/" + comp.getDisplayValue() + "/" + comp.getFormattedValue());
+	}
+	scwin.setReturnValue("dm:" + dma_bind.get("bound"));
+};
+
+scwin.btn_setValue_onclick = function(e) {
+	ibx_cfg.setValue("56");
+	ibx_false.setValue("56");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1335] editFormat 입력란의 getDisplayValue 가 화면에 보이는 값을 반환(기본 제공 config true, 개별 false 는 기존 동작)&lt;/b&gt;&lt;br/&gt;[확인 방법] [값 확인] → 줄마다 getValue/getDisplayValue/getFormattedValue. key·bound 입력란에 숫자 입력 후 Tab, [setValue(56)] 뒤 다시 [값 확인]&lt;br/&gt;[기대] 속성 미지정(config true)은 getDisplayValue = 화면값(12-34, 12-__, __-__, ****-01-__), 개별 false 는 기존 값(1234, 12/34, F[1234]), editFormat 없는 입력란은 displayFormat/displayFormatter 적용값, getValue 는 변함없음"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-direction:column;gap:6px;">
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="cfg: ##-## (속성 미지정)" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" id="ibx_cfg" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="partial: ##-## / placeholder _ / 12" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" editPlaceholderChar="_" id="ibx_partial" initValue="12" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="empty: ##-## / placeholder _ / 빈값" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" editPlaceholderChar="_" id="ibx_empty" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="mask: {####}-##-## / * / _ / 200801" style="width:420px;"></w2:textbox><xf:input editDisplayChar="*" editFormat="{####}-##-##" editPlaceholderChar="_" id="ibx_mask" initValue="200801" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="multi: ##-##||###-### / 123456" style="width:420px;"></w2:textbox><xf:input editFormat="##-##||###-###" id="ibx_multi" initValue="123456" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="both: ##-## + displayFormat ##/##" style="width:420px;"></w2:textbox><xf:input displayFormat="##/##" editFormat="##-##" id="ibx_both" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="false: ##-## / editFormatGetDisplayValue=false" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" editFormatGetDisplayValue="false" id="ibx_false" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="bothFalse: ##-## + displayFormat ##/## / false" style="width:420px;"></w2:textbox><xf:input displayFormat="##/##" editFormat="##-##" editFormatGetDisplayValue="false" id="ibx_bothFalse" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="fmtFalse: ##-## + displayFormatter / false" style="width:420px;"></w2:textbox><xf:input displayFormatter="scwin.display" editFormat="##-##" editFormatGetDisplayValue="false" id="ibx_fmtFalse" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="plain: editFormat 없음 + displayFormat ##/##" style="width:420px;"></w2:textbox><xf:input displayFormat="##/##" id="ibx_plain" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="plainFmt: editFormat 없음 + displayFormatter" style="width:420px;"></w2:textbox><xf:input displayFormatter="scwin.display" id="ibx_plainFmt" initValue="1234" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="key: ##-## / placeholder _ (키 입력)" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" editPlaceholderChar="_" id="ibx_key" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="bound: ##-## / placeholder _ / DataMap 바인딩(dm)" style="width:420px;"></w2:textbox><xf:input editFormat="##-##" editPlaceholderChar="_" id="ibx_bound" ref="data:dma_bind.bound" style="width:200px;height:24px;"></xf:input></xf:group>
+			</xf:group>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setValue_onclick" id="btn_setValue" label="setValue(56) cfg·false" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

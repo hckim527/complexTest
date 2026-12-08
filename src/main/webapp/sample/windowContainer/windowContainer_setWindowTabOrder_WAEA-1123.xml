@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1123(9월정기 1663R): windowContainer setWindowTabOrder 호출 후에도 선택 창·창 개수 유지 → 메뉴(createWindow openAction=selectWindow)·setFocus 로 창 선택, 순서 변경만으로 onwindowchange 미발생, 잘못된 배열은 무시 -->
+	<!-- 첨부: windowContainer_tabOrderFocus_test.xml 의 구성(메뉴로 창 여러 개 열기 → 2번째 창 맨 뒤로 → 메뉴·setFocus 로 선택)만 사용 -->
+	<head meta_screenName="windowContainer setWindowTabOrder (WAEA-1123)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    scwin.btn_openAll_onclick();
+};
+
+// 메뉴 클릭과 같은 방식: 창이 없으면 만들고 있으면 선택
+scwin.openMenu = function(windowId) {
+    wc1.createWindow(windowId, null, "/sample/common_link/windowContainer_setWindowTabOrder_WAEA-1123_sub.xml", windowId, windowId, "selectWindow");
+};
+
+// 출력: selected=<getSelectedWindowId> index=<getSelectedIndex> tab=<선택 표시 탭> tabs=<탭 순서>
+scwin.printState = function() {
+    var tabs = [];
+    var selTab = "";
+    var els = document.querySelectorAll("#" + wc1.id + " .w2windowContainer_nameLayer");
+    for (var i = 0; i < els.length; i++) {
+        var txt = els[i].textContent.trim();
+        tabs.push(txt);
+        if (els[i].className.indexOf("w2windowContainer_selectedNameLayer") > -1) {
+            selTab = txt;
+        }
+    }
+    var sel;
+    try {
+        sel = wc1.getSelectedWindowId();
+    } catch (e) {
+        sel = "error";
+    }
+    scwin.setReturnValue("selected=" + sel + " index=" + wc1.getSelectedIndex() + " tab=" + selTab + " tabs=" + tabs.join(","));
+};
+
+scwin.btn_openAll_onclick = function(e) {
+    for (var i = 1; i <= 10; i++) {
+        scwin.openMenu("W" + (i < 10 ? "0" + i : i));
+    }
+};
+
+// 2번째 창을 맨 뒤로
+scwin.btn_order_onclick = function(e) {
+    wc1.setWindowTabOrder([0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
+    scwin.printState();
+};
+
+scwin.btn_menu3_onclick = function(e) {
+    scwin.openMenu("W03");
+    scwin.printState();
+};
+
+scwin.btn_focus5_onclick = function(e) {
+    wc1.setFocus("W05");
+    scwin.printState();
+};
+
+// windowMaxNum=10 → 11번째 창은 열리지 않아야 함
+scwin.btn_menu11_onclick = function(e) {
+    scwin.openMenu("W11");
+    scwin.printState();
+};
+
+// 범위 초과·음수·숫자 아님·중복 인덱스
+scwin.btn_invalid_onclick = function(e) {
+    wc1.setWindowTabOrder([0, 1, 2, 3, 4, 5, 6, 7, 8, 10]);
+    wc1.setWindowTabOrder([-1, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    wc1.setWindowTabOrder(["a", 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    wc1.setWindowTabOrder([0, 0, 2, 3, 4, 5, 6, 7, 8, 9]);
+    scwin.printState();
+};
+
+scwin.btn_state_onclick = function(e) {
+    scwin.printState();
+};
+
+scwin.wc1_onwindowchange = function(oldWindowId, newWindowId) {
+    scwin.setReturnValue("onwindowchange " + oldWindowId + ">" + newWindowId);
+};
+
+scwin.wc1_onwindowmaxnumexceeded = function(info) {
+    scwin.setReturnValue("onwindowmaxnumexceeded " + info.windowId);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1123] 창 탭 순서를 바꾼 뒤에도 메뉴·setFocus 로 다른 창이 선택되고 선택 창·창 개수가 유지되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 창 10개(W01~W10, 최대 10개) 상태에서 [2번째 창 맨 뒤로] → [메뉴: W03 선택]·[setFocus(W05)]·탭 클릭·[메뉴: W11 열기]·[잘못된 배열로 순서 변경], 닫기 아이콘으로 모두 닫은 뒤 [메뉴: W01~W10 열기]·[메뉴: W11 열기]&lt;br/&gt;[기대] 순서 변경 후 선택 창(W10) 유지·onwindowchange 없음 / W03·W05·클릭한 탭으로 선택 이동 / W11 은 최대 개수 초과로 열리지 않음 / 잘못된 배열은 순서 그대로 / 모두 닫은 뒤 다시 10개 열면 W11 은 열리지 않음"></w2:textbox>
+
+			<w2:windowContainer id="wc1" style="position:relative;width:1000px;height:300px;" windowMaxNum="10"
+				ev:onwindowchange="scwin.wc1_onwindowchange" ev:onwindowmaxnumexceeded="scwin.wc1_onwindowmaxnumexceeded"></w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="2번째 창 맨 뒤로" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_menu3_onclick" id="btn_menu3" label="메뉴: W03 선택" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_focus5_onclick" id="btn_focus5" label="setFocus(W05)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_menu11_onclick" id="btn_menu11" label="메뉴: W11 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_invalid_onclick" id="btn_invalid" label="잘못된 배열로 순서 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_openAll_onclick" id="btn_openAll" label="메뉴: W01~W10 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

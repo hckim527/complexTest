@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WESE-1452 RequireJS 2.3.8 업그레이드 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="WESE-1452 11월정기 1694R 요건 자동화" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dlt_pivot" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="cols" name="구분" dataType="text"></w2:column>
+						<w2:column id="rows" name="지역" dataType="text"></w2:column>
+						<w2:column id="vals" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><cols><![CDATA[A]]></cols><rows><![CDATA[서울]]></rows><vals><![CDATA[10]]></vals></w2:row>
+						<w2:row><cols><![CDATA[B]]></cols><rows><![CDATA[서울]]></rows><vals><![CDATA[20]]></vals></w2:row>
+						<w2:row><cols><![CDATA[A]]></cols><rows><![CDATA[부산]]></rows><vals><![CDATA[30]]></vals></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WESE-1452 11월정기 1694R : 엔진 내장 RequireJS 2.3.6 → 2.3.8(CVE-2024-38999 설정 처리 prototype 오염 조치). 첨부 zip(require.js 교체본) 은 사용하지 않음 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+// RequireJS 버전과 웹스퀘어용 설정(익명 define 비활성) 유지 여부
+scwin.btn_version_onclick = function (e) {
+    scwin.setReturnValue("version=" + window.requirejs.version + " / define.amd=" + window.define.amd);
+};
+
+// 설정(config)에 __proto__·constructor 키를 넣어도 Object.prototype 이 오염되지 않는지
+scwin.btn_config_onclick = function (e) {
+    var keys = ["w1452_map", "w1452_config", "w1452_paths"];
+    window.requirejs.config(JSON.parse('{"map":{"__proto__":{"w1452_map":"yes"}}}'));
+    window.requirejs.config(JSON.parse('{"config":{"__proto__":{"w1452_config":"yes"}}}'));
+    window.requirejs.config(JSON.parse('{"paths":{"constructor":{"prototype":{"w1452_paths":"yes"}}}}'));
+    var polluted = keys.filter(function (k) { return ({})[k] !== undefined; });
+    keys.forEach(function (k) { delete Object.prototype[k]; });
+    window.requirejs.config({ "paths": { "w1452_mod": "w1452/mod" } });
+    scwin.setReturnValue("오염=" + (polluted.length ? polluted.join(",") : "없음") + " / 정상 설정=" + window.requirejs.s.contexts._.config.paths.w1452_mod);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1452] 엔진 내장 RequireJS 를 2.3.8 로 업그레이드(설정 처리 prototype 오염 취약점 조치)&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면 로드 후 지도 차트·피벗·스케줄 캘린더 표시 확인 → '버전 확인' → '설정 오염 확인'&lt;br/&gt;[기대] version=2.3.8, define.amd=false(웹스퀘어용 설정 유지), 설정에 __proto__·constructor 키를 넣어도 오염 없음, 일반 설정은 반영, 세 컴포넌트 정상 표시"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;align-items:flex-start;">
+				<xf:group id="" style="width:320px;">
+					<w2:textbox id="" label="지도 차트" style="height:24px;"></w2:textbox>
+					<w2:mapchart id="map_chart" style="width:320px;height:240px;"></w2:mapchart>
+				</xf:group>
+				<xf:group id="" style="width:300px;">
+					<w2:textbox id="" label="피벗" style="height:24px;"></w2:textbox>
+					<w2:pivot id="pvt_pivot" style="width:300px;height:160px;" dataList="data:dlt_pivot" rows="rows" cols="cols" vals="vals"
+						aggregatorName="Sum">
+						<w2:fieldInfo>
+							<w2:field id="cols" name="구분"></w2:field>
+							<w2:field id="rows" name="지역"></w2:field>
+							<w2:field id="vals" name="금액"></w2:field>
+						</w2:fieldInfo>
+					</w2:pivot>
+				</xf:group>
+				<xf:group id="" style="width:420px;">
+					<w2:textbox id="" label="스케줄 캘린더" style="height:24px;"></w2:textbox>
+					<w2:scheduleCalendar id="scd_calendar" style="width:420px;height:300px;" version="7" ioFormat="yyyyMMdd"></w2:scheduleCalendar>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_version" label="버전 확인" ev:onclick="scwin.btn_version_onclick"
+					style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_config" label="설정 오염 확인" ev:onclick="scwin.btn_config_onclick"
+					style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

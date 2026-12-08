@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1128(9월정기 1663R): windowContainer onbeforearrangeiconclick(type) = 정렬 아이콘(vertical·horizontal·cascade·sequential) 클릭 시 정렬 전에 발생, false 반환 시 정렬 취소 -->
+	<!-- 첨부: onbeforearrangeiconclick.xml 의 구성(창 3개 createWindow·이벤트 핸들러)만 사용 -->
+	<head meta_screenName="windowContainer onbeforearrangeiconclick (WAEA-1128)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    ["window1", "window2", "window3"].forEach(function(windowId) {
+        wc1.createWindow({
+            title: windowId,
+            src: "/sample/common_link/windowContainer_onbeforeArrangeIcon_WAEA-1128_sub.xml",
+            windowId: windowId,
+            frameMode: "wframe"
+        });
+    });
+};
+
+// "type" 또는 "type|false"(정렬 취소 체크 시 false 반환)
+scwin.wc1_onbeforearrangeiconclick = function(type) {
+    if (chk_cancel.getValue() === "Y") {
+        scwin.setReturnValue(type + "|false");
+        return false;
+    }
+    scwin.setReturnValue(type);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1128] 정렬 아이콘 클릭 시 정렬 전에 onbeforearrangeiconclick 발생, false 반환 시 정렬 취소&lt;/b&gt;&lt;br/&gt;[확인 방법] 툴바의 정렬 아이콘 4개(세로·가로·계단·바둑판)를 클릭, &quot;정렬 취소&quot; 체크 후 다시 클릭 (출력 = 아이콘 유형|false 반환)&lt;br/&gt;[기대] 클릭한 아이콘 유형(vertical·horizontal·cascade·sequential)이 한 번씩 출력되고 창이 정렬됨 / 정렬 취소 체크 시 창 위치·크기 그대로"></w2:textbox>
+
+			<xf:select id="chk_cancel" appearance="full" cols="" rows="" selectedindex="-1" style="height:24px;margin-bottom:8px;">
+				<xf:choices>
+					<xf:item>
+						<xf:label><![CDATA[정렬 취소(false 반환)]]></xf:label>
+						<xf:value><![CDATA[Y]]></xf:value>
+					</xf:item>
+				</xf:choices>
+			</xf:select>
+			<w2:windowContainer id="wc1" style="position:relative;width:700px;height:400px;" ev:onbeforearrangeiconclick="scwin.wc1_onbeforearrangeiconclick"></w2:windowContainer>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

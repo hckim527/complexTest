@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1497 하위 화면: version 2 화면의 보존 블록(version 없음·빈 블록·같은 id·여러 블록) 적재 제외 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="서브">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<!-- version 없는 보존 블록 안 version 1 메시지: 적재 안 됨(혼용 오류 없음) -->
+			<w2:messagesKeep>
+				<w2:messages>
+					<w2:messageGroup id="G1">
+						<w2:message id="K_V1" tranId="K_V1">
+							<w2:field id="a" type="string" ioType="in" />
+						</w2:message>
+					</w2:messageGroup>
+				</w2:messages>
+			</w2:messagesKeep>
+			<!-- 빈 보존 블록 -->
+			<w2:messagesKeep version="2"></w2:messagesKeep>
+			<w2:messages version="2">
+				<w2:messageGroup id="G1">
+					<w2:message id="R_V2" tranId="R_V2" name="실제">
+						<w2:input>
+							<w2:field id="real" type="char" length="1" />
+						</w2:input>
+					</w2:message>
+				</w2:messageGroup>
+			</w2:messages>
+			<w2:mapInfo>
+				<w2:tranMap message="R_V2" group="G1">
+					<w2:input>
+						<w2:item field="real" component="ibx_real" />
+					</w2:input>
+				</w2:tranMap>
+			</w2:mapInfo>
+			<!-- 실제 메시지와 같은 id·다른 메시지·tranMap 을 가진 보존 블록: 적재 안 됨 -->
+			<w2:messagesKeep version="2">
+				<w2:messages version="2">
+					<w2:messageGroup id="G1">
+						<w2:message id="R_V2" tranId="R_V2" name="보존본">
+							<w2:input>
+								<w2:field id="keep" type="char" length="1" />
+							</w2:input>
+						</w2:message>
+						<w2:message id="K_V2" tranId="K_V2">
+							<w2:input>
+								<w2:field id="k" type="char" length="1" />
+							</w2:input>
+						</w2:message>
+					</w2:messageGroup>
+				</w2:messages>
+				<w2:mapInfo>
+					<w2:tranMap message="K_V2" group="G1">
+						<w2:input>
+							<w2:item field="k" component="ibx_k" />
+						</w2:input>
+					</w2:tranMap>
+					<w2:tranMap message="R_V2" group="G1">
+						<w2:input>
+							<w2:item field="real" component="ibx_dup" />
+						</w2:input>
+					</w2:tranMap>
+				</w2:mapInfo>
+			</w2:messagesKeep>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 이 화면의 메시지·화면 매핑 적재 결과(자기 화면 onpageload 에서 조회해 보관 → 부모 [확인] 이 읽음)
+scwin.info = [];
+scwin.onpageload = function () {
+    scwin.info = scwin.collect();
+};
+
+scwin.collect = function () {
+    var g = { group: "G1" };
+    var r = $p.getMessage("R_V2", g);
+    var maps = $p.getMapInfo();
+    return [
+        "하위 version 2 화면 실제 R_V2=" + (r ? r.name + "/" + r.input.fields.map(function (f) { return f.id; }).join(",") : "null"),
+        "하위 보존 블록 K_V1=" + $p.getMessage("K_V1", g) + " K_V2=" + $p.getMessage("K_V2", g),
+        "하위 tranMap 수=" + maps.length + " 연결=" + maps.map(function (m) { return m.message + ">" + m.input[0].component; }).join(",")
+    ];
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<w2:textbox id="lbl_sub" label="하위 화면(version 2 + 보존 블록)" style="width:300px;height:20px;"></w2:textbox>
+	</body>
+</html>

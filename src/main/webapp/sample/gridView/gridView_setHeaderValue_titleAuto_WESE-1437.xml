@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView setHeaderValue 후 titleAuto(accessibility 포함) body 셀 title 이 새 헤더명으로 갱신 / WESE-1437(WESE-1387 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1437_QA_gridView_setHeaderValue_titleAuto.xml 의 그리드 구성(accessibility·titleAuto 일반 셀)·데이터만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_acc" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="amount" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_auto" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="amount" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_fmt" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="amount" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_colTitle" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="amount" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.rows = [{ name: "홍길동", amount: "1000" }, { name: "김철수", amount: "2000" }, { name: "이영희", amount: "3000" }];
+
+scwin.onpageload = function() {
+	dlt_acc.setJSON(scwin.rows);
+	dlt_auto.setJSON(scwin.rows);
+	dlt_fmt.setJSON(scwin.rows);
+	dlt_colTitle.setJSON(scwin.rows);
+};
+
+scwin.grd_fmt_titleFormatter = function(rowIndex, colIndex, data) {
+	return "사용자 " + data;
+};
+
+// 이름 열 헤더를 "성명"으로 변경
+scwin.changeHeader = function() {
+	grd_acc.setHeaderValue("h1_name", "성명");
+	grd_auto.setHeaderValue("h2_name", "성명");
+	grd_fmt.setHeaderValue("h3_name", "성명");
+	grd_colTitle.setHeaderValue("h4_name", "성명");
+};
+
+scwin.btn_setHeader_onclick = function(e) {
+	scwin.changeHeader();
+};
+
+// 편집 중 헤더 변경 확인용: 2초 뒤 변경
+scwin.btn_setHeaderLater_onclick = function(e) {
+	setTimeout(scwin.changeHeader, 2000);
+};
+
+// 셀 title: 입력창이 있으면 입력창, 없으면 td
+scwin.cellTitle = function(grid, row, col) {
+	var td = grid.render.querySelector("td[id$='_cell_" + row + "_" + col + "']");
+	if (!td) return "(없음)";
+	var input = td.querySelector("input");
+	return (input || td).getAttribute("title");
+};
+
+scwin.colTitles = function(grid, col) {
+	var list = [];
+	for (var r = 0; r < grid.getRowCount(); r++) {
+		list.push(scwin.cellTitle(grid, r, col));
+	}
+	return list.join("|");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("G1 " + scwin.colTitles(grd_acc, 0) + " / " + scwin.colTitles(grd_acc, 1));
+	scwin.setReturnValue("G2 " + scwin.colTitles(grd_auto, 0) + " / " + scwin.colTitles(grd_auto, 1));
+	scwin.setReturnValue("G3 " + scwin.colTitles(grd_fmt, 0));
+	scwin.setReturnValue("G4 " + scwin.colTitles(grd_colTitle, 0));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1437] setHeaderValue 로 헤더를 바꾸면 titleAuto 셀 title(툴팁)이 새 헤더명으로 바로 바뀌어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [setHeaderValue] → [title 확인], G1 이름 셀 클릭 후 [title 확인], 새로 열어 [2초 후 setHeaderValue] → 바로 G1 이름 셀 편집 입력&lt;br/&gt;[기대] G1 이름 열 '성명 홍길동'(클릭 후도 같음), G2 이름 열 '성명', 금액 열·G3 titleFormatter·G4 컬럼 title 은 그대로, 편집 중 헤더가 바뀌어도 입력창 포커스·입력값 유지"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 accessibility=true (title = 헤더명 값)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView accessibility="true" dataList="data:dlt_acc" id="grd_acc" rowStatusVisible="false" style="width:320px;height:160px;">
+						<w2:caption id="c1" value="G1 accessibility gridView"></w2:caption>
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1_name" inputType="text" value="이름" width="150"/><w2:column id="h1_amount" inputType="text" value="금액" width="150"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="name" inputType="text" width="150"/><w2:column id="amount" inputType="text" width="150"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 titleAuto=true 일반 셀 (title = 헤더명)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_auto" id="grd_auto" rowStatusVisible="false" style="width:320px;height:160px;" titleAuto="true">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2_name" inputType="text" value="이름" width="150"/><w2:column id="h2_amount" inputType="text" value="금액" width="150"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="name" inputType="text" width="150"/><w2:column id="amount" inputType="text" width="150"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="G3 accessibility + titleFormatter (대조, 그대로)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView accessibility="true" dataList="data:dlt_fmt" id="grd_fmt" rowStatusVisible="false" style="width:320px;height:160px;" titleFormatter="scwin.grd_fmt_titleFormatter">
+						<w2:caption id="c3" value="G3 titleFormatter gridView"></w2:caption>
+						<w2:header id="h3"><w2:row id="h3r"><w2:column id="h3_name" inputType="text" value="이름" width="150"/><w2:column id="h3_amount" inputType="text" value="금액" width="150"/></w2:row></w2:header>
+						<w2:gBody id="b3"><w2:row id="b3r"><w2:column id="name" inputType="text" width="150"/><w2:column id="amount" inputType="text" width="150"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="G4 accessibility + 이름 컬럼 title (대조, 그대로)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView accessibility="true" dataList="data:dlt_colTitle" id="grd_colTitle" rowStatusVisible="false" style="width:320px;height:160px;">
+						<w2:caption id="c4" value="G4 column title gridView"></w2:caption>
+						<w2:header id="h4"><w2:row id="h4r"><w2:column id="h4_name" inputType="text" value="이름" width="150"/><w2:column id="h4_amount" inputType="text" value="금액" width="150"/></w2:row></w2:header>
+						<w2:gBody id="b4"><w2:row id="b4r"><w2:column id="name" inputType="text" title="고객명" width="150"/><w2:column id="amount" inputType="text" width="150"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setHeader_onclick" id="btn_setHeader" label="setHeaderValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setHeaderLater_onclick" id="btn_setHeaderLater" label="2초 후 setHeaderValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="title 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

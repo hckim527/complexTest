@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pageList renderType="list" buttonShowType 2·3·4(accessibility 설정 유무)에서 다음/마지막 페이지 버튼 li 에 '="" 비정상 속성이 없어야 함, displaySearchbox 입력란 input 속성 사이 공백 누락 없음 / WESD-1983 / 확인 10월정기 1672R -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.list().forEach(function(pgl) { pgl.setCount(25); });
+};
+
+scwin.list = function() {
+	return [pgl_l2, pgl_l3, pgl_l4, pgl_a2, pgl_a3, pgl_a4, pgl_sb];
+};
+
+// 페이지 이동(사용자 조작) 시 pageList id·현재/이전 페이지
+scwin.pgl_onchange = function(current, before) {
+	scwin.setReturnValue("onchange " + this.org_id + " " + current + "/" + before);
+};
+
+// pageList 별 다음 버튼 li id·따옴표가 든 li 속성 수·선택 페이지, 입력란은 생성 마크업의 속성 사이 공백 누락 수
+scwin.btn_check_onclick = function(e) {
+	scwin.list().forEach(function(pgl) {
+		var lis = [].slice.call(document.getElementById(pgl.id).querySelectorAll("li"));
+		var next = lis.filter(function(li) { return /_(next|nextPage)_btn$/.test(li.id); }).map(function(li) { return li.id.replace(pgl.id + "_", ""); });
+		var bad = lis.filter(function(li) { return li.getAttributeNames().some(function(a) { return /['"]/.test(a); }); }).length;
+		var line = pgl.org_id + " li=" + next.join(",") + " bad=" + bad + " sel=" + pgl.getSelectedIndex();
+		if (pgl.options.displaySearchbox) {
+			var input = (pgl.toHTML().match(/<input[^>]*>/) || [""])[0];
+			line += " inputNoSpace=" + (input.match(/='[^']*'[A-Za-z]/g) || []).length;
+		}
+		scwin.setReturnValue(line);
+	});
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1983] pageList(renderType=list) 다음/마지막 페이지 버튼 li 에 '=&quot;&quot; 비정상 속성이 없어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [상태 확인] → 각 pageList 다음/마지막 버튼 클릭 → 입력란 pageList 에 3 입력 후 Enter, 문자 a 입력 → [상태 확인]&lt;br/&gt;[기대] 모든 pageList bad=0, 입력란 마크업 공백 누락 0 / 다음·마지막 클릭 시 페이지 이동·onchange 발생, 입력란 숫자 Enter 이동·문자 입력 안 됨"></w2:textbox>
+
+			<xf:group id="grp_pgls" style="display:flex;flex-direction:column;gap:8px;">
+				<w2:textbox id="lbl_l2" label="pgl_l2 : buttonShowType=2" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="2" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_l2" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_l3" label="pgl_l3 : buttonShowType=3" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="3" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_l3" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_l4" label="pgl_l4 : buttonShowType=4" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="4" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_l4" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_a2" label="pgl_a2 : buttonShowType=2, accessibility=true" style="font-size:12px;"></w2:textbox>
+				<w2:pageList accessibility="true" buttonShowType="2" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_a2" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_a3" label="pgl_a3 : buttonShowType=3, accessibility=true" style="font-size:12px;"></w2:textbox>
+				<w2:pageList accessibility="true" buttonShowType="3" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_a3" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_a4" label="pgl_a4 : buttonShowType=4, accessibility=true" style="font-size:12px;"></w2:textbox>
+				<w2:pageList accessibility="true" buttonShowType="4" displayFormat="#" ev:onchange="scwin.pgl_onchange" id="pgl_a4" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_sb" label="pgl_sb : buttonShowType=3, displaySearchbox=true (입력란)" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="3" displayFormat="#" displaySearchbox="true" ev:onchange="scwin.pgl_onchange" id="pgl_sb" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

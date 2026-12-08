@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input editFormat + editPlaceholderChar + maxlength(마스크 길이와 같음) 입력 차단 수정 확인 / Jira WAEA-1192 / 확인 9월정기 1663R -->
+<!-- 첨부: input_editFormat_maxLength.xml 의 inputBox 4개 속성만 사용 + WAEA-742 회귀 input 추가 (editFormat maxlength 무시·lengthCheckIgnoreChar·일반 maxlength 는 WAEA-1193 샘플에서 확인) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// focus out 시 getValue() 출력
+scwin.input_onblur = function(e) {
+	scwin.setReturnValue(this.getOriginalID() + " : " + this.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1192] input 에 editFormat + editPlaceholderChar 와 마스크 길이와 같은 maxlength 를 설정해도 값이 입력됨&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력창 클릭 → 옆 라벨의 값 입력 → 바깥 클릭&lt;br/&gt;[기대] editFormat 입력창 4개는 maxlength 와 무관하게 02-1234-5678 로 입력(getValue 0212345678), number #,### 는 12,345"></w2:textbox>
+
+			<xf:group id="" style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ibx_ph12 : editFormat=##-####-####, maxlength=12, editPlaceholderChar=_ (입력 021234567890)" style="width:600px;height:24px;"></w2:textbox>
+					<xf:input id="ibx_ph12" editFormat="##-####-####" maxlength="12" editDisplayChar="_" editPlaceholderChar="_" lengthCheckIgnoreChar="-" style="width:150px;height:24px;" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ibx_np12 : editFormat=##-####-####, maxlength=12 (입력 021234567890)" style="width:600px;height:24px;"></w2:textbox>
+					<xf:input id="ibx_np12" editFormat="##-####-####" maxlength="12" lengthCheckIgnoreChar="-" style="width:150px;height:24px;" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ibx_ph13 : editFormat=##-####-####, maxlength=13, editPlaceholderChar=_ (입력 021234567890)" style="width:600px;height:24px;"></w2:textbox>
+					<xf:input id="ibx_ph13" editFormat="##-####-####" maxlength="13" editDisplayChar="_" editPlaceholderChar="_" lengthCheckIgnoreChar="-" style="width:150px;height:24px;" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ibx_np13 : editFormat=##-####-####, maxlength=13 (입력 021234567890)" style="width:600px;height:24px;"></w2:textbox>
+					<xf:input id="ibx_np13" editFormat="##-####-####" maxlength="13" lengthCheckIgnoreChar="-" style="width:150px;height:24px;" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+				<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+					<w2:textbox id="" label="ibx_num5 : number, displayFormat=#,###, maxlength=5 (입력 1234567)" style="width:600px;height:24px;"></w2:textbox>
+					<xf:input id="ibx_num5" dataType="number" displayFormat="#,###" applyFormat="all" maxlength="5" style="width:150px;height:24px;" ev:onblur="scwin.input_onblur"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

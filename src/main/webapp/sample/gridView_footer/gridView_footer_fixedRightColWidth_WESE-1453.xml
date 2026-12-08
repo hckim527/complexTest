@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView fixedRightColumn 설정 시 우측 고정 컬럼 폭을 바꾸면 footer 의 같은 컬럼 폭도 본문과 같이 갱신 / WESE-1453 / 확인 11월정기 1694R -->
+<!-- 첨부: jira_sample_gridView_fixedRightColumn_footer.xml·WESE_1453_gridView_fixedRightColumn_footer_matrix.xml 의 그리드 구성(우측 고정 1·2개, 대조 고정 없음)·판정 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_cut" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="grp" name="그룹"/>
+						<w2:column dataType="number" id="amt" name="금액"/>
+						<w2:column dataType="text" id="drawNo" name="도면번호"/>
+						<w2:column dataType="text" id="specNo" name="규격번호"/>
+						<w2:column dataType="text" id="partNo" name="부품번호"/>
+						<w2:column dataType="number" id="qty" name="납지수량"/>
+						<w2:column dataType="number" id="cut" name="삭감금액"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><grp><![CDATA[A]]></grp><amt><![CDATA[2287992]]></amt><drawNo><![CDATA[60445133]]></drawNo><specNo><![CDATA[1040-4002]]></specNo><partNo><![CDATA[604451330001]]></partNo><qty><![CDATA[3]]></qty><cut><![CDATA[9]]></cut></w2:row>
+						<w2:row><grp><![CDATA[B]]></grp><amt><![CDATA[2287317]]></amt><drawNo><![CDATA[60445161]]></drawNo><specNo><![CDATA[1040-4002]]></specNo><partNo><![CDATA[604451610001]]></partNo><qty><![CDATA[17]]></qty><cut><![CDATA[0]]></cut></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 우측 고정 컬럼 폭 변경: 납지수량 150, 삭감금액 250 (세 그리드 모두)
+scwin.btn_width_onclick = function(e) {
+	var grids = [grd_fix1, grd_fix2, grd_noFix];
+	for (var i = 0; i < grids.length; i++) {
+		grids[i].setColumnWidth("qty", 150);
+		grids[i].setColumnWidth("cut", 250);
+	}
+};
+
+// 고정 1개 그리드의 삭감금액 숨긴 뒤 다시 표시
+scwin.btn_visible_onclick = function(e) {
+	grd_fix1.setColumnVisible("cut", false);
+	grd_fix1.setColumnVisible("cut", true);
+};
+
+// 고정 1개 그리드의 우측 고정 범위를 2개로 변경
+scwin.btn_fixRight_onclick = function(e) {
+	grd_fix1.setFixedRightColumn(2);
+};
+
+// 그리드별 마지막 두 컬럼의 body / footer col 폭과 화면 오른쪽 끝 차이(body - footer) 출력
+scwin.btn_check_onclick = function(e) {
+	var grids = [grd_fix1, grd_fix2, grd_noFix];
+	for (var i = 0; i < grids.length; i++) {
+		var body = document.getElementById(grids[i].id + "_body_table");
+		var foot = document.getElementById(grids[i].id + "_foot_table");
+		var bc = body.getElementsByTagName("col");
+		var fc = foot.getElementsByTagName("col");
+		var n = bc.length;
+		var gap = Math.round(body.getBoundingClientRect().right) - Math.round(foot.getBoundingClientRect().right);
+		scwin.setReturnValue(grids[i].org_id + " body " + bc[n - 2].style.width + "," + bc[n - 1].style.width
+			+ " footer " + fc[n - 2].style.width + "," + fc[n - 1].style.width + " 끝차 " + gap);
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1453] 우측 고정 컬럼(fixedRightColumn) 폭을 바꾸면 footer 의 같은 컬럼 폭도 본문과 같이 바뀌어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [우측 고정 컬럼 폭 변경]·[삭감금액 숨김 후 표시]·[우측 고정 2개로 변경] 클릭 또는 '삭감금액' 헤더 오른쪽 경계를 마우스로 끌기 → [폭 확인]&lt;br/&gt;[기대] 그리드마다 body 폭 = footer 폭, 끝차 0(footer 오른쪽에 흰 공백 없음)"></w2:textbox>
+
+			<w2:textbox id="" label="우측 고정 1개 + footer" style="font-weight:bold;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_cut" fixedRightColumn="1" id="grd_fix1" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" style="width:700px;height:160px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column id="h_grp" inputType="text" value="그룹" width="60"/>
+						<w2:column id="h_amt" inputType="text" value="금액" width="130"/>
+						<w2:column id="h_drawNo" inputType="text" value="도면번호" width="130"/>
+						<w2:column id="h_specNo" inputType="text" value="규격번호" width="130"/>
+						<w2:column id="h_partNo" inputType="text" value="부품번호" width="130"/>
+						<w2:column id="h_qty" inputType="text" value="납지수량" width="90"/>
+						<w2:column id="h_cut" inputType="text" value="삭감금액" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column id="grp" inputType="text" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" id="amt" inputType="text" textAlign="right" width="130"/>
+						<w2:column id="drawNo" inputType="text" width="130"/>
+						<w2:column id="specNo" inputType="text" width="130"/>
+						<w2:column id="partNo" inputType="text" width="130"/>
+						<w2:column dataType="number" id="qty" inputType="text" textAlign="right" width="90"/>
+						<w2:column dataType="number" displayFormat="#,###" id="cut" inputType="text" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer1">
+					<w2:row id="frow1">
+						<w2:column id="f_grp" inputType="text" value="" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" expression="sum('amt')" id="f_amt" inputType="expression" textAlign="right" width="130"/>
+						<w2:column id="f_label" inputType="text" value="삭감금액 총액" width="130"/>
+						<w2:column id="f_e1" inputType="text" value="" width="130"/>
+						<w2:column id="f_e2" inputType="text" value="" width="130"/>
+						<w2:column dataType="number" expression="sum('qty')" id="f_qty" inputType="expression" textAlign="right" width="90"/>
+						<w2:column dataType="number" expression="sum('cut')" id="f_cut" inputType="expression" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+
+			<w2:textbox id="" label="우측 고정 2개 + footer" style="font-weight:bold;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_cut" fixedRightColumn="2" id="grd_fix2" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" style="width:700px;height:160px;">
+				<w2:header id="header2">
+					<w2:row id="hrow2">
+						<w2:column id="h2_grp" inputType="text" value="그룹" width="60"/>
+						<w2:column id="h2_amt" inputType="text" value="금액" width="130"/>
+						<w2:column id="h2_drawNo" inputType="text" value="도면번호" width="130"/>
+						<w2:column id="h2_specNo" inputType="text" value="규격번호" width="130"/>
+						<w2:column id="h2_partNo" inputType="text" value="부품번호" width="130"/>
+						<w2:column id="h2_qty" inputType="text" value="납지수량" width="90"/>
+						<w2:column id="h2_cut" inputType="text" value="삭감금액" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2">
+					<w2:row id="brow2">
+						<w2:column id="grp" inputType="text" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" id="amt" inputType="text" textAlign="right" width="130"/>
+						<w2:column id="drawNo" inputType="text" width="130"/>
+						<w2:column id="specNo" inputType="text" width="130"/>
+						<w2:column id="partNo" inputType="text" width="130"/>
+						<w2:column dataType="number" id="qty" inputType="text" textAlign="right" width="90"/>
+						<w2:column dataType="number" displayFormat="#,###" id="cut" inputType="text" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer2">
+					<w2:row id="frow2">
+						<w2:column id="f2_grp" inputType="text" value="" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" expression="sum('amt')" id="f2_amt" inputType="expression" textAlign="right" width="130"/>
+						<w2:column id="f2_label" inputType="text" value="삭감금액 총액" width="130"/>
+						<w2:column id="f2_e1" inputType="text" value="" width="130"/>
+						<w2:column id="f2_e2" inputType="text" value="" width="130"/>
+						<w2:column dataType="number" expression="sum('qty')" id="f2_qty" inputType="expression" textAlign="right" width="90"/>
+						<w2:column dataType="number" expression="sum('cut')" id="f2_cut" inputType="expression" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+
+			<w2:textbox id="" label="대조: 우측 고정 없음 + footer" style="font-weight:bold;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_cut" id="grd_noFix" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" style="width:700px;height:160px;">
+				<w2:header id="header3">
+					<w2:row id="hrow3">
+						<w2:column id="h3_grp" inputType="text" value="그룹" width="60"/>
+						<w2:column id="h3_amt" inputType="text" value="금액" width="130"/>
+						<w2:column id="h3_drawNo" inputType="text" value="도면번호" width="130"/>
+						<w2:column id="h3_specNo" inputType="text" value="규격번호" width="130"/>
+						<w2:column id="h3_partNo" inputType="text" value="부품번호" width="130"/>
+						<w2:column id="h3_qty" inputType="text" value="납지수량" width="90"/>
+						<w2:column id="h3_cut" inputType="text" value="삭감금액" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody3">
+					<w2:row id="brow3">
+						<w2:column id="grp" inputType="text" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" id="amt" inputType="text" textAlign="right" width="130"/>
+						<w2:column id="drawNo" inputType="text" width="130"/>
+						<w2:column id="specNo" inputType="text" width="130"/>
+						<w2:column id="partNo" inputType="text" width="130"/>
+						<w2:column dataType="number" id="qty" inputType="text" textAlign="right" width="90"/>
+						<w2:column dataType="number" displayFormat="#,###" id="cut" inputType="text" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer3">
+					<w2:row id="frow3">
+						<w2:column id="f3_grp" inputType="text" value="" width="60"/>
+						<w2:column dataType="number" displayFormat="#,###" expression="sum('amt')" id="f3_amt" inputType="expression" textAlign="right" width="130"/>
+						<w2:column id="f3_label" inputType="text" value="삭감금액 총액" width="130"/>
+						<w2:column id="f3_e1" inputType="text" value="" width="130"/>
+						<w2:column id="f3_e2" inputType="text" value="" width="130"/>
+						<w2:column dataType="number" expression="sum('qty')" id="f3_qty" inputType="expression" textAlign="right" width="90"/>
+						<w2:column dataType="number" expression="sum('cut')" id="f3_cut" inputType="expression" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_width_onclick" id="btn_width" label="우측 고정 컬럼 폭 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_visible_onclick" id="btn_visible" label="삭감금액 숨김 후 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_fixRight_onclick" id="btn_fixRight" label="우측 고정 2개로 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="폭 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

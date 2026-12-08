@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView 셀 expr·exprColor·exprBackground 가 한글 컬럼 ID 를 참조해도 setCellData·셀 편집 후 다시 계산 / WAEA-1330 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1330_sample.zip(main.xml) 의 한글·영문 대조 그리드 구성 사용 + 본문 완료 조건(exprBackground, 셀 편집) 추가(합계A 는 금액A * 2 로 변경) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1330] gridView 셀 expr 한글 컬럼 ID 참조 재계산" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="상품명" name="상품명"/>
+						<w2:column dataType="number" id="단가" name="단가"/>
+						<w2:column dataType="number" id="수량" name="수량"/>
+						<w2:column dataType="number" id="금액A" name="금액A"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><상품명><![CDATA[노트북]]></상품명><단가><![CDATA[1500]]></단가><수량><![CDATA[2]]></수량><금액A><![CDATA[10]]></금액A></w2:row>
+						<w2:row><상품명><![CDATA[마우스]]></상품명><단가><![CDATA[30]]></단가><수량><![CDATA[5]]></수량><금액A><![CDATA[20]]></금액A></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_control" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="product" name="product"/>
+						<w2:column dataType="number" id="price" name="price"/>
+						<w2:column dataType="number" id="qty" name="qty"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><price><![CDATA[1500]]></price><qty><![CDATA[2]]></qty></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><price><![CDATA[30]]></price><qty><![CDATA[5]]></qty></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.btn_setQty_onclick = function (e) {
+    dlt_order.setCellData(0, "수량", 4);
+    dlt_control.setCellData(0, "qty", 4);
+    scwin.setReturnValue("setCellData 수량=" + dlt_order.getCellData(0, "수량") + ", qty=" + dlt_control.getCellData(0, "qty"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1330] 셀 expr 이 한글 컬럼 ID 를 참조해도 값 변경 후 다시 계산&lt;/b&gt;&lt;br/&gt;[확인 방법] [1행 수량을 4로 변경] 클릭 → 2행 수량 셀을 10으로 편집 → 1행 금액A 셀을 20으로 편집&lt;br/&gt;[기대] 금액(expr)이 영문 amount(expr)와 같이 6000·300 으로, 합계A(expr)가 40으로 다시 계산되고 1행 수량 글자색·단가 배경색이 바뀜"></w2:textbox>
+
+			<w2:textbox id="" label="한글 컬럼 ID: 금액 expr=&quot;단가 * 수량&quot;, 합계A expr=&quot;금액A * 2&quot;, 수량 exprColor·단가 exprBackground=&quot;수량 &gt; 3&quot;" style="margin-bottom:6px;"></w2:textbox>
+			<w2:gridView id="grd_order" dataList="data:dlt_order" style="width:620px;height:90px;" defaultCellHeight="20" autoFit="allColumn">
+				<w2:header>
+					<w2:row>
+						<w2:column id="h_name" width="100" inputType="text" displayMode="label" value="상품명"></w2:column>
+						<w2:column id="h_price" width="80" inputType="text" displayMode="label" value="단가"></w2:column>
+						<w2:column id="h_qty" width="60" inputType="text" displayMode="label" value="수량"></w2:column>
+						<w2:column id="h_amtA" width="80" inputType="text" displayMode="label" value="금액A"></w2:column>
+						<w2:column id="h_amount" width="100" inputType="text" displayMode="label" value="금액(expr)"></w2:column>
+						<w2:column id="h_sumA" width="100" inputType="text" displayMode="label" value="합계A(expr)"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody>
+					<w2:row>
+						<w2:column id="상품명" width="100" inputType="text"></w2:column>
+						<w2:column id="단가" width="80" inputType="text" dataType="number" textAlign="right" exprBackground="iif(수량 &gt; 3, 'yellow', '')"></w2:column>
+						<w2:column id="수량" width="60" inputType="text" dataType="number" textAlign="right" exprColor="iif(수량 &gt; 3, 'red', 'blue')"></w2:column>
+						<w2:column id="금액A" width="80" inputType="text" dataType="number" textAlign="right"></w2:column>
+						<w2:column id="금액" width="100" inputType="text" dataType="number" textAlign="right" readOnly="true" expr="단가 * 수량"></w2:column>
+						<w2:column id="합계A" width="100" inputType="text" dataType="number" textAlign="right" readOnly="true" expr="금액A * 2"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="영문 대조: amount expr=&quot;price * qty&quot;" style="margin-top:8px;margin-bottom:6px;"></w2:textbox>
+			<w2:gridView id="grd_control" dataList="data:dlt_control" style="width:620px;height:90px;" defaultCellHeight="20" autoFit="allColumn">
+				<w2:header>
+					<w2:row>
+						<w2:column id="h2_product" width="100" inputType="text" displayMode="label" value="product"></w2:column>
+						<w2:column id="h2_price" width="80" inputType="text" displayMode="label" value="price"></w2:column>
+						<w2:column id="h2_qty" width="60" inputType="text" displayMode="label" value="qty"></w2:column>
+						<w2:column id="h2_amount" width="100" inputType="text" displayMode="label" value="amount(expr)"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody>
+					<w2:row>
+						<w2:column id="product" width="100" inputType="text"></w2:column>
+						<w2:column id="price" width="80" inputType="text" dataType="number" textAlign="right"></w2:column>
+						<w2:column id="qty" width="60" inputType="text" dataType="number" textAlign="right"></w2:column>
+						<w2:column id="amount" width="100" inputType="text" dataType="number" textAlign="right" readOnly="true" expr="price * qty"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setQty_onclick" id="btn_setQty" label="1행 수량을 4로 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

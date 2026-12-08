@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView servletPopup="true"(JSP 업로드 팝업) advancedExcelUpload 에서도 dataList onbeforeexcelupload 가 chunk 마다 호출되고 가공·취소가 반영됨 / WAEA-1362 (WAEA-1237 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1362_gridView_advancedExcelUpload_servletPopup_onbeforeexcelupload.xml 의 업로드 옵션·가공 규칙만 사용(URL 파라미터 → 버튼), 업로드 파일 WESE_1401_gridView_advancedExcelUpload_chunk32.xlsx(헤더 + r01~r32 / 11~352) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" ev:onbeforeexcelupload="scwin.dataList1_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.initRows = [{ col1: "init1", col2: "1" }, { col1: "init2", col2: "2" }, { col1: "init3", col2: "3" }];
+scwin.mode = "none";
+scwin.rejected = false;
+scwin.readEndCount = 0;
+scwin.dataList = dataList1;
+
+scwin.onpageload = function() {
+	dataList1.setJSON(scwin.initRows);
+	dataList2.setJSON(scwin.initRows);
+};
+
+// 호출 기록: "before|chunk index|행 수"
+scwin.dataList1_onbeforeexcelupload = function(info) {
+	var index = info.chunkInfo ? info.chunkInfo.index : -1;
+	scwin.setReturnValue("before|" + index + "|" + info.data.length);
+	if (scwin.mode == "process") { // col1 이 5 로 끝나는 행 제외, col2 뒤에 "!"
+		var out = [];
+		for (var i = 0; i < info.data.length; i++) {
+			if (/5$/.test(info.data[i].col1)) {
+				continue;
+			}
+			out.push({ col1: info.data[i].col1, col2: info.data[i].col2 + "!" });
+		}
+		return { data: out };
+	}
+	if (scwin.mode == "reject0" && index == 0) {
+		return false;
+	}
+	if (scwin.mode == "rejectOnce1" && index == 1 && !scwin.rejected) {
+		scwin.rejected = true;
+		return false;
+	}
+};
+
+// 완료: "end|발생 횟수|Row 수"
+scwin.gridView_onfilereadend = function(value) {
+	scwin.readEndCount++;
+	scwin.setReturnValue("end|" + scwin.readEndCount + "|" + scwin.dataList.getRowCount());
+};
+
+scwin.upload = function(grid, mode, opt) {
+	scwin.mode = mode;
+	scwin.dataList = grid == gridView2 ? dataList2 : dataList1;
+	var options = { loadingMode: "SAX", chunkNum: 10, status: "C", startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1, headerExist: "0" };
+	for (var key in opt) {
+		options[key] = opt[key];
+	}
+	grid.advancedExcelUpload(options);
+};
+
+scwin.btn_none_onclick = function(e) { scwin.upload(gridView1, "none", {}); };
+scwin.btn_process_onclick = function(e) { scwin.upload(gridView1, "process", {}); };
+scwin.btn_appendProcess_onclick = function(e) { scwin.upload(gridView1, "process", { append: "1" }); };
+scwin.btn_reject0_onclick = function(e) { scwin.upload(gridView1, "reject0", {}); };
+scwin.btn_xhrReject1_onclick = function(e) { scwin.upload(gridView1, "rejectOnce1", { useXHR: true }); };
+scwin.btn_noEvent_onclick = function(e) { scwin.upload(gridView2, "none", {}); };
+
+// Row 확인: "rows|Row 수|첫 Row col1|마지막 Row col1|마지막 Row col2|마지막 Row 상태"
+scwin.btn_rows_onclick = function(e) {
+	var dl = scwin.dataList;
+	var last = dl.getRowCount() - 1;
+	scwin.setReturnValue("rows|" + dl.getRowCount() + "|" + dl.getCellData(0, "col1") + "|" + dl.getCellData(last, "col1") + "|" + dl.getCellData(last, "col2") + "|" + dl.getRowStatus(last));
+};
+
+// 리턴 값 초기화(초기 3 Row 로 되돌림)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.readEndCount = 0;
+	scwin.rejected = false;
+	dataList1.setJSON(scwin.initRows);
+	dataList2.setJSON(scwin.initRows);
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1362] JSP 업로드 팝업(servletPopup) 엑셀 업로드에서도 dataList onbeforeexcelupload 가 호출되고 가공·취소가 반영되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 250 확인 대기 — 로컬 Studio 미리보기는 JSP 업로드 창이 빈 화면&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 32 Row xlsx 선택 → File Upload (chunkNum 10) → Row 확인&lt;br/&gt;[기대] chunk 마다 before 4번(10·10·10·2) 후 32 Row / 가공 29 Row / 첫 chunk 취소 시 초기 3 Row 유지·end 없음 / useXHR 두 번째 chunk 취소 시 10 Row·업로드 창 유지, 다시 업로드하면 32 Row / 이벤트 없는 dataList 는 32 Row"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="onbeforeexcelupload 지정 dataList" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView1" dataList="data:dataList1" servletPopup="true" style="width:300px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="column1" inputType="text" width="140" value="name1"></w2:column>
+								<w2:column id="column2" inputType="text" width="140" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="col1" inputType="text" width="140"></w2:column>
+								<w2:column id="col2" inputType="text" width="140"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="이벤트 미지정 dataList(하위호환)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView2" dataList="data:dataList2" servletPopup="true" style="width:300px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="column3" inputType="text" width="140" value="name1"></w2:column>
+								<w2:column id="column4" inputType="text" width="140" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col1" inputType="text" width="140"></w2:column>
+								<w2:column id="col2" inputType="text" width="140"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_none" label="업로드" ev:onclick="scwin.btn_none_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_process" label="업로드(가공)" ev:onclick="scwin.btn_process_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_appendProcess" label="업로드(append·가공)" ev:onclick="scwin.btn_appendProcess_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_reject0" label="업로드(첫 chunk 취소)" ev:onclick="scwin.btn_reject0_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xhrReject1" label="업로드(useXHR·두 번째 chunk 1회 취소)" ev:onclick="scwin.btn_xhrReject1_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_noEvent" label="업로드(이벤트 미지정)" ev:onclick="scwin.btn_noEvent_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_rows" label="Row 확인" ev:onclick="scwin.btn_rows_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1258 insertColumn colIndex 중간 삽입 시 데이터 위치·컬럼 인덱스 일치 (10월정기 1672R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<!-- 버튼마다 별도 dataList (같은 col1~col3 데이터) -->
+				<w2:dataList id="dl_mid" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+						<w2:row><col1>r3c1</col1><col2>r3c2</col2><col3>r3c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dl_pos" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dl_omit" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dl_sort" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+						<w2:row><col1>r3c1</col1><col2>r3c2</col2><col3>r3c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<!-- dataList ignoreStatus=true, col1 미설정·col2 명시 false·col3 명시 true -->
+				<w2:dataList id="dl_ignore" baseNode="list" repeatNode="map" ignoreStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text" ignoreStatus="false"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text" ignoreStatus="true"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1258 (10월정기 1672R): 첨부 WESE_1280_dataList_ignoreStatus_contract.xml 의 M(insertColumn colIndex) 시나리오만 사용, colIndex 변형·생략·ignoreStatus·행 삭제·정렬은 댓글 확인 결과 기준으로 추가 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 컬럼 순서대로 "컬럼ID=getColumnIndex:row 값"
+scwin.columns = function (dl, row) {
+    var arr = [];
+    for (var i = 0; i < dl.getTotalCol(); i++) {
+        var id = dl.getColumnID(i);
+        arr.push(id + "=" + dl.getColumnIndex(id) + ":" + dl.getCellData(row, id));
+    }
+    return arr.join(" ");
+};
+
+// colX 를 colIndex 1 에 삽입 → 인덱스·값·getRowJSON, colX 값 변경 후 getRowJSON
+scwin.btn_mid_onclick = function () {
+    dl_mid.insertColumn("colX", { "name": "nameX", "dataType": "text", "colIndex": 1, "defaultValue": "NEW" });
+    scwin.setReturnValue("colIndex 1 | " + scwin.columns(dl_mid, 0));
+    scwin.setReturnValue("getRowJSON(0)=" + JSON.stringify(dl_mid.getRowJSON(0)));
+    dl_mid.setCellData(0, "colX", "EDIT");
+    scwin.setReturnValue("colX 변경 후 getRowJSON(0)=" + JSON.stringify(dl_mid.getRowJSON(0)));
+};
+
+// colIndex 0 → 마지막(컬럼 수) → 문자열 "1" → 범위 밖 99 → 음수 -1 순서로 삽입
+scwin.btn_pos_onclick = function () {
+    dl_pos.insertColumn("cZero", { "name": "nZero", "colIndex": 0, "defaultValue": "V0" });
+    dl_pos.insertColumn("cLast", { "name": "nLast", "colIndex": dl_pos.getTotalCol(), "defaultValue": "VL" });
+    dl_pos.insertColumn("cStr", { "name": "nStr", "colIndex": "1", "defaultValue": "VS" });
+    dl_pos.insertColumn("cOver", { "name": "nOver", "colIndex": 99, "defaultValue": "VO" });
+    dl_pos.insertColumn("cMinus", { "name": "nMinus", "colIndex": -1, "defaultValue": "VM" });
+    scwin.setReturnValue("colIndex 0·마지막·\"1\"·99·-1 | " + scwin.columns(dl_pos, 0));
+};
+
+// colIndex 생략 → 맨 끝
+scwin.btn_omit_onclick = function () {
+    dl_omit.insertColumn("colX", { "name": "nameX", "dataType": "text", "defaultValue": "NEW" });
+    scwin.setReturnValue("colIndex 생략 | " + scwin.columns(dl_omit, 0));
+};
+
+// colIndex 1 삽입 → 행별 값 지정 → col1 내림차순 정렬 → 첫 행 삭제
+scwin.btn_sort_onclick = function () {
+    dl_sort.insertColumn("colX", { "name": "nameX", "dataType": "text", "colIndex": 1, "defaultValue": "NEW" });
+    for (var i = 0; i < dl_sort.getRowCount(); i++) {
+        dl_sort.setCellData(i, "colX", "X" + (i + 1));
+    }
+    dl_sort.sort("col1", 1);
+    dl_sort.removeRow(0);
+    var arr = [];
+    for (var r = 0; r < dl_sort.getRowCount(); r++) {
+        arr.push("row" + r + "[" + dl_sort.getCellData(r, "col1") + "," + dl_sort.getCellData(r, "colX") + "," + dl_sort.getCellData(r, "col2") + "]");
+    }
+    scwin.setReturnValue("정렬·행 삭제 | " + arr.join(" "));
+};
+
+// ignoreStatus=false 컬럼을 colIndex 1 에 삽입 → col1 삭제 → colX·col3 값 변경
+scwin.btn_ignore_onclick = function () {
+    dl_ignore.insertColumn("colX", { "name": "nameX", "dataType": "text", "colIndex": 1, "ignoreStatus": false });
+    var before = JSON.stringify(dl_ignore.getIgnoreStatus());
+    dl_ignore.removeColumn("col1");
+    dl_ignore.setCellData(0, "colX", "EDIT");
+    dl_ignore.setCellData(1, "col3", "EDIT");
+    scwin.setReturnValue("ignoreStatus 삽입 후=" + before + " | col1 삭제 후=" + JSON.stringify(dl_ignore.getIgnoreStatus())
+        + " | colX row0=" + dl_ignore.getRowStatus(0) + " | col3 row1=" + dl_ignore.getRowStatus(1));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1258] dataList 컬럼을 colIndex 위치에 추가하면 데이터 위치와 컬럼 인덱스가 일치&lt;/b&gt;&lt;br/&gt;[전제] 데이터 col1~col3(row0=r1c1·r1c2·r1c3), 버튼마다 별도 dataList&lt;br/&gt;[확인 방법] 각 버튼 클릭 → 리턴 값의 컬럼ID=인덱스:값 확인&lt;br/&gt;[기대] 추가 컬럼은 지정 위치(숫자가 아니거나 범위 밖이면 맨 끝)에 기본값으로 추가되고 기존 컬럼 값·인덱스가 어긋나지 않음, 값 변경·정렬·행 삭제·ignoreStatus 도 같은 위치 기준"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btn_mid" label="colIndex 1 추가" ev:onclick="scwin.btn_mid_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_pos" label="colIndex 0·마지막·&quot;1&quot;·99·-1 추가" ev:onclick="scwin.btn_pos_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_omit" label="colIndex 생략 추가" ev:onclick="scwin.btn_omit_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_sort" label="colIndex 1 추가 후 정렬·행 삭제" ev:onclick="scwin.btn_sort_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_ignore" label="ignoreStatus=false 컬럼 colIndex 1 추가 후 col1 삭제" ev:onclick="scwin.btn_ignore_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

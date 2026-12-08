@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input dataType=number/float + displayFormat + applyFormat=all + refSync=true 입력 중 커서가 포맷 문자 뒤로 이동하지 않고 DataMap 즉시 반영 유지 / WAEA-1164 / 확인 9월정기 1663R -->
+<!-- 첨부 input_dataType_number_float_postfix.xml 의 refSync input(float #,##0.0)·대조 input 과 WAEA-793 postfix(%) 케이스에 refSync 를 더해 구성, DataMap 변경값 출력 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_data" ev:onmodelchange="scwin.dma_data_onmodelchange">
+					<w2:keyInfo>
+						<w2:key id="sync" name="sync" dataType="text"/>
+						<w2:key id="syncPostfix" name="syncPostfix" dataType="text"/>
+						<w2:key id="syncPrefix" name="syncPrefix" dataType="text"/>
+						<w2:key id="noSync" name="noSync" dataType="text"/>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// DataMap 값 변경 출력: <key>=<값>
+scwin.dma_data_onmodelchange = function(info) {
+	scwin.setReturnValue(info.key + "=" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1164] refSync=true 숫자 입력창(applyFormat=all, displayFormat)에 입력 중 커서가 포맷 문자 뒤로 이동하지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] #,##0.0 입력창에 1234 입력 → 바깥 클릭 → 1과 쉼표 사이 클릭 후 5, 6 입력 → 바깥 클릭 / % · $ 입력창에 1, 2, 3 순서 입력&lt;br/&gt;[기대] 156,234.0 으로 입력(커서가 입력한 숫자 뒤 유지), 123% · $ 123 표시, refSync 입력창은 키 입력 중 DataMap 반영(대조 입력창은 바깥 클릭 시 반영)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="refSync=true, #,##0.0" style="width:220px;height:24px;"></w2:textbox>
+				<xf:input id="ibx_sync" style="width:200px;height:24px;" dataType="float" displayFormat="#,##0.0" applyFormat="all" refSync="true" ref="data:dma_data.sync"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="refSync 미지정(대조), #,##0.0" style="width:220px;height:24px;"></w2:textbox>
+				<xf:input id="ibx_noSync" style="width:200px;height:24px;" dataType="float" displayFormat="#,##0.0" applyFormat="all" ref="data:dma_data.noSync"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="refSync=true, #,##0%" style="width:220px;height:24px;"></w2:textbox>
+				<xf:input id="ibx_syncPostfix" style="width:200px;height:24px;" dataType="number" displayFormat="#,##0%" applyFormat="all" refSync="true" ref="data:dma_data.syncPostfix"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="refSync=true, $ #,##0" style="width:220px;height:24px;"></w2:textbox>
+				<xf:input id="ibx_syncPrefix" style="width:200px;height:24px;" dataType="number" displayFormat="$ #,##0" applyFormat="all" refSync="true" ref="data:dma_data.syncPrefix"></xf:input>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

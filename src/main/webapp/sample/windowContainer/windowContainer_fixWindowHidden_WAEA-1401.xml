@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1401(11월정기 1694R): 탭 없는 숨김 창(useNameLayer:false)에 fixWindow·unfixWindow 호출 시 오류 없이 true 반환, closeType="noneFixedWindow" 전체 닫기에 고정 상태 반영 -->
+	<!-- 첨부: WAEA_1401_QA_fixWindow_hiddenWindow.xml 의 창 구성(V-1·V-2·숨김 창 Hidden)과 일반·접근성 두 windowContainer 만 사용, 전체 닫기는 댓글 QA 확인 방법 기준 -->
+	<head meta_screenName="windowContainer 숨김 창 fixWindow·unfixWindow (WAEA-1401)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    [wc_nor, wc_acc].forEach(function(wc) {
+        ["V-1", "V-2"].forEach(function(title) {
+            wc.createWindow({ title: title, windowTitle: title, windowId: wc.getID() + "_" + title, src: "/websquare/blank.html", frameMode: "iframe" });
+        });
+        wc.createWindow({ title: "Hidden", windowTitle: "Hidden", windowId: wc.getID() + "_Hidden", src: "/websquare/blank.html", frameMode: "iframe", useNameLayer: false, selectWindowOnCreate: false });
+    });
+};
+
+// 숨김 창 Hidden 의 창 id
+scwin.getHiddenId = function(wc) {
+    return wc.getUniqueIdByWindowId(wc.getID() + "_Hidden")[0];
+};
+
+// 숨김 창에 fixWindow / unfixWindow 호출 후 리턴 값 출력
+scwin.callHidden = function(api) {
+    scwin.setReturnValue("nor " + api + ": " + wc_nor[api](scwin.getHiddenId(wc_nor)));
+    scwin.setReturnValue("acc " + api + ": " + wc_acc[api](scwin.getHiddenId(wc_acc)));
+};
+
+scwin.btn_fix_onclick = function(e) {
+    scwin.callHidden("fixWindow");
+};
+
+scwin.btn_unfix_onclick = function(e) {
+    scwin.callHidden("unfixWindow");
+};
+
+// 남은 창 제목(고정 창은 * 표시), 예: V-1,V-2,Hidden*
+scwin.btn_state_onclick = function(e) {
+    [wc_nor, wc_acc].forEach(function(wc) {
+        var list = wc.windows.map(function(w) {
+            return w.title + (w.isFix === true ? "*" : "");
+        });
+        scwin.setReturnValue((wc === wc_nor ? "nor: " : "acc: ") + list.join(","));
+    });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1401] 탭 없는 숨김 창에 fixWindow·unfixWindow 를 호출하면 오류 없이 true 반환, 전체 닫기에 고정 상태 반영&lt;/b&gt;&lt;br/&gt;[전제] 두 영역 모두 탭 있는 창 V-1·V-2 와 탭 없는 숨김 창 Hidden 을 연다. 전체 닫기(X 아이콘)는 고정하지 않은 창만 닫는다.&lt;br/&gt;[확인 방법] [fixWindow(Hidden)]·[unfixWindow(Hidden)] 클릭 → [창 상태 출력](고정 창은 * 표시) → 전체 닫기 아이콘 클릭 → [창 상태 출력]&lt;br/&gt;[기대] 리턴 값 true·콘솔 오류 없음, fixWindow 후 Hidden*, 전체 닫기 후 고정한 창(Hidden*·고정 핀 누른 V-1*)만 남음"></w2:textbox>
+
+			<w2:textbox id="" label="nor: useFixButton=&quot;true&quot; + closeType=&quot;noneFixedWindow&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_nor" useFixButton="true" closeType="noneFixedWindow" style="position:relative;width:900px;height:150px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<w2:textbox id="" label="acc: accessibility=&quot;true&quot; + closeType=&quot;noneFixedWindow&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_acc" accessibility="true" closeType="noneFixedWindow" style="position:relative;width:900px;height:150px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_fix_onclick" id="btn_fix" label="fixWindow(Hidden)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_unfix_onclick" id="btn_unfix" label="unfixWindow(Hidden)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="창 상태 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input·gridView float·bigDecimal maxlength=12.3 을 넘는 기존 값을 선택 후 입력하면 선택 부분이 교체되고, gridView 한도 초과 셀 Esc 로 편집 취소 / WAEA-1329 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1329_QA_input_float_maxlength_overlong_replace.xml 의 input·gridView 구성과 한도 초과 값만 사용 (Ctrl+A 잘림·편집 종료 시 잘림은 요건 범위 밖이라 판정하지 않음) -->
+<!-- gridView bigDecimal 셀은 편집 확정 시 로컬 엔진 bigDecimal 연산 오류(t.big[i] is not a function)로 한도 이내 값도 NaN 저장되어, 편집 입력창 값으로 교체 여부만 확인 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_input">
+					<w2:keyInfo>
+						<w2:key dataType="text" id="fAll" name="fAll"/>
+						<w2:key dataType="text" id="bdAll" name="bdAll"/>
+						<w2:key dataType="text" id="fPart" name="fPart"/>
+						<w2:key dataType="text" id="fAppend" name="fAppend"/>
+					</w2:keyInfo>
+				</w2:dataMap>
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="gFloat" name="gFloat"/><w2:column dataType="text" id="gBig" name="gBig"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.OVER = "7952238616999.999"; // maxlength 12.3 을 넘는 기존 값
+
+scwin.onpageload = function() {
+	dma_input.setJSON({ fAll: scwin.OVER, bdAll: scwin.OVER, fPart: scwin.OVER, fAppend: scwin.OVER });
+	dlt_grid.setJSON([{ gFloat: scwin.OVER, gBig: scwin.OVER }, { gFloat: scwin.OVER, gBig: scwin.OVER }]);
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("float 전체=" + ibx_floatAll.getValue());
+	scwin.setReturnValue("bigDecimal 전체=" + ibx_bigDecAll.getValue());
+	scwin.setReturnValue("float 앞2자리=" + ibx_floatPart.getValue());
+	scwin.setReturnValue("grid 1행 float=" + dlt_grid.getCellData(0, "gFloat"));
+	scwin.setReturnValue("grid 2행 float=" + dlt_grid.getCellData(1, "gFloat") + " 상태=" + dlt_grid.getRowStatus(1));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1329] float·bigDecimal maxlength=12.3 을 넘는 기존 값(7952238616999.999)을 선택 후 입력하면 선택 부분이 새 값으로 교체되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 입력창 마우스 전체 선택(세 번 클릭) → 123456789012.123 입력 → Tab / 앞 2자리 선택 → 1 입력 / 선택 없이 끝에 1 입력 / 그리드 1행 float 셀 더블클릭 → 123456789012.123 입력 → Enter, bigDecimal 셀은 같은 입력 후 입력창 값 확인 → Esc / 2행 float 셀 더블클릭 → Esc → [getValue 확인]&lt;br/&gt;[기대] 123456789012.123 으로 교체(bigDecimal 셀은 편집 입력창에서), 앞 2자리 교체 152238616999.999, 선택 없이 덧붙이기는 차단, 2행은 Esc 로 편집 취소(원래 값·상태 R)"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-wrap:wrap;gap:8px 24px;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="float 전체 선택 교체" style="font-size:12px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_floatAll" maxlength="12.3" ref="data:dma_input.fAll" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="bigDecimal(useBigDecimalFloat) 전체 선택 교체" style="font-size:12px;"></w2:textbox>
+					<xf:input dataType="bigDecimal" id="ibx_bigDecAll" maxlength="12.3" ref="data:dma_input.bdAll" style="width:200px;height:24px;" useBigDecimalFloat="true"></xf:input>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="float 앞 2자리 선택 교체" style="font-size:12px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_floatPart" maxlength="12.3" ref="data:dma_input.fPart" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="float 선택 없이 덧붙이기(차단)" style="font-size:12px;"></w2:textbox>
+					<xf:input dataType="float" id="ibx_floatAppend" maxlength="12.3" ref="data:dma_input.fAppend" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox id="lbl_grid" label="gridView float·bigDecimal maxLength=12.3 (1행 교체 입력, 2행 float 셀 Esc 취소)" style="font-size:12px;margin-top:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_grid" id="grd_float" style="width:420px;height:140px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="h_gFloat" inputType="text" value="float" width="200"/><w2:column id="h_gBig" inputType="text" value="bigDecimal" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r"><w2:column dataType="float" id="gFloat" inputType="text" maxLength="12.3" textAlign="right" width="200"/><w2:column dataType="bigDecimal" id="gBig" inputType="text" maxLength="12.3" textAlign="right" width="200"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="getValue 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

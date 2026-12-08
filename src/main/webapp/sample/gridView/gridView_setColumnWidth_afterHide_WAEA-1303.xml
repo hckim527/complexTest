@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView hide() 직후 setColumnWidth() 호출 시 오류 없이 너비 변경, show() 후 반영 / WAEA-1303 / 확인 10월정기 1672R -->
+<!-- 첨부: 20260918_gridview_resize.xml 의 그리드 구성(4열·rowNumVisible)과 hide→setColumnWidth 순서만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+						<w2:column dataType="text" id="col3" name="name3"/>
+						<w2:column dataType="text" id="col4" name="name4"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[01]]></col1><col2><![CDATA[02]]></col2><col3><![CDATA[03]]></col3><col4><![CDATA[04]]></col4></w2:row>
+						<w2:row><col1><![CDATA[01]]></col1><col2><![CDATA[02]]></col2><col3><![CDATA[03]]></col3><col4><![CDATA[04]]></col4></w2:row>
+						<w2:row><col1><![CDATA[01]]></col1><col2><![CDATA[02]]></col2><col3><![CDATA[03]]></col3><col4><![CDATA[04]]></col4></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 그리드 숨김 직후 열 너비 변경
+scwin.btn_hideIdx_onclick = function(e) {
+	gridView1.hide();
+	gridView1.setColumnWidth(2, 200);
+};
+
+scwin.btn_hideId_onclick = function(e) {
+	gridView1.hide();
+	gridView1.setColumnWidth("col4", 150);
+};
+
+// 부모 그룹 숨김 직후 열 너비 변경
+scwin.btn_hideGrp_onclick = function(e) {
+	grp_grid.hide();
+	gridView1.setColumnWidth(0, 120);
+};
+
+scwin.btn_show_onclick = function(e) {
+	grp_grid.show();
+	gridView1.show();
+};
+
+// 데이터 열(col1~col4) 너비 (첫 col = 행번호 열 제외)
+scwin.btn_check_onclick = function(e) {
+	var cols = gridView1.render.querySelectorAll("colgroup col");
+	var res = [];
+	for (var i = 1; i < cols.length; i++) {
+		res.push(cols[i].style.width);
+	}
+	scwin.setReturnValue("열 너비 " + res.join(","));
+};
+
+// 열 너비 변경 완료 시 발생 (오류 시 미발생)
+scwin.gridView1_oncolumnwidthchange = function(info) {
+	scwin.setReturnValue("oncolumnwidthchange " + info.columnID + " " + info.newWidth);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1303] gridView 를 숨긴 직후 setColumnWidth 를 실행해도 오류 없이 열 너비가 바뀌어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [hide→setColumnWidth(...)] → [show] → [열 너비 확인] (그리드 숨김 index·열 ID, 부모 그룹 숨김 3가지)&lt;br/&gt;[기대] 콘솔 오류 없음, oncolumnwidthchange 발생, show 후 지정한 열만 지정한 너비(나머지 70)"></w2:textbox>
+
+			<xf:group id="grp_grid" style="width:600px;height:150px;">
+				<w2:gridView dataList="data:dataList1" ev:oncolumnwidthchange="scwin.gridView1_oncolumnwidthchange" id="gridView1" readOnly="true" rowNumVisible="true" style="width:100%;height:100%;">
+					<w2:header id="header1">
+						<w2:row id="hrow1">
+							<w2:column id="column1" inputType="text" value="name1" width="70"/>
+							<w2:column id="column2" inputType="text" value="name2" width="70"/>
+							<w2:column id="column3" inputType="text" value="name3" width="70"/>
+							<w2:column id="column4" inputType="text" value="name4" width="70"/>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody1">
+						<w2:row id="brow1">
+							<w2:column id="col1" inputType="text" width="70"/>
+							<w2:column id="col2" inputType="text" width="70"/>
+							<w2:column id="col3" inputType="text" width="70"/>
+							<w2:column id="col4" inputType="text" width="70"/>
+						</w2:row>
+					</w2:gBody>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_hideIdx_onclick" id="btn_hideIdx" label="hide→setColumnWidth(2, 200)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hideId_onclick" id="btn_hideId" label="hide→setColumnWidth(&quot;col4&quot;, 150)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hideGrp_onclick" id="btn_hideGrp" label="그룹 hide→setColumnWidth(0, 120)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_show_onclick" id="btn_show" label="show" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="열 너비 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

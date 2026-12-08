@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload xlsx 셀 내부 줄바꿈·탭이 POI/SAX × form/useXHR 업로드에서 이중 이스케이프(\n 글자) 없이 실제 줄바꿈으로 반영 / WESE-1465 / 11월정기 1694R -->
+<!-- 엑셀: TSCP data/upload/ts_gridView_advExcelUp_cellNewline_WESE-1465/ (셀 줄바꿈·앞뒤 줄바꿈·탭·CRLF·문자 그대로 \t \r) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+						<w2:column id="col4" name="name4" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 버튼별 advancedExcelUpload 옵션
+scwin.opts = {
+	btn_poi: { loadingMode: "POI" },
+	btn_sax: { loadingMode: "SAX" },
+	btn_poiXhr: { loadingMode: "POI", useXHR: true },
+	btn_saxXhr: { loadingMode: "SAX", useXHR: true }
+};
+
+// 버튼 id + "_onclick" 핸들러: 옵션대로 업로드 창 열기
+for (var id in scwin.opts) {
+	scwin[id + "_onclick"] = (function(opts) {
+		return function(e) {
+			dataList1.removeAll();
+			gridView1.advancedExcelUpload(opts);
+		};
+	})(scwin.opts[id]);
+}
+
+// 셀 값 표시: 줄바꿈 LF = ⏎, CR = ␍, 탭 = ⇥, 역슬래시 글자 = ＼
+scwin.show = function(v) {
+	return String(v === undefined || v === null ? "" : v).replace(/\\/g, "＼").replace(/\r/g, "␍").replace(/\n/g, "⏎").replace(/\t/g, "⇥");
+};
+
+// 업로드 완료(발생할 때마다 한 줄): "Row 수|첫 번째 행 값|두 번째 행 값" (값은 col1~col4 를 , 로 연결)
+scwin.gridView1_onfilereadend = function(value) {
+	var rows = dataList1.getAllJSON();
+	var out = [rows.length];
+	for (var r = 0; r < rows.length; r++) {
+		var vals = [];
+		for (var i = 1; i <= 4; i++) {
+			vals.push(scwin.show(rows[r]["col" + i]));
+		}
+		out.push(vals.join(","));
+	}
+	scwin.setReturnValue(out.join("|"));
+};
+
+// 리턴 값 초기화 (clear)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정 (한 줄씩)
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1465] xlsx 셀 안의 줄바꿈이 POI·SAX(useXHR 포함) 업로드에서 \n 글자로 남지 않고 실제 줄바꿈으로 들어가야 함&lt;/b&gt;&lt;br/&gt;[전제] 엑셀 2행: 첫 번째 행 테스트⏎품명 / ⏎DP002 / ⏎품명3⏎테스트⏎ / 탭⇥값, 두 번째 행 a＼tb / c＼rd / e(CRLF)f / 보통값 (⏎ = 셀 줄바꿈, ⇥ = 탭, ＼ = 역슬래시 글자)&lt;br/&gt;[확인 방법] 버튼 클릭 → 업로드 창에서 엑셀 선택 → 업로드&lt;br/&gt;[기대] 네 버튼 모두 업로드 완료 1번·2행, 줄바꿈(앞뒤 포함)·탭 유지, CRLF 는 줄바꿈 하나, 문자 그대로 ＼t·＼r 은 그대로"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:600px;height:120px;" scrollByColumn="false" autoFit="allColumn" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="hcol1" inputType="text" width="100" value="name1"></w2:column>
+						<w2:column id="hcol2" inputType="text" width="100" value="name2"></w2:column>
+						<w2:column id="hcol3" inputType="text" width="100" value="name3"></w2:column>
+						<w2:column id="hcol4" inputType="text" width="100" value="name4"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="100"></w2:column>
+						<w2:column id="col2" inputType="text" width="100"></w2:column>
+						<w2:column id="col3" inputType="text" width="100"></w2:column>
+						<w2:column id="col4" inputType="text" width="100"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_poi" label="POI" ev:onclick="scwin.btn_poi_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_sax" label="SAX" ev:onclick="scwin.btn_sax_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poiXhr" label="POI + useXHR" ev:onclick="scwin.btn_poiXhr_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxXhr" label="SAX + useXHR" ev:onclick="scwin.btn_saxXhr_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView calendar Column embeddedInput="true" + dateValidCheck="true"(dateValidSet 미사용)에서 잘못된 날짜 입력 후 다른 행 클릭·Enter 시 값을 바꾸지 않은 행에 편집 이벤트가 발생하지 않고 원래 셀 편집이 유지되어야 함 / WAEA-1381(WAEA-1377 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1381_gridView_calendar_embeddedInput_dateValidCheck_otherRowEditEnd.xml 의 A(embeddedInput)·B(일반 편집) 그리드 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_a" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="date" id="cal" name="cal"/></w2:columnInfo>
+					<w2:data use="true"><w2:row><cal><![CDATA[20261001]]></cal></w2:row><w2:row><cal><![CDATA[20261015]]></cal></w2:row><w2:row><cal><![CDATA[20261030]]></cal></w2:row></w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_b" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="date" id="cal" name="cal"/></w2:columnInfo>
+					<w2:data use="true"><w2:row><cal><![CDATA[20261001]]></cal></w2:row><w2:row><cal><![CDATA[20261015]]></cal></w2:row><w2:row><cal><![CDATA[20261030]]></cal></w2:row></w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// 그리드 이름(A/B)
+scwin.gridName = function(id) {
+	return String(id).indexOf("grd_b") > -1 ? "B" : "A";
+};
+
+scwin.invalidFunc = function() {
+	scwin.setReturnValue(scwin.gridName(this.callerId) + " invalidMessageFunc");
+};
+
+scwin.grd_onbeforeedit = function(row, col) {
+	scwin.setReturnValue(scwin.gridName(this.id) + " onbeforeedit row=" + row);
+};
+
+scwin.grd_oneditend = function(row, col, value) {
+	scwin.setReturnValue(scwin.gridName(this.id) + " oneditend row=" + row + " " + value);
+};
+
+scwin.grd_onafteredit = function(row, col, value) {
+	scwin.setReturnValue(scwin.gridName(this.id) + " onafteredit row=" + row + " " + value);
+};
+
+// 그리드별 행 저장값
+scwin.btn_check_onclick = function(e) {
+	var lists = [dlt_a, dlt_b];
+	for (var i = 0; i < lists.length; i++) {
+		var vals = [];
+		for (var r = 0; r < lists[i].getRowCount(); r++) vals.push(lists[i].getCellData(r, "cal"));
+		scwin.setReturnValue((i === 0 ? "A:" : "B:") + vals.join(","));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1381] calendar 셀(embeddedInput, dateValidCheck 만)에 잘못된 날짜 입력 후 다른 행을 클릭해도 그 행에 편집 이벤트가 발생하지 않고 첫 행 편집이 유지되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] A 첫 행에 20261345 입력 → 이 제목 클릭 → A 두 번째 행 클릭 → 첫 행을 20261020 으로 고친 뒤 제목 클릭 → 두 번째 행 클릭 / 새로 연 화면에서 A 첫 행에 20261345 → Enter → 20261020 → Enter / B 도 같은 조작&lt;br/&gt;[기대] A: 클릭마다 invalidMessageFunc 1회, 두 번째 행(row=1) onbeforeedit·oneditend·onafteredit 없음·첫 행 편집 유지, 고친 뒤에는 저장 후 두 번째 행 편집 / 잘못된 값 Enter 는 편집 유지, 고친 뒤 Enter 는 저장 후 다음 행 편집, 같은 셀 달력 버튼으로 날짜 선택 시 저장 / B: 기존과 동일(두 번째 행은 onbeforeedit 만)"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;gap:40px;align-items:flex-start;">
+				<xf:group id="grp_a">
+					<w2:textbox id="lbl_a" label="A : embeddedInput + dateValidCheck 만" style="font-size:12px;margin-bottom:6px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_a" id="grd_a" style="width:260px;height:140px;" ev:onbeforeedit="scwin.grd_onbeforeedit" ev:oneditend="scwin.grd_oneditend" ev:onafteredit="scwin.grd_onafteredit">
+						<w2:header id="hd_a"><w2:row id="hr_a"><w2:column id="hc_a" inputType="text" value="cal" width="240"/></w2:row></w2:header>
+						<w2:gBody id="bd_a"><w2:row id="br_a">
+							<w2:column calendarValueType="yearMonthDate" dataType="date" dateValidCheck="true" embeddedInput="true" id="cal" inputType="calendar" invalidMessageFunc="scwin.invalidFunc" viewType="icon" width="240"/>
+						</w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_b">
+					<w2:textbox id="lbl_b" label="B : 일반 편집 + dateValidCheck 만" style="font-size:12px;margin-bottom:6px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_b" id="grd_b" style="width:260px;height:140px;" ev:onbeforeedit="scwin.grd_onbeforeedit" ev:oneditend="scwin.grd_oneditend" ev:onafteredit="scwin.grd_onafteredit">
+						<w2:header id="hd_b"><w2:row id="hr_b"><w2:column id="hc_b" inputType="text" value="cal" width="240"/></w2:row></w2:header>
+						<w2:gBody id="bd_b"><w2:row id="br_b">
+							<w2:column calendarValueType="yearMonthDate" dataType="date" dateValidCheck="true" id="cal" inputType="calendar" invalidMessageFunc="scwin.invalidFunc" viewType="icon" width="240"/>
+						</w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="셀 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

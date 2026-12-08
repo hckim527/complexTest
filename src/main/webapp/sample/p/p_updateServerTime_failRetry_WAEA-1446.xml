@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1446 서버시간 자동 동기화 실패 시 재시도 간격·unhandledrejection 미발생·updateServerTime 실패 사유(Error) 확인 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- 첨부: WAEA-1446_sample.zip(main.xml) 의 요청 실패 주소 전환·1시간 주기 시점 강제 방식과 session_expired.html 만 사용 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 서버시간 요청(serverTime.wq)을 실패시킬 때 돌려보낼 주소
+scwin.FAIL_URL = {
+    "network": "http://127.0.0.1:1/serverTime.wq",
+    "http404": "/sample/p/p_updateServerTime_failRetry_WAEA-1446_notExist",
+    "session": "/sample/p/p_updateServerTime_failRetry_WAEA-1446_session.html",
+    "empty": "/sample/p/p_updateServerTime_failRetry_WAEA-1446_empty.html"
+};
+scwin.failMode = "";
+scwin.reqList = [];
+scwin.rejList = [];
+
+scwin.onpageload = function () {
+    window.addEventListener("unhandledrejection", function (e) {
+        scwin.rejList.push(String(e.reason));
+    });
+    // serverTime.wq 요청을 기록하고, 실패 모드면 실패 주소로 돌린다.
+    var orgOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+        var args = Array.prototype.slice.call(arguments);
+        if (String(url).indexOf("serverTime.wq") > -1) {
+            var req = { "time": Date.now() };
+            scwin.reqList.push(req);
+            this.addEventListener("loadend", function () { req.status = this.status; });
+            if (scwin.failMode) {
+                args[1] = scwin.FAIL_URL[scwin.failMode];
+            }
+        }
+        return orgOpen.apply(this, args);
+    };
+};
+
+scwin.wait = function (ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+};
+
+// 진행 중인 서버시간 요청이 없으면 true
+scwin.isIdle = function () {
+    return scwin.reqList.every(function (r) { return typeof r.status !== "undefined"; });
+};
+
+// 요청 목록을 "첫 요청 기준 초(상태)" 로 표시
+scwin.fmtReq = function (list, base) {
+    return list.map(function (r) { return Math.round((r.time - base) / 1000) + "초(" + r.status + ")"; }).join("·");
+};
+
+// 서버시간 요청이 40초 동안 실패하는 상태에서 1시간 주기 동기화 시점을 만든 뒤, 정상 응답으로 되돌려 40초 더 관찰한다.
+scwin.btn_run_onclick = async function (e) {
+    scwin.rejList = [];
+    var start = Date.now();
+    scwin.failMode = "http404";
+    WebSquare.date._checkLocalTime.gTime = 0;
+    await scwin.wait(40000);
+    scwin.failMode = "";
+    var restore = Date.now();
+    await scwin.wait(40000);
+    var failReq = scwin.reqList.filter(function (r) { return r.time >= start && r.time < restore; });
+    var base = failReq.length ? failReq[0].time : start;
+    var okReq = scwin.reqList.filter(function (r) { return r.time >= restore; });
+    scwin.setReturnValue("실패 중 요청 " + failReq.length + "건 : " + scwin.fmtReq(failReq, base));
+    scwin.setReturnValue("복구 후 요청 " + okReq.length + "건 : " + scwin.fmtReq(okReq, base));
+    scwin.setReturnValue("unhandledrejection " + scwin.rejList.length + "건");
+};
+
+// $p.updateServerTime() 직접 호출 결과(실패 사유)
+scwin.callDirect = async function (mode, label) {
+    scwin.failMode = mode;
+    try {
+        var ret = await $p.updateServerTime();
+        scwin.setReturnValue(label + " : 성공 " + String(ret).length + "자리");
+    } catch (err) {
+        scwin.setReturnValue(label + " : 실패 " + (err instanceof Error ? "Error" : String(err)) + " type=" + (err && err.type) + " status=" + (err && err.status));
+    } finally {
+        scwin.failMode = "";
+    }
+};
+
+scwin.btn_direct_onclick = async function (e) {
+    scwin.rejList = [];
+    await scwin.callDirect("network", "연결 실패");
+    await scwin.callDirect("http404", "HTTP 404");
+    var yearBefore = $p.getCurrentServerDate("yyyy");
+    await scwin.callDirect("session", "세션 만료 페이지");
+    scwin.setReturnValue("세션 만료 후 서버 연도 " + ($p.getCurrentServerDate("yyyy") === yearBefore ? "유지" : "변경 " + $p.getCurrentServerDate("yyyy")));
+    await scwin.callDirect("empty", "빈 응답");
+    await scwin.callDirect("", "정상 응답");
+    await scwin.wait(300);
+    scwin.setReturnValue("unhandledrejection " + scwin.rejList.length + "건");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1446] 서버시간 자동 동기화가 실패해도 처리되지 않은 오류 없이 재시도 간격대로만 다시 요청하고, 직접 호출 실패 시 사유(Error)를 받는다&lt;/b&gt;&lt;br/&gt;[확인 방법] [재현 실행] 클릭 후 80초 대기(서버시간 요청 40초 실패 → 정상 응답 40초) / [직접 호출 확인] 클릭&lt;br/&gt;[기대] 실패 중 요청 0·1·4·34초 4건, 복구 후 64초 요청 1건 성공(200), unhandledrejection 0건 / 연결 실패·404·세션 만료 페이지·빈 응답이 모두 Error(type·status) 로 실패하고 서버 연도 유지, 정상 응답 성공"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_run_onclick" id="btn_run" label="재현 실행" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_direct_onclick" id="btn_direct" label="직접 호출 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

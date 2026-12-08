@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView accessibility="true" 의 checkcombobox 컬럼 편집기를 단독 checkcombobox(accessibility) 와 같은 구조(button·목록 role/aria-label)로 렌더 / WAEA-56 / 확인 11월정기 1694R -->
+<!-- 첨부: CheckCombobox.xml 의 단독 checkcombobox(accessibility·renderType=native·title) 구성만 대조용으로 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_acc" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="fruit" name="fruit" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><fruit><![CDATA[01, 03]]></fruit></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_base" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="fruit" name="fruit" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><fruit><![CDATA[01, 03]]></fruit></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 편집기·목록 구조 요약(el = 단독 checkcombobox 또는 그리드 셀 편집기)
+scwin.editorInfo = function (el) {
+    if (!el) return "editor=none";
+    var out = [el.tagName + " acc=" + el.classList.contains("w2checkcombobox_acc_accessibility") + " role=" + el.getAttribute("role") + " aria-expanded=" + el.getAttribute("aria-expanded") + " title=" + el.getAttribute("title")];
+    var ul = document.getElementById(el.id + "_itemTable_main");
+    if (!ul || ul.tagName !== "UL") return out.concat("list=" + (ul ? ul.tagName : "none")).join("\n");
+    out.push("UL role=" + ul.getAttribute("role") + " aria-label=" + ul.getAttribute("aria-label"));
+    var lis = ul.querySelectorAll("li");
+    for (var i = 0; i < lis.length; i++) {
+        var chk = lis[i].querySelector("input[type=checkbox]"), lbl = lis[i].querySelector("label");
+        out.push("LI role=" + lis[i].getAttribute("role") + " aria-label=" + lis[i].getAttribute("aria-label") + " checked=" + (chk ? chk.checked : "none") + " label=" + (lbl ? lbl.textContent : "none"));
+    }
+    return out.join("\n");
+};
+
+// 단독 checkcombobox 구조
+scwin.getCcbInfo = function () {
+    return scwin.editorInfo(document.getElementById(ccb_acc.id));
+};
+
+// 그리드 첫 셀 편집기 구조
+scwin.getGridEditorInfo = function (grid) {
+    return scwin.editorInfo(document.getElementById(grid.id + "_cell_0_0").firstElementChild);
+};
+
+// 편집 완료 이벤트(확정 값)
+scwin.grd_acc_onafteredit = function (row, col, value) {
+    scwin.setReturnValue("onafteredit value=" + value);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-56] 접근성 gridView 의 checkcombobox 셀 편집 화면을 단독 checkcombobox(접근성)와 같은 형태로 표시&lt;/b&gt;&lt;br/&gt;[확인 방법] 단독 checkcombobox 버튼 클릭 → 접근성 그리드 셀 더블클릭 → 아래 화살표로 Pear 이동·Space·Enter → 대조 그리드 셀 더블클릭&lt;br/&gt;[기대] 접근성 그리드 편집기는 단독과 같은 button(title·펼침 상태)+목록(listbox·option·체크박스·라벨), Pear 선택 값 반영(Apple, Pear, Grapes), 대조 그리드는 기존 combobox 형태"></w2:textbox>
+			<w2:textbox id="" label="단독 checkcombobox(accessibility, title=Choose fruit)" style="margin-bottom:8px;"></w2:textbox>
+			<xf:checkcombobox accessibility="true" allOption="true" displayMode="label" id="ccb_acc" renderType="native" separator=", " style="width:180px;height:34px;" title="Choose fruit">
+				<xf:choices>
+					<xf:item><xf:label><![CDATA[Apple]]></xf:label><xf:value><![CDATA[01]]></xf:value></xf:item>
+					<xf:item><xf:label><![CDATA[Pear]]></xf:label><xf:value><![CDATA[02]]></xf:value></xf:item>
+					<xf:item><xf:label><![CDATA[Grapes]]></xf:label><xf:value><![CDATA[03]]></xf:value></xf:item>
+				</xf:choices>
+			</xf:checkcombobox>
+			<w2:textbox id="" label="gridView accessibility=true (값 01, 03)" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<w2:gridView id="grd_acc" dataList="data:dlt_acc" accessibility="true" style="width:300px;height:90px;" ev:onafteredit="scwin.grd_acc_onafteredit">
+				<w2:header id="header1"><w2:row id="row1">
+					<w2:column id="h_fruit" width="250" inputType="text" value="과일"></w2:column>
+				</w2:row></w2:header>
+				<w2:gBody id="gBody1"><w2:row id="row2">
+					<w2:column id="fruit" width="250" inputType="checkcombobox" allOption="true" separator=", " title="Choose fruit">
+						<w2:choices>
+							<w2:item><w2:label><![CDATA[Apple]]></w2:label><w2:value><![CDATA[01]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[Pear]]></w2:label><w2:value><![CDATA[02]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[Grapes]]></w2:label><w2:value><![CDATA[03]]></w2:value></w2:item>
+						</w2:choices>
+					</w2:column>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="" label="gridView accessibility 없음(대조)" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<w2:gridView id="grd_base" dataList="data:dlt_base" style="width:300px;height:90px;">
+				<w2:header id="header2"><w2:row id="row3">
+					<w2:column id="h_fruit2" width="250" inputType="text" value="과일"></w2:column>
+				</w2:row></w2:header>
+				<w2:gBody id="gBody2"><w2:row id="row4">
+					<w2:column id="fruit" width="250" inputType="checkcombobox" allOption="true" separator=", " title="Choose fruit">
+						<w2:choices>
+							<w2:item><w2:label><![CDATA[Apple]]></w2:label><w2:value><![CDATA[01]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[Pear]]></w2:label><w2:value><![CDATA[02]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[Grapes]]></w2:label><w2:value><![CDATA[03]]></w2:value></w2:item>
+						</w2:choices>
+					</w2:column>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

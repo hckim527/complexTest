@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="spinner dateSegment 포커스 시 형식 유지·커서 위치 단위 증감·단위 내 순환 (WAEA-1373)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="WAEA-1373 11월정기 1694R 요건 자동화" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_spn">
+					<w2:keyInfo>
+						<w2:key id="seg" name="seg" dataType="text"></w2:key>
+						<w2:key id="base" name="base" dataType="text"></w2:key>
+						<w2:key id="off" name="off" dataType="text"></w2:key>
+						<w2:key id="dt" name="dt" dataType="text"></w2:key>
+						<w2:key id="time" name="time" dataType="text"></w2:key>
+						<w2:key id="tsec" name="tsec" dataType="text"></w2:key>
+						<w2:key id="num" name="num" dataType="text"></w2:key>
+					</w2:keyInfo>
+					<w2:data use="true">
+						<seg><![CDATA[20261031]]></seg>
+						<base><![CDATA[20261031]]></base>
+						<off><![CDATA[20261031]]></off>
+						<dt><![CDATA[202612312359]]></dt>
+						<time><![CDATA[2359]]></time>
+						<tsec><![CDATA[235959]]></tsec>
+						<num><![CDATA[10]]></num>
+					</w2:data>
+				</w2:dataMap>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_spn">
+					<w2:columnInfo>
+						<w2:column id="d1" name="d1" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><d1><![CDATA[20261031]]></d1></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1373 (11월정기 1694R): spinner dateSegment — 포커스 중 displayFormat 유지, 커서 위치 단위 증감, 단위 안 순환, config spinner/dateSegment 전체 적용
+// 첨부: WAEA-1373_sample.zip(main.xml)·verify_WAEA-1373_ext.xml 의 spinner 구성(date·date+time·time·number·false)과 GridView spinner 컬럼만 사용
+scwin.btn_getValue_onclick = function (e) {
+    scwin.setReturnValue("seg=" + spn_seg.getValue() + " base=" + spn_base.getValue() + " off=" + spn_off.getValue()
+        + " dt=" + spn_dt.getValue() + " time=" + spn_time.getValue() + " tsec=" + spn_tsec.getValue() + " num=" + spn_num.getValue()
+        + " grid=" + dlt_spn.getCellData(0, "d1"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1373] dateSegment=true 인 날짜·시간 Spinner 는 입력 중에도 형식을 유지하고 커서가 놓인 단위만 그 단위 안에서 증감&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력란 클릭 → 커서를 년·월·일·시·분에 두고 ↑/↓ 키·증감 버튼 → [getValue 확인]&lt;br/&gt;[기대] 포커스 중 2026/10/31 유지(값 20261031), 커서 단위만 증감(월 12→01, 일 말일→01, 분 59→00, 월 변경 시 말일 보정), 미지정·false·number 는 기존 동작, config 의 spinner dateSegment 설정 시 미지정 입력란도 같은 동작"></w2:textbox>
+
+			<xf:group id="" style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;width:900px;">
+				<w2:textbox id="" label="date dateSegment=true" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_seg" dataType="date" dateSegment="true" ref="data:dma_spn.seg" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="date 속성 미지정" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_base" dataType="date" ref="data:dma_spn.base" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="date dateSegment=false" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_off" dataType="date" dateSegment="false" ref="data:dma_spn.off" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="date 년월일 시분 dateSegment=true" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_dt" dataType="date" displayFormat="yyyy/MM/dd HH:mm" dateIncrementType="minute" dateSegment="true" ref="data:dma_spn.dt" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="time 시분 dateSegment=true" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_time" dataType="time" dateIncrementType="minute" dateSegment="true" ref="data:dma_spn.time" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="time 시분초 dateSegment=true" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_tsec" dataType="time" dataTypeTimeSecond="true" dateIncrementType="second" dateSegment="true" ref="data:dma_spn.tsec" style="width:200px;height:24px;"></w2:spinner>
+				<w2:textbox id="" label="number dateSegment=true" style="width:180px;"></w2:textbox>
+				<w2:spinner id="spn_num" dataType="number" dateSegment="true" ref="data:dma_spn.num" style="width:200px;height:24px;"></w2:spinner>
+			</xf:group>
+			<w2:textbox id="" label="GridView spinner 컬럼 yyyy-MM-dd dateSegment=true" style="margin-top:8px;"></w2:textbox>
+			<w2:gridView id="grd_spn" dataList="data:dlt_spn" scrollByColumn="false" style="width:260px;height:80px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1">
+						<w2:column id="h_d1" width="220" inputType="text" value="편집 spinner date"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="d1" width="220" inputType="spinner" dataType="date" displayFormat="yyyy-MM-dd" dateSegment="true"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_getValue_onclick" id="btn_getValue" label="getValue 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

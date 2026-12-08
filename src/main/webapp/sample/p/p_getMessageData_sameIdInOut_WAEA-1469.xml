@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1469] 메시지 version 1 같은 id 송신(in)·수신(out) field 값 보존 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1469 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap id="dma_io">
+					<w2:keyInfo>
+						<w2:key id="code" name="코드" dataType="text"></w2:key>
+						<w2:key id="name" name="이름" dataType="text"></w2:key>
+						<w2:key id="secret" name="송신전용" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+				<w2:dataMap id="dma_one">
+					<w2:keyInfo>
+						<w2:key id="code" name="코드" dataType="text"></w2:key>
+						<w2:key id="name" name="이름" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<!-- WAEA-1469: MSG_IO = code 를 송신(in)·수신(out) 각각 선언, MSG_ONE = 같은 id field 1개(code 수신 전용) 대조 -->
+			<w2:messages>
+				<w2:message id="MSG_IO" name="같은 id 송신·수신 field">
+					<w2:field id="code" type="string" ioType="in" />
+					<w2:field id="code" type="string" ioType="out" />
+					<w2:field id="name" type="string" />
+					<w2:field id="secret" type="string" ioType="in" />
+				</w2:message>
+				<w2:message id="MSG_ONE" name="같은 id field 1개">
+					<w2:field id="code" type="string" ioType="out" />
+					<w2:field id="name" type="string" />
+				</w2:message>
+			</w2:messages>
+			<w2:messageModels>
+				<w2:messageModel id="mm_io" messageRef="MSG_IO">
+					<w2:messageDef key="root" dataMap="dma_io" />
+				</w2:messageModel>
+				<w2:messageModel id="mm_one" messageRef="MSG_ONE">
+					<w2:messageDef key="root" dataMap="dma_one" />
+				</w2:messageModel>
+			</w2:messageModels>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1469 11월정기 1694R
+scwin.resetData = function () {
+    dma_io.setJSON({ code: "C01", name: "홍길동", secret: "S" });
+    dma_one.setJSON({ code: "C01", name: "홍길동" });
+};
+
+scwin.btn_send_onclick = function (e) {
+    scwin.resetData();
+    scwin.setReturnValue("송신 " + JSON.stringify($p.getMessageData("mm_io")));
+};
+
+scwin.btn_recv_onclick = function (e) {
+    scwin.resetData();
+    $p.setMessageData("mm_io", { code: "R01", name: "수신", secret: "X" });
+    scwin.setReturnValue("수신 " + JSON.stringify(dma_io.getJSON()));
+};
+
+scwin.btn_sendOne_onclick = function (e) {
+    scwin.resetData();
+    scwin.setReturnValue("대조 송신 " + JSON.stringify($p.getMessageData("mm_one")));
+};
+
+scwin.btn_recvOne_onclick = function (e) {
+    scwin.resetData();
+    $p.setMessageData("mm_one", { code: "R01", name: "수신" });
+    scwin.setReturnValue("대조 수신 " + JSON.stringify(dma_one.getJSON()));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1469] 메시지 version 1 에서 같은 id 의 field 를 송신(in)·수신(out) 으로 하나씩 선언해도 송신·수신 값이 유지됨&lt;/b&gt;&lt;br/&gt;[전제] 메시지 A = code 송신(in)·code 수신(out)·name 양방향·secret 송신 전용, 메시지 B(대조) = code 수신 전용·name 양방향, 초기값 code=C01·name=홍길동·secret=S&lt;br/&gt;[확인 방법] [송신] → [수신] → [대조 송신] → [대조 수신] 클릭&lt;br/&gt;[기대] 송신 결과에 code:C01 포함, 수신 후 code=R01·secret=S 유지(수신 값 X 미반영), 대조 메시지는 송신에서 code 제외·수신 시 code=R01"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_send_onclick" id="btn_send" label="송신" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_recv_onclick" id="btn_recv" label="수신" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_sendOne_onclick" id="btn_sendOne" label="대조 송신" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_recvOne_onclick" id="btn_recvOne" label="대조 수신" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

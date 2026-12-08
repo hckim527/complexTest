@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1402(11월정기 1694R): config pathCommon - 화면 경로와 일치하는 화면이 처음 열릴 때 공통 모듈(GCC)을 로드하고 화면 스크립트 전에 등록 -->
+	<!-- 전제: config.js 에 pathCommon(rootNameSpace="$blank") 선언 필요 — TSCP 스크립트가 data/config 의 config 로 교체해 실행 -->
+	<!--   $c.wa1402.a=gccA(sub1) / $c.wa1402.b=gccB(sub2) / $c.wa1402.share=gccShare("sub1, sub2") / bii=gccBii1(sub1)·gccBii2(sub2) / $c.wa1402.fail=없는 파일(sub3) / $c.wa1402.nopath(path 없음) -->
+	<!-- 첨부: WAEA-1402_sample_basic·parallel.zip 의 확인 포인트(최초 진입·대상 화면만 로드·병렬 1회·실패 재시도·bii 병합)만 사용 -->
+	<head meta_screenName="[WAEA-1402] config pathCommon 화면 경로 기반 공통 모듈 로드" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.SUB = "/sample/common_link/etc_pathCommon_WAEA-1402_";
+scwin.loadCnt = 0; // 하위 화면 onpageload 누적 횟수
+performance.setResourceTimingBufferSize(5000);
+
+// 모듈 요청 횟수(gccA=1,...), 없으면 "없음". 요청마다 URL(postfix)이 달라 서로 다른 URL 수로 센다(실패 시 같은 URL 재조회 제외)
+scwin.reqs = function () {
+    var cnt = {}, seen = {};
+    performance.getEntriesByType("resource").forEach(function (e) {
+        var m = e.name.match(/etc_pathCommon_WAEA-1402_(gcc[A-Za-z0-9]+)\./);
+        if (!m || seen[e.name]) return;
+        seen[e.name] = true;
+        cnt[m[1]] = (cnt[m[1]] || 0) + 1;
+    });
+    var keys = Object.keys(cnt).sort();
+    return keys.length ? keys.map(function (k) { return k + "=" + cnt[k]; }).join(",") : "없음";
+};
+
+// 하위 화면 onpageload 에서 호출
+scwin.onSubLoad = function () {
+    scwin.loadCnt++;
+};
+
+// [[wframe, 화면번호], ...] 를 동시에 열고 모든 화면의 onpageload 까지 대기
+scwin.open = async function (arr) {
+    var target = scwin.loadCnt + arr.length;
+    arr.forEach(function (x) {
+        x[0].setSrc(scwin.SUB + "sub" + x[1] + ".xml");
+    });
+    while (scwin.loadCnt < target) {
+        await new Promise(function (r) { setTimeout(r, 50); });
+    }
+};
+
+scwin.at = function (frm) {
+    return frm.getWindow().scwin.atScript;
+};
+
+scwin.onpageload = function () {
+    scwin.setReturnValue("최초 진입 요청: " + scwin.reqs());
+};
+
+scwin.btn_open1_onclick = async function (e) {
+    await scwin.open([[wfm_1, 1]]);
+    scwin.setReturnValue("화면1 스크립트 시점: " + scwin.at(wfm_1));
+    scwin.setReturnValue("요청: " + scwin.reqs());
+};
+
+scwin.btn_open2_onclick = async function (e) {
+    await scwin.open([[wfm_2, 2]]);
+    scwin.setReturnValue("화면2 스크립트 시점: " + scwin.at(wfm_2));
+    scwin.setReturnValue("요청: " + scwin.reqs());
+    scwin.setReturnValue("bii 호출: " + bii.f1() + "," + bii.f2());
+};
+
+scwin.btn_parallel_onclick = async function (e) {
+    await scwin.open([[wfm_1, 1], [wfm_2, 2], [wfm_3, 1]]);
+    scwin.setReturnValue("3개 화면 share 등록: " + [wfm_1, wfm_2, wfm_3].map(function (f) {
+        return scwin.at(f).split(",").indexOf("share") > -1 ? "Y" : "N";
+    }).join(","));
+    scwin.setReturnValue("요청: " + scwin.reqs());
+};
+
+scwin.btn_fail_onclick = async function (e) {
+    await scwin.open([[wfm_3, 3]]);
+    scwin.setReturnValue("실패 모듈 화면 열림: " + scwin.at(wfm_3));
+    scwin.setReturnValue("요청: " + scwin.reqs());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1402] config pathCommon - 화면 경로와 일치하는 화면이 처음 열릴 때 공통 모듈 로드&lt;/b&gt;&lt;br/&gt;[전제] config 에 pathCommon 선언(화면1: a·share·bii.f1, 화면2: b·share·bii.f2, 실패 모듈 화면: 없는 파일, path 없는 모듈 1개)&lt;br/&gt;[확인 방법] 화면 열기 버튼 클릭 → 리턴 값의 스크립트 시점 등록 모듈·모듈 요청 횟수 확인&lt;br/&gt;[기대] 최초 진입 요청 없음, 대상 화면의 모듈만 스크립트 전 등록, 같은 모듈은 동시에 열어도 1회 요청, 실패 모듈 화면은 열리고 다시 열면 재요청, bii 두 모듈 병합"></w2:textbox>
+
+			<w2:textbox label="화면1 / 화면2 / 화면3 (wframe)" style="height:24px;"></w2:textbox>
+			<xf:group style="display:flex;gap:8px;">
+				<w2:wframe id="wfm_1" style="width:400px;height:40px;border:1px solid #999999;"></w2:wframe>
+				<w2:wframe id="wfm_2" style="width:400px;height:40px;border:1px solid #999999;"></w2:wframe>
+				<w2:wframe id="wfm_3" style="width:400px;height:40px;border:1px solid #999999;"></w2:wframe>
+			</xf:group>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_open1" label="화면1 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_open1_onclick"></w2:button>
+				<w2:button id="btn_open2" label="화면2 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_open2_onclick"></w2:button>
+				<w2:button id="btn_parallel" label="3개 동시 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_parallel_onclick"></w2:button>
+				<w2:button id="btn_fail" label="실패 모듈 화면 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_fail_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

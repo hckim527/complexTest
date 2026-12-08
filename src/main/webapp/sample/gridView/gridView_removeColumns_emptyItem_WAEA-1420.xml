@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1420] removeColumns 빈 항목(끝 쉼표 등) 시 첫 번째 Column 미제외 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="11월정기 1694R 요건 자동화(WAEA-1420)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_data" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+						<w2:column id="c3" name="c3" dataType="text"></w2:column>
+						<w2:column id="c4" name="c4" dataType="text"></w2:column>
+						<w2:column id="c5" name="c5" dataType="text"></w2:column>
+						<w2:column id="c6" name="c6" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<c1><![CDATA[v1]]></c1>
+							<c2><![CDATA[v2]]></c2>
+							<c3><![CDATA[v3]]></c3>
+							<c4><![CDATA[v4]]></c4>
+							<c5><![CDATA[v5]]></c5>
+							<c6><![CDATA[v6]]></c6>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1420 (11월정기 1694R): removeColumns 빈 항목·무효 항목은 무시, 0 이상 정수만 제외 Column index 로 사용
+// 첨부: WAEA_1394_followup_removeColumns_candidates.xml 의 후보2(6컬럼 grid, 엑셀·CSV "1,") 구성만 사용
+scwin.btn_excel_onclick = function (e) {
+    var removeColumns = ibx_removeCols.getValue();
+    scwin.setReturnValue("advancedExcelDownload removeColumns=\"" + removeColumns + "\"");
+    grd_data.advancedExcelDownload({ fileName: "WAEA_1420.xlsx", removeColumns: removeColumns });
+};
+
+scwin.btn_csv_onclick = function (e) {
+    var removeColumns = ibx_removeCols.getValue();
+    scwin.setReturnValue("saveCSV removeColumns=\"" + removeColumns + "\"");
+    grd_data.saveCSV({ fileName: "WAEA_1420.csv", removeColumns: removeColumns, hidden: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1420] removeColumns 에 빈 항목(끝 쉼표 등)이 있어도 첫 번째 Column 이 함께 제외되지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] removeColumns 입력(예: 1,) → [엑셀 다운로드] / [CSV 다운로드] 클릭 → 다운로드 파일의 헤더 확인&lt;br/&gt;[기대] 빈 항목·숫자가 아닌 값·음수는 무시, 0 이상 정수 index 의 Column 만 제외 (1, → H2 만 제외 / 모두 무효 → 전체 Column 유지)"></w2:textbox>
+
+			<w2:gridView id="grd_data" dataList="data:dlt_data" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:500px;height:80px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h1" inputType="text" value="H1" width="70" displayMode="label"></w2:column>
+						<w2:column id="h2" inputType="text" value="H2" width="70" displayMode="label"></w2:column>
+						<w2:column id="h3" inputType="text" value="H3" width="70" displayMode="label"></w2:column>
+						<w2:column id="h4" inputType="text" value="H4" width="70" displayMode="label"></w2:column>
+						<w2:column id="h5" inputType="text" value="H5" width="70" displayMode="label"></w2:column>
+						<w2:column id="h6" inputType="text" value="H6" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="c1" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c6" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+				<w2:textbox id="" label="removeColumns" style="width:110px;"></w2:textbox>
+				<xf:input id="ibx_removeCols" style="width:150px;height:30px;"></xf:input>
+				<w2:button ev:onclick="scwin.btn_excel_onclick" id="btn_excel" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_csv_onclick" id="btn_csv" label="CSV 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-1074(9월정기 1663R): useModalDisable 팝업을 modaless → modal 순으로 연 뒤 닫는 순서·닫는 방법(레이어 닫기·브라우저 창 닫기·closePopup)과 관계없이 남은 팝업 기준으로 modal·부모 disabled 제어 -->
+		<!-- 첨부: main.xml·pop_child.xml 의 팝업 옵션(modal·useModalDisable·useModalStack·type)만 사용, 댓글(2026-10-07) browserPopup+wframePopup useModalStack 케이스 추가 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.SUB = "/sample/common_link/p_openPopup_modalStackClose_WAEA-1074_sub.xml";
+
+scwin.open = function(id, type, modal, useModalStack, left, top) {
+    $p.openPopup(scwin.SUB, {
+        id: id,
+        type: type,
+        width: 300,
+        height: 220,
+        left: left,
+        top: top,
+        modal: modal,
+        useModalStack: useModalStack,
+        useModalDisable: true,
+        popupName: id,
+        resizable: false
+    });
+};
+
+// 상태 출력 : modal 화면 표시 여부 / 부모 화면 입력창 disabled 여부
+scwin.report = function() {
+    var shown = Array.prototype.some.call(document.querySelectorAll(".w2modal, .w2modal_popup"), function(el) {
+        return el.offsetWidth > 0 && el.offsetHeight > 0 && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
+    });
+    scwin.setReturnValue("modal=" + (shown ? "Y" : "N") + " / disabled=" + inp_parent.getDisabled());
+};
+
+// 팝업 안 닫기 버튼에서 호출
+scwin.closePopup = function(id) {
+    $p.closePopup(id);
+};
+
+scwin.btn_openModaless_onclick = function(e) {
+    scwin.open("popModaless", "wframePopup", false, false, 20, 260);
+};
+
+scwin.btn_openModal_onclick = function(e) {
+    scwin.open("popModal", "wframePopup", true, false, 360, 260);
+};
+
+scwin.btn_openModalBrowser_onclick = function(e) {
+    scwin.open("popBrowser", "browserPopup", true, false, 360, 260);
+};
+
+scwin.btn_openStack_onclick = function(e) {
+    scwin.open("popBrowser", "browserPopup", true, true, 360, 260);
+    scwin.open("popModal", "wframePopup", true, true, 360, 260);
+};
+
+scwin.btn_report_onclick = function(e) {
+    scwin.report();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1074] modaless 팝업 후 modal 팝업을 연 경우 팝업 닫기 시 남은 팝업 기준으로 modal 제어&lt;/b&gt;&lt;br/&gt;[전제] 모든 팝업 useModalDisable=true (상태 출력 = modal 화면 표시 Y/N / 부모 입력창 disabled, 팝업 안 [상태 출력] 도 같음)&lt;br/&gt;[확인 방법] modaless 팝업 열기 → modal 팝업 열기 후 팝업 안 [modaless 팝업 닫기]/[modal 팝업 닫기] 순서를 바꿔 클릭, modal 브라우저 팝업은 창 닫기 또는 [브라우저 팝업 닫기] 클릭&lt;br/&gt;[기대] modal 팝업이 남아 있으면 modal=Y·disabled=true, modaless 팝업만 남거나 모두 닫히면 modal=N·disabled=false"></w2:textbox>
+
+			<xf:input id="inp_parent" style="width:200px;height:24px;"></xf:input>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_openModaless_onclick" id="btn_openModaless" label="modaless 팝업 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_openModal_onclick" id="btn_openModal" label="modal 팝업 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_openModalBrowser_onclick" id="btn_openModalBrowser" label="modal 브라우저 팝업 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_openStack_onclick" id="btn_openStack" label="modal 브라우저 팝업 + modal 팝업 열기(useModalStack)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_report_onclick" id="btn_report" label="상태 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

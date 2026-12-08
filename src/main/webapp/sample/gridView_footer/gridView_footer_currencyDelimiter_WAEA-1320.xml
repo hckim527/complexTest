@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView footer 통화 dataType(rupee/euro/tenge)·changeCurrency(footerColID) 합계 자릿수 구분 기호 표시 / WAEA-1320(WAEA-707 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1320_QA_gridView_footer_currency_delimiter.xml 의 그리드 구성·합계 expression 함수만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_cur" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="number" id="rupeeCol" name="rupee"/>
+						<w2:column dataType="number" id="euroCol" name="euro"/>
+						<w2:column dataType="number" id="tengeCol" name="tenge"/>
+						<w2:column dataType="number" id="numCol" name="number"/>
+						<w2:column dataType="number" id="ctlCol" name="number(대조)"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// euro/tenge 는 소수점이 "," 인 원시값 기준으로 동작(기존 동작)하므로 정수값 사용
+scwin.onpageload = function() {
+	dlt_cur.setJSON([
+		{ rupeeCol: "1234567.89", euroCol: "1234567", tengeCol: "1234567", numCol: "1234567", ctlCol: "1234567" },
+		{ rupeeCol: "0", euroCol: "0", tengeCol: "0", numCol: "0", ctlCol: "0" }
+	]);
+};
+
+// footer 합계 expression 용(내장 sum 은 통화 열에서 bigDecimal 모듈 설정 필요 → 일반 숫자 합)
+scwin.addColumnValues = function(colId) {
+	var sum = 0;
+	for (var i = 0; i < dlt_cur.getRowCount(); i++) {
+		var n = parseFloat(dlt_cur.getCellData(i, colId));
+		if (!isNaN(n)) sum += n;
+	}
+	return String(Math.round(sum * 100) / 100);
+};
+
+scwin.text = function(suffix) {
+	var el = document.getElementById(gridView1.id + suffix);
+	return el ? (el.innerText || el.textContent || "").replace(/ /g, " ").replace(/^\s+|\s+$/g, "") : "(없음)";
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("rupee:" + scwin.text("_f_rupee") + " euro:" + scwin.text("_f_euro") + " tenge:" + scwin.text("_f_tenge"));
+	scwin.setReturnValue("number body:" + scwin.text("_cell_0_3") + " footer:" + scwin.text("_f_num") + " 대조:" + scwin.text("_f_ctl"));
+};
+
+scwin.btn_change_onclick = function(e) {
+	gridView1.changeCurrency({ colID: "numCol", type: "euro", format: "#.###,00", footerColID: "f_num" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1320] footer 합계에 통화 dataType(rupee/euro/tenge)을 지정하거나 changeCurrency 로 footer 를 통화로 바꾸면 body 셀과 같은 자릿수 구분 형식으로 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [합계 표시 확인] → rupee 2행을 1000 으로 편집 후 [합계 표시 확인] → [changeCurrency 실행] 후 [합계 표시 확인]&lt;br/&gt;[기대] rupee 12,34,567.89(편집 후 12,35,567.89), euro 1.234.567,00, tenge 1 234 567,00, changeCurrency 후 number 합계 = body 와 같은 1.234.567,00, 대조 number 1,234,567.00"></w2:textbox>
+
+			<w2:gridView dataList="data:dlt_cur" editModeEvent="ondblclick" id="gridView1" rowNumVisible="false" style="width:930px;height:200px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column id="h1" inputType="text" value="rupee (편집 가능)" width="185"/>
+						<w2:column id="h2" inputType="text" value="euro" width="185"/>
+						<w2:column id="h3" inputType="text" value="tenge" width="185"/>
+						<w2:column id="h4" inputType="text" value="number (changeCurrency 대상)" width="185"/>
+						<w2:column id="h5" inputType="text" value="number (대조)" width="185"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column dataType="rupee" displayFormat="##,##,###.00" id="rupeeCol" inputType="text" width="185"/>
+						<w2:column dataType="euro" displayFormat="#.###,00" id="euroCol" inputType="text" readOnly="true" width="185"/>
+						<w2:column dataType="tenge" displayFormat="# ###,00" id="tengeCol" inputType="text" readOnly="true" width="185"/>
+						<w2:column dataType="number" displayFormat="#,###.00" id="numCol" inputType="text" readOnly="true" width="185"/>
+						<w2:column dataType="number" displayFormat="#,###.00" id="ctlCol" inputType="text" readOnly="true" width="185"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer1">
+					<w2:row id="frow1">
+						<w2:column dataType="rupee" displayFormat="##,##,###.00" expression="scwin.addColumnValues('rupeeCol')" id="f_rupee" inputType="expression" width="185"/>
+						<w2:column dataType="euro" displayFormat="#.###,00" expression="scwin.addColumnValues('euroCol')" id="f_euro" inputType="expression" width="185"/>
+						<w2:column dataType="tenge" displayFormat="# ###,00" expression="scwin.addColumnValues('tengeCol')" id="f_tenge" inputType="expression" width="185"/>
+						<w2:column displayFormat="#,###.00" expression="scwin.addColumnValues('numCol')" id="f_num" inputType="expression" width="185"/>
+						<w2:column displayFormat="#,###.00" expression="scwin.addColumnValues('ctlCol')" id="f_ctl" inputType="expression" width="185"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="합계 표시 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_change_onclick" id="btn_change" label="changeCurrency 실행" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

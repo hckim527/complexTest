@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- group 안 gridView: group hide → 높이 변경 → 비동기 show 후 표시 행·스크롤 영역이 변경 높이 기준, 포커스·데이터 유지 / WAEA-1229 / 확인 10월정기 1672R -->
+<!-- 첨부 20260904_gridview_resize.xml(grp hide → setStyle height → setTimeout show) 바탕. 높이 150px → 400px, 대조 그룹은 숨기지 않고 같은 높이 변경 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_hide" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_base" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var i = 1; i <= 60; i++) {
+		rows.push({ col1: "a" + i, col2: "b" + i });
+	}
+	dlt_hide.setJSON(rows);
+	dlt_base.setJSON(rows);
+};
+
+// 숨김 그룹: hide → 높이 400px → 1초 뒤 show
+scwin.btn_resize_onclick = function(e) {
+	grp_hide.hide();
+	grp_hide.setStyle("height", "400px");
+	grp_base.setStyle("height", "400px");
+	setTimeout(function() {
+		grp_hide.show();
+		scwin.setReturnValue("show");
+	}, 1000);
+};
+
+// 표시 상태 출력: <그리드> 표시 <첫 Row>~<마지막 Row> 포커스 <행>,<컬럼ID> 값 <포커스 셀 값>
+scwin.btn_state_onclick = function(e) {
+	[["hide", grd_hide], ["base", grd_base]].forEach(function(a) {
+		var g = a[1];
+		var r = g.getFocusedRowIndex();
+		var c = g.getFocusedColumnID();
+		scwin.setReturnValue(a[0] + " 표시 " + g.getTopRowIndex() + "~" + g.getBottomRowIndex()
+			+ " 포커스 " + r + "," + c + " 값 " + (r >= 0 ? g.getCellData(r, c) : ""));
+	});
+};
+
+// 리턴 값 초기화(clear)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1229] group 안 그리드에서 group 숨김 → 높이 변경 → 1초 뒤 표시하면 그리드 표시 행·스크롤 영역이 바뀐 높이에 맞게 다시 계산되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 두 그리드 2행 name2 셀 값을 X 로 수정 → [숨김→높이 변경→표시] 클릭 → 표시 후 [표시 상태 출력], 그리드 맨 아래로 휠 스크롤 후 다시 출력&lt;br/&gt;[기대] 숨김 그룹 그리드도 대조(숨기지 않음)와 같이 높이 400px 기준 행 수를 표시하고, 맨 아래까지 스크롤하면 60번째 Row(a60)가 보임 / 선택 셀(2행 name2)·수정 값 X 유지"></w2:textbox>
+
+			<xf:group style="display:flex;gap:16px;">
+				<xf:group style="">
+					<w2:textbox id="" label="숨김 → 높이 변경 → 표시" style="font-size:12px;margin-bottom:4px;"></w2:textbox>
+					<xf:group id="grp_hide" style="width:260px;height:150px;">
+						<w2:gridView id="grd_hide" dataList="data:dlt_hide" style="width:100%;height:100%;" checkAllType="false" rowNumVisible="true">
+							<w2:header id="header1">
+								<w2:row id="row1">
+									<w2:column id="h1_col1" inputType="text" value="name1" width="80"></w2:column>
+									<w2:column id="h1_col2" inputType="text" value="name2" width="80"></w2:column>
+								</w2:row>
+							</w2:header>
+							<w2:gBody id="gBody1">
+								<w2:row id="row2">
+									<w2:column id="col1" inputType="text" width="80"></w2:column>
+									<w2:column id="col2" inputType="text" width="80"></w2:column>
+								</w2:row>
+							</w2:gBody>
+						</w2:gridView>
+					</xf:group>
+				</xf:group>
+				<xf:group style="">
+					<w2:textbox id="" label="대조: 숨기지 않고 높이 변경" style="font-size:12px;margin-bottom:4px;"></w2:textbox>
+					<xf:group id="grp_base" style="width:260px;height:150px;">
+						<w2:gridView id="grd_base" dataList="data:dlt_base" style="width:100%;height:100%;" checkAllType="false" rowNumVisible="true">
+							<w2:header id="header2">
+								<w2:row id="row3">
+									<w2:column id="h2_col1" inputType="text" value="name1" width="80"></w2:column>
+									<w2:column id="h2_col2" inputType="text" value="name2" width="80"></w2:column>
+								</w2:row>
+							</w2:header>
+							<w2:gBody id="gBody2">
+								<w2:row id="row4">
+									<w2:column id="col1" inputType="text" width="80"></w2:column>
+									<w2:column id="col2" inputType="text" width="80"></w2:column>
+								</w2:row>
+							</w2:gBody>
+						</w2:gridView>
+					</xf:group>
+				</xf:group>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_resize_onclick" id="btn_resize" label="숨김→높이 변경→표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="표시 상태 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

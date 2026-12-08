@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- dataList 없이 ref(XML instance)로 바인딩한 grid 의 기본 업로드 창 advancedExcelUpload 결과 반영, instanceBind 지정 시 XML instance 갱신 / WAEA-1365 (WAEA-294 후속) / 확인 10월정기 1672R -->
+<!-- 첨부 WAEA_1365_gridView_advancedExcelUpload_grid_ref_instanceBind.xml(URL 파라미터 조건 전환)을 조건별 grid·버튼으로 간소화 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<xf:instance>
+				<data xmlns="">
+					<list1>
+						<row><col1>init1</col1><col2>1</col2></row>
+						<row><col1>init2</col1><col2>2</col2></row>
+						<row><col1>init3</col1><col2>3</col2></row>
+					</list1>
+					<list2>
+						<row><col1>init1</col1><col2>1</col2></row>
+						<row><col1>init2</col1><col2>2</col2></row>
+						<row><col1>init3</col1><col2>3</col2></row>
+					</list2>
+					<list3>
+						<row><col1>init1</col1><col2>1</col2></row>
+						<row><col1>init2</col1><col2>2</col2></row>
+						<row><col1>init3</col1><col2>3</col2></row>
+					</list3>
+					<list4>
+						<row><col1>init1</col1><col2>1</col2></row>
+						<row><col1>init2</col1><col2>2</col2></row>
+						<row><col1>init3</col1><col2>3</col2></row>
+					</list4>
+				</data>
+			</xf:instance>
+			<w2:dataCollection/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.readEndCount = 0;
+scwin.baseOpt = { startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1, headerExist: "0" };
+
+scwin.upload = function(grid, opt) {
+	grid.advancedExcelUpload(Object.assign({}, scwin.baseOpt, opt));
+};
+
+scwin.btn_upload1_onclick = function(e) { scwin.upload(grid1, {}); };
+scwin.btn_upload1XHR_onclick = function(e) { scwin.upload(grid1, { useXHR: true }); };
+scwin.btn_upload2_onclick = function(e) { scwin.upload(grid2, { instanceBind: true }); };
+scwin.btn_upload3_onclick = function(e) { scwin.upload(grid3, { instanceBind: "true" }); };
+scwin.btn_upload4_onclick = function(e) { scwin.upload(grid4, {}); };
+
+// 업로드 완료: "grid id|발생 횟수|grid Row 수|첫 Row|마지막 Row|XML instance Row 수"
+scwin.grid_onfilereadend = function(value) {
+	scwin.readEndCount++;
+	var grid = this;
+	var cnt = grid.getRowCount();
+	var inst = WebSquare.ModelUtil.findInstanceNodes(grid.options.ref + "/row").length;
+	scwin.setReturnValue(grid.getID() + "|" + scwin.readEndCount + "|" + cnt + "|" + grid.getCellData(0, 0) + "|" + grid.getCellData(cnt - 1, 0) + "|" + inst);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.readEndCount = 0;
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1365] dataList 없이 XML instance(ref)로 바인딩한 grid 에서 기본 업로드 창으로 엑셀 업로드 시 오류 알림 없이 데이터가 반영되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] grid 아래 업로드 버튼 클릭 → 업로드 창에서 32 Row xlsx 선택 → 전송&lt;br/&gt;[기대] 오류 알림 없음, 리턴 값 'grid id|1|32|r01|r32|XML instance Row 수' (instanceBind 미지정·JSP 업로드 창=3 유지, instanceBind true·&quot;true&quot;=32)&lt;br/&gt;[전제] grid4(JSP 업로드 창) 비교는 250 확인 대기 — 로컬 Studio 미리보기는 JSP 응답이 비어 있음"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grid1: instanceBind 미지정" style="margin-bottom:4px;"></w2:textbox>
+					<w2:grid id="grid1" baseNode="list1" ref="list1" repeatNode="row" style="width:240px;height:120px;" ev:onfilereadend="scwin.grid_onfilereadend">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="hcol1" inputType="text" value="col1" width="100" displayMode="label"></w2:column>
+								<w2:column id="hcol2" inputType="text" value="col2" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="col1" inputType="text" width="100" displayMode="label"></w2:column>
+								<w2:column id="col2" inputType="text" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:grid>
+					<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_upload1" label="업로드" ev:onclick="scwin.btn_upload1_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+						<w2:button id="btn_upload1XHR" label="업로드(useXHR)" ev:onclick="scwin.btn_upload1XHR_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grid2: instanceBind true" style="margin-bottom:4px;"></w2:textbox>
+					<w2:grid id="grid2" baseNode="list2" ref="list2" repeatNode="row" style="width:240px;height:120px;" ev:onfilereadend="scwin.grid_onfilereadend">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="hcol3" inputType="text" value="col1" width="100" displayMode="label"></w2:column>
+								<w2:column id="hcol4" inputType="text" value="col2" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col1" inputType="text" width="100" displayMode="label"></w2:column>
+								<w2:column id="col2" inputType="text" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:grid>
+					<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_upload2" label="업로드" ev:onclick="scwin.btn_upload2_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grid3: instanceBind &quot;true&quot;(문자열)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:grid id="grid3" baseNode="list3" ref="list3" repeatNode="row" style="width:240px;height:120px;" ev:onfilereadend="scwin.grid_onfilereadend">
+						<w2:header id="header3">
+							<w2:row id="row5">
+								<w2:column id="hcol5" inputType="text" value="col1" width="100" displayMode="label"></w2:column>
+								<w2:column id="hcol6" inputType="text" value="col2" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody3">
+							<w2:row id="row6">
+								<w2:column id="col1" inputType="text" width="100" displayMode="label"></w2:column>
+								<w2:column id="col2" inputType="text" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:grid>
+					<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_upload3" label="업로드" ev:onclick="scwin.btn_upload3_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grid4: servletPopup(JSP 업로드 창) 비교" style="margin-bottom:4px;"></w2:textbox>
+					<w2:grid id="grid4" baseNode="list4" ref="list4" repeatNode="row" servletPopup="true" style="width:240px;height:120px;" ev:onfilereadend="scwin.grid_onfilereadend">
+						<w2:header id="header4">
+							<w2:row id="row7">
+								<w2:column id="hcol7" inputType="text" value="col1" width="100" displayMode="label"></w2:column>
+								<w2:column id="hcol8" inputType="text" value="col2" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody4">
+							<w2:row id="row8">
+								<w2:column id="col1" inputType="text" width="100" displayMode="label"></w2:column>
+								<w2:column id="col2" inputType="text" width="100" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:grid>
+					<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+						<w2:button id="btn_upload4" label="업로드" ev:onclick="scwin.btn_upload4_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+					</xf:group>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

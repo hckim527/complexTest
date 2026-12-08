@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1518(11월정기 1694R): ListView groupFooter(targetColumnID·useGroupFooter)·getGroupFooterComponentById·accessibility(headerComponentId 로 바디 title 자동 설정) -->
+	<!-- 첨부: listView_groupFooter.xml 의 groupFooter·adaptiveFormatter 소계 구성, listView_accessibility.xml 의 헤더 매핑 구성, verify_WAEA-1518_ext.xml 의 비연속 그룹·잘못된 매핑 조건만 사용 -->
+	<head meta_screenName="[WAEA-1518] ListView groupFooter 및 접근성 title 자동 설정" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dlG" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="grp" name="그룹" dataType="text"></w2:column>
+						<w2:column id="amount" name="금액" dataType="number"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList id="dlNo" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="grp" name="그룹" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList id="dlA" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="name" name="항목" dataType="text"></w2:column>
+						<w2:column id="amount" name="금액" dataType="number"></w2:column>
+						<w2:column id="state" name="상태" dataType="text"></w2:column>
+						<w2:column id="pw" name="비번" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    dlG.setJSON([{ grp: "A", amount: 1 }, { grp: "A", amount: 2 }, { grp: "B", amount: 10 }, { grp: "A", amount: 100 }]);
+    dlNo.setJSON([{ grp: "A" }, { grp: "B" }]);
+    dlA.setJSON([{ name: "근로", amount: 104850000, state: "1", pw: "secret" }, { name: "", amount: 0, state: "2", pw: "" }]);
+};
+
+// 그룹별 소계 계산 (info.groups 의 시작~끝 행 합산)
+scwin.lvG_formatter = function (info) {
+    scwin.mode = info.mode;
+    scwin.groups = info.groups.map(function (g) { return g.value + ":" + g.startRowIndex + "-" + g.endRowIndex; }).join(",");
+    info.groups.forEach(function (g, gi) {
+        var sum = 0;
+        for (var i = g.startRowIndex; i <= g.endRowIndex; i++) {
+            sum += Number(dlG.getCellData(i, "amount")) || 0;
+        }
+        var comp = lvG.getGroupFooterComponentById(gi, "gf_sum");
+        if (comp) {
+            comp.setValue(sum);
+        }
+    });
+};
+
+// 화면에 표시된 그룹 Footer 문구
+scwin.footers = function (lv) {
+    var list = lv.render.querySelectorAll(".w2listView_groupFooter");
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+        out.push(list[i].innerText.replace(/\s+/g, " ").trim());
+    }
+    return out.length + "개" + (out.length ? " " + out.join("|") : "");
+};
+
+// 행의 바디 컴포넌트 title
+scwin.titles = function (lv, row, ids) {
+    return ids.map(function (id) {
+        return lv.getCellComponentById(row, id).render.getAttribute("title");
+    }).join("|");
+};
+
+scwin.btn_check_onclick = function (e) {
+    var gfSum = lvG.getGroupFooterComponentById(0, "gf_sum");
+    scwin.setReturnValue("lvG " + scwin.mode + " 그룹=" + scwin.groups + " Footer=" + scwin.footers(lvG));
+    scwin.setReturnValue("lvG 첫 번째 행 title=" + scwin.titles(lvG, 0, ["vg_grp", "vg_amt"]) + " Footer title=" + gfSum.render.getAttribute("title"));
+    scwin.setReturnValue("미사용 Footer=" + scwin.footers(lvNo) + " 잘못된 컬럼 Footer=" + scwin.footers(lvBad));
+    scwin.setReturnValue("lvA 첫 번째 행 title=" + scwin.titles(lvA, 0, ["va_name", "va_amt", "va_state", "va_pw", "va_nomap"]));
+    scwin.setReturnValue("lvA 두 번째 행 title=" + scwin.titles(lvA, 1, ["va_name", "va_amt", "va_state", "va_pw", "va_nomap"]));
+};
+
+scwin.btn_api_onclick = function (e) {
+    var val = function (c) { return c === null ? "null" : c.getValue(); };
+    scwin.setReturnValue("(0,gf_sum)=" + val(lvG.getGroupFooterComponentById(0, "gf_sum"))
+        + " (2,gf_sum)=" + val(lvG.getGroupFooterComponentById(2, "gf_sum"))
+        + " (3,gf_sum)=" + val(lvG.getGroupFooterComponentById(3, "gf_sum"))
+        + " (-1,gf_sum)=" + val(lvG.getGroupFooterComponentById(-1, "gf_sum"))
+        + " (0,없는ID)=" + val(lvG.getGroupFooterComponentById(0, "noSuchId"))
+        + " 미사용(0,gf_sum)=" + val(lvNo.getGroupFooterComponentById(0, "gf_sum")));
+};
+
+scwin.btn_mobile_onclick = function (e) {
+    lvG.setStyle("width", "500px");
+};
+
+scwin.btn_pc_onclick = function (e) {
+    lvG.setStyle("width", "700px");
+};
+
+scwin.btn_change_onclick = function (e) {
+    dlG.setCellData(2, "grp", "A");
+    dlA.setCellData(0, "amount", 5000);
+    dlA.setCellData(0, "state", "2");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1518] ListView 그룹 Footer(소계 영역)·접근성 title 자동 설정 추가&lt;/b&gt;&lt;br/&gt;[확인 방법] 결과 출력 → Footer 컴포넌트 조회 → 너비 500px → 너비 700px → 데이터 변경 순으로 클릭하며 결과 출력&lt;br/&gt;[기대] 같은 값의 연속 행마다 소계 Footer(A,A,B,A=3개), 미사용·잘못된 기준 컬럼은 Footer 없음, 조회 API 는 잘못된 인덱스·ID 에 null, 바디 title=헤더 문구+표시값(선택 라벨·0 포함, 빈 값·비밀번호는 헤더만, 매핑 없는 칸·Footer 는 제외), 폭 전환·값 변경 시 갱신"></w2:textbox>
+
+			<w2:textbox label="lvG : useGroupFooter=&quot;true&quot; targetColumnID=&quot;grp&quot;, accessibility=&quot;true&quot;, 너비 600px 미만이면 모바일" style="height:24px;"></w2:textbox>
+			<w2:listView id="lvG" dataList="data:dlG" style="width:700px;height:auto;" useGroupFooter="true" usePageList="false" useLoadMore="false"
+				accessibility="true" adaptive="true" adaptiveMode="self" adaptiveThreshold="600" adaptiveFormatter="scwin.lvG_formatter">
+				<w2:columnInfo>
+					<w2:header>
+						<w2:column componentId="hg_grp"></w2:column>
+						<w2:column componentId="hg_amt"></w2:column>
+					</w2:header>
+					<w2:body>
+						<w2:column componentId="vg_grp" colId="grp" headerComponentId="hg_grp"></w2:column>
+						<w2:column componentId="vg_amt" colId="amount" headerComponentId="hg_amt"></w2:column>
+					</w2:body>
+				</w2:columnInfo>
+				<w2:header>
+					<xf:group style="display:flex;background-color:#E8EFF7;">
+						<w2:textbox id="hg_grp" label="그룹" style="width:200px;"></w2:textbox>
+						<w2:textbox id="hg_amt" label="금액" style="width:200px;"></w2:textbox>
+					</xf:group>
+				</w2:header>
+				<w2:lBody>
+					<xf:group style="display:flex;">
+						<w2:textbox id="vg_grp" style="width:200px;"></w2:textbox>
+						<w2:textbox id="vg_amt" dataType="number" displayFormat="#,##0" style="width:200px;"></w2:textbox>
+					</xf:group>
+				</w2:lBody>
+				<w2:groupFooter targetColumnID="grp">
+					<xf:group style="display:flex;background-color:#FFF4D6;">
+						<w2:textbox label="소계" style="width:200px;"></w2:textbox>
+						<w2:textbox id="gf_sum" dataType="number" displayFormat="#,##0" style="width:200px;"></w2:textbox>
+					</xf:group>
+				</w2:groupFooter>
+			</w2:listView>
+
+			<xf:group style="display:flex;gap:16px;margin-top:8px;">
+				<xf:group>
+					<w2:textbox label="lvNo : useGroupFooter 미지정" style="height:24px;"></w2:textbox>
+					<w2:listView id="lvNo" dataList="data:dlNo" style="width:300px;height:auto;" usePageList="false" useLoadMore="false">
+						<w2:columnInfo>
+							<w2:header><w2:column componentId="hn_grp"></w2:column></w2:header>
+							<w2:body><w2:column componentId="vn_grp" colId="grp"></w2:column></w2:body>
+						</w2:columnInfo>
+						<w2:header><xf:group><w2:textbox id="hn_grp" label="그룹"></w2:textbox></xf:group></w2:header>
+						<w2:lBody><xf:group><w2:textbox id="vn_grp"></w2:textbox></xf:group></w2:lBody>
+						<w2:groupFooter targetColumnID="grp">
+							<xf:group><w2:textbox id="gf_sum" label="소계"></w2:textbox></xf:group>
+						</w2:groupFooter>
+					</w2:listView>
+				</xf:group>
+				<xf:group>
+					<w2:textbox label="lvBad : targetColumnID=&quot;noSuchCol&quot;(없는 컬럼)" style="height:24px;"></w2:textbox>
+					<w2:listView id="lvBad" dataList="data:dlNo" style="width:300px;height:auto;" useGroupFooter="true" usePageList="false" useLoadMore="false">
+						<w2:columnInfo>
+							<w2:header><w2:column componentId="hb_grp"></w2:column></w2:header>
+							<w2:body><w2:column componentId="vb_grp" colId="grp"></w2:column></w2:body>
+						</w2:columnInfo>
+						<w2:header><xf:group><w2:textbox id="hb_grp" label="그룹"></w2:textbox></xf:group></w2:header>
+						<w2:lBody><xf:group><w2:textbox id="vb_grp"></w2:textbox></xf:group></w2:lBody>
+						<w2:groupFooter targetColumnID="noSuchCol">
+							<xf:group><w2:textbox label="소계"></w2:textbox></xf:group>
+						</w2:groupFooter>
+					</w2:listView>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox label="lvA : accessibility=&quot;true&quot; (항목·금액·상태(선택)·비번(비밀번호)·매핑 없는 칸(title=&quot;원래제목&quot;))" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:listView id="lvA" dataList="data:dlA" style="width:700px;height:auto;" accessibility="true" usePageList="false" useLoadMore="false">
+				<w2:columnInfo>
+					<w2:header>
+						<w2:column componentId="ha_name"></w2:column>
+						<w2:column componentId="ha_amt"></w2:column>
+						<w2:column componentId="ha_state"></w2:column>
+						<w2:column componentId="ha_pw"></w2:column>
+					</w2:header>
+					<w2:body>
+						<w2:column componentId="va_name" colId="name" headerComponentId="ha_name"></w2:column>
+						<w2:column componentId="va_amt" colId="amount" headerComponentId="ha_amt"></w2:column>
+						<w2:column componentId="va_state" colId="state" headerComponentId="ha_state"></w2:column>
+						<w2:column componentId="va_pw" colId="pw" headerComponentId="ha_pw"></w2:column>
+						<w2:column componentId="va_nomap" colId="name" headerComponentId="noSuchHeader"></w2:column>
+					</w2:body>
+				</w2:columnInfo>
+				<w2:header>
+					<xf:group style="display:flex;background-color:#E8EFF7;">
+						<w2:textbox id="ha_name" label="항목" style="width:120px;"></w2:textbox>
+						<w2:textbox id="ha_amt" label="금액" style="width:120px;"></w2:textbox>
+						<w2:textbox id="ha_state" label="상태" style="width:120px;"></w2:textbox>
+						<w2:textbox id="ha_pw" label="비번" style="width:120px;"></w2:textbox>
+					</xf:group>
+				</w2:header>
+				<w2:lBody>
+					<xf:group style="display:flex;">
+						<w2:textbox id="va_name" style="width:120px;"></w2:textbox>
+						<w2:textbox id="va_amt" dataType="number" displayFormat="#,##0" style="width:120px;"></w2:textbox>
+						<xf:select1 id="va_state" appearance="minimal" style="width:120px;">
+							<xf:choices>
+								<xf:item><xf:label><![CDATA[접수]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+								<xf:item><xf:label><![CDATA[완료]]></xf:label><xf:value><![CDATA[2]]></xf:value></xf:item>
+							</xf:choices>
+						</xf:select1>
+						<xf:secret id="va_pw" style="width:120px;"></xf:secret>
+						<xf:input id="va_nomap" title="원래제목" style="width:120px;"></xf:input>
+					</xf:group>
+				</w2:lBody>
+			</w2:listView>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_check" label="결과 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_check_onclick"></w2:button>
+				<w2:button id="btn_api" label="Footer 컴포넌트 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_api_onclick"></w2:button>
+				<w2:button id="btn_mobile" label="너비 500px" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_mobile_onclick"></w2:button>
+				<w2:button id="btn_pc" label="너비 700px" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_pc_onclick"></w2:button>
+				<w2:button id="btn_change" label="데이터 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_change_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- inputCalendar 팝업 달력 하단 날짜 표시 여부 showFooterDate 속성·setShowFooterDate/getShowFooterDate API / WAEA-1275 / 확인 10월정기 1672R -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.btn_hide_onclick = function(e) {
+	ica4.setShowFooterDate(false);
+};
+
+scwin.btn_show_onclick = function(e) {
+	ica4.setShowFooterDate(true);
+};
+
+scwin.btn_get_onclick = function(e) {
+	var list = [ica1, ica2, ica3, ica4, ica5];
+	for (var i = 0; i < list.length; i++) {
+		scwin.setReturnValue("C" + (i + 1) + " getShowFooterDate=[" + list[i].getShowFooterDate() + "]");
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1275] showFooterDate=&quot;false&quot; 이면 팝업 달력 하단 [오늘] 옆 날짜가 숨겨지고, setShowFooterDate 로 표시 여부를 바꿀 수 있어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 달력 버튼 클릭 → 하단 날짜 확인, C4 는 [숨김]·[표시] 후 달력 열기, [설정값 확인]&lt;br/&gt;[기대] C1 하단 날짜 표시, C2·C3·C5 숨김(C2 빈 칸 없음), C4 [숨김] 후 숨김·[표시] 후 표시, 숨김 상태에서 날짜 선택·[오늘](이번 달 이동) 정상"></w2:textbox>
+
+			<xf:group id="grp_cals" style="display:flex;flex-wrap:wrap;gap:16px 24px;">
+				<xf:group id="grp_c1">
+					<w2:textbox id="lbl_c1" label="C1 showFooterDate 미지정" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" id="ica1" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c2">
+					<w2:textbox id="lbl_c2" label="C2 showFooterDate=false, footerDiv=false" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" footerDiv="false" id="ica2" renderType="component" showFooterDate="false" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c3">
+					<w2:textbox id="lbl_c3" label="C3 showFooterDate=false, footerDiv=true" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" footerDiv="true" id="ica3" renderType="component" showFooterDate="false" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c4">
+					<w2:textbox id="lbl_c4" label="C4 showFooterDate 미지정 + [숨김]/[표시]" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" id="ica4" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c5">
+					<w2:textbox id="lbl_c5" label="C5 showFooterDate=false, yearMonthDateTimeSec" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDateTimeSec" id="ica5" renderType="component" showFooterDate="false" style="width:200px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_hide_onclick" id="btn_hide" label="C4 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_show_onclick" id="btn_show" label="C4 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_get_onclick" id="btn_get" label="설정값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

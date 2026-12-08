@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView focusFlow="linear" + enterKeyMove="down/editDown" + enterKeyMoveWrap="true" 마지막 행 Enter 시 같은 컬럼 첫 행으로 이동 / WAEA-1232 / 확인 10월정기 1672R -->
+<!-- 첨부 20260907_gridView_focusFlow_enterKeyMove.xml(focusFlow=linear, enterKeyMove=editDown) 바탕. 숨김 행·ignoreNonEditableCell 읽기 전용 셀 건너뜀, Shift+Enter 유지, enterKeyMoveWrap 미지정 대조 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_down" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+						<w2:column dataType="text" id="col3" name="name3"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_edit" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+						<w2:column dataType="text" id="col3" name="name3"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_base" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+						<w2:column dataType="text" id="col3" name="name3"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var i = 1; i <= 4; i++) {
+		rows.push({ col1: "a" + i, col2: "b" + i, col3: "c" + i });
+	}
+	dlt_down.setJSON(rows);
+	dlt_edit.setJSON(rows);
+	dlt_base.setJSON(rows);
+	grd_down.setCellReadOnly(0, "col3", true); // 1행 name3 읽기 전용
+	grd_edit.setRowVisible(0, false); // 1행 숨김
+};
+
+// 선택 셀 출력: <그리드> <행>,<컬럼ID>
+scwin.grd_down_oncellindexchange = function(row, col) {
+	scwin.setReturnValue("down " + row + "," + grd_down.getColumnID(col));
+};
+scwin.grd_edit_oncellindexchange = function(row, col) {
+	scwin.setReturnValue("edit " + row + "," + grd_edit.getColumnID(col));
+};
+scwin.grd_base_oncellindexchange = function(row, col) {
+	scwin.setReturnValue("base " + row + "," + grd_base.getColumnID(col));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1232] 셀 순환 흐름(linear) + Enter 아래 이동(down/editDown) 그리드에서 enterKeyMoveWrap=true 이면 마지막 행 Enter 시 같은 컬럼 첫 행으로 이동해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 마지막 행 셀 선택 후 Enter(editDown 은 더블클릭 후 값 입력), 1행 셀에서 Shift+Enter&lt;br/&gt;[기대] down: 같은 컬럼 1행(읽기 전용 1행 name3 은 건너뛰고 2행) / editDown: 값 입력 후 Enter 시 숨긴 1행을 건너뛰고 같은 컬럼 2행 / Shift+Enter 는 이전 컬럼 마지막 행 / 미지정 그리드는 다음 컬럼 1행"></w2:textbox>
+
+			<xf:group style="display:flex;gap:16px;">
+				<xf:group style="">
+					<w2:textbox id="" label="down + Wrap=true + ignoreNonEditableCell (1행 name3 읽기 전용)" style="font-size:12px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_down" dataList="data:dlt_down" style="width:260px;height:150px;" checkAllType="false" visibleRowNum="all"
+						focusFlow="linear" enterKeyMove="down" enterKeyMoveWrap="true" ignoreNonEditableCell="true" ev:oncellindexchange="scwin.grd_down_oncellindexchange">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="h1_col1" inputType="text" value="name1" width="80"></w2:column>
+								<w2:column id="h1_col2" inputType="text" value="name2" width="80"></w2:column>
+								<w2:column id="h1_col3" inputType="text" value="name3" width="80"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="col1" inputType="text" width="80"></w2:column>
+								<w2:column id="col2" inputType="text" width="80"></w2:column>
+								<w2:column id="col3" inputType="text" width="80"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group style="">
+					<w2:textbox id="" label="editDown + Wrap=true (1행 숨김)" style="font-size:12px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_edit" dataList="data:dlt_edit" style="width:260px;height:150px;" checkAllType="false" visibleRowNum="all"
+						focusFlow="linear" enterKeyMove="editDown" enterKeyMoveWrap="true" ev:oncellindexchange="scwin.grd_edit_oncellindexchange">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="h2_col1" inputType="text" value="name1" width="80"></w2:column>
+								<w2:column id="h2_col2" inputType="text" value="name2" width="80"></w2:column>
+								<w2:column id="h2_col3" inputType="text" value="name3" width="80"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col1" inputType="text" width="80"></w2:column>
+								<w2:column id="col2" inputType="text" width="80"></w2:column>
+								<w2:column id="col3" inputType="text" width="80"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group style="">
+					<w2:textbox id="" label="대조: down + Wrap 미지정" style="font-size:12px;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_base" dataList="data:dlt_base" style="width:260px;height:150px;" checkAllType="false" visibleRowNum="all"
+						focusFlow="linear" enterKeyMove="down" ev:oncellindexchange="scwin.grd_base_oncellindexchange">
+						<w2:header id="header3">
+							<w2:row id="row5">
+								<w2:column id="h3_col1" inputType="text" value="name1" width="80"></w2:column>
+								<w2:column id="h3_col2" inputType="text" value="name2" width="80"></w2:column>
+								<w2:column id="h3_col3" inputType="text" value="name3" width="80"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody3">
+							<w2:row id="row6">
+								<w2:column id="col1" inputType="text" width="80"></w2:column>
+								<w2:column id="col2" inputType="text" width="80"></w2:column>
+								<w2:column id="col3" inputType="text" width="80"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

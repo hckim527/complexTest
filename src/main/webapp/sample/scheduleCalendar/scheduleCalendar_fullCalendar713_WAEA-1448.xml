@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scheduleCalendar version="7" FullCalendar 7.0.0 → 7.1.3 업데이트 / WAEA-1448 / 확인 11월정기 1694R -->
+<!-- 첨부 WAEA_1448_QA_scheduleCalendar_upgrade.xml 구성(10월 6일 일정 30건, 더보기·뷰 전환·데이터 축소)을 간소화. 테마 5종·시간대는 7.0.0 과 같은 표시(전후 비교) 항목이라 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_cal" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="id" name="id"/><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 2026-10-06 하루에 일정 n건
+scwin.rows = function(n) {
+	var rows = [];
+	for (var i = 1; i <= n; i++) {
+		rows.push({ id: "E" + i, title: "Event-" + (i < 10 ? "0" : "") + i, start: "20261006", end: "20261006" });
+	}
+	return rows;
+};
+
+scwin.onpageload = function() {
+	dlt_cal.setJSON(scwin.rows(30));
+};
+
+scwin.cal_onheaderbtnclick = function(info) {
+	scwin.setReturnValue("onheaderbtnclick " + info.buttonType + " / " + info.viewType);
+};
+
+scwin.btn_version_onclick = function(e) {
+	scwin.setReturnValue("FullCalendar.version " + (window.FullCalendar ? FullCalendar.version : "없음"));
+};
+scwin.btn_reduce_onclick = function(e) {
+	dlt_cal.setJSON(scwin.rows(3));
+	scwin.setReturnValue("setJSON 3건");
+};
+scwin.btn_restore_onclick = function(e) {
+	dlt_cal.setJSON(scwin.rows(30));
+	scwin.setReturnValue("setJSON 30건");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1448] scheduleCalendar version=&quot;7&quot; 의 FullCalendar 를 7.0.0 → 7.1.3 으로 업데이트&lt;/b&gt;&lt;br/&gt;[확인 방법] [FullCalendar 버전] 클릭, 이전/다음·목록 버튼 확인, 10월 6일 더보기 링크 클릭, 주·일·일정·월 보기 버튼 클릭, [3건으로 줄이기]·[30건 복원] 후 각 보기 확인&lt;br/&gt;[기대] 버전 7.1.3, 이전/다음 버튼 이름 &quot;이전&quot;/&quot;다음&quot;, 목록 버튼 &quot;일정&quot;, 더보기 &quot;+29개 더보기&quot;(일정 1개 표시)·팝오버 일정 30개, 주·일 보기 일정 4개 + &quot;+26개 더보기&quot;, 일정(목록) 보기 30개. 3건으로 줄이면 월 1개 + &quot;+2개 더보기&quot;, 주·일정 보기 3개(더보기 없음)"></w2:textbox>
+
+			<w2:textbox id="lbl_cal" label="version=&quot;7&quot; calendarTheme=&quot;classic&quot; dayMaxEvents=&quot;true&quot; (10월 6일 일정 30건)" style="font-size:12px;"></w2:textbox>
+			<w2:scheduleCalendar id="cal" style="width:900px;height:600px;" version="7" calendarTheme="classic" defaultDate="20261006" initialView="dayGridMonth" locale="ko" dayMaxEvents="true" selectable="false" scheduleClickPopup="false"
+				dataList="data:dlt_cal" idColumn="id" titleColumn="title" startColumn="start" endColumn="end" ioFormat="yyyyMMdd" headerToolbarEnd="dayGridMonth,timeGridWeek,timeGridDay,listWeek"
+				ev:onheaderbtnclick="scwin.cal_onheaderbtnclick"></w2:scheduleCalendar>
+
+			<xf:group id="grp_btns" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_version_onclick" id="btn_version" label="FullCalendar 버전" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_reduce_onclick" id="btn_reduce" label="3건으로 줄이기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_restore_onclick" id="btn_restore" label="30건 복원" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload useStyle=true 에서 Header Column id 미지정 Header 끼리 표시 형식이 공유되지 않아야 함 / WAEA-1230 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1230_gridView_useStyleHeaderFormat.xml 의 그리드 구성(id 지정 / id 미지정 text→number / number→text)·다운로드 옵션 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_bind" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="matName" name="품목명"/>
+						<w2:column dataType="number" id="stockQty" name="재고수량"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><matName><![CDATA[냉연강판]]></matName><stockQty><![CDATA[1250]]></stockQty></w2:row>
+						<w2:row><matName><![CDATA[방청유]]></matName><stockQty><![CDATA[340]]></stockQty></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// grid 를 useStyle=true + opt 로 다운로드
+scwin.download = function(grid, fileName, opt) {
+	var options = { fileName: fileName, extension: "xlsx", useStyle: "true", showProcess: "false" };
+	for (var key in opt) {
+		options[key] = opt[key];
+	}
+	scwin.setReturnValue("다운로드 " + fileName);
+	grid.advancedExcelDownload(options);
+};
+
+scwin.btn_std_onclick = function(e) {
+	scwin.download(grd_std, "waea1230_std", { useHeaderDataFormat: "true" });
+};
+
+scwin.btn_noid_onclick = function(e) {
+	scwin.download(grd_noid, "waea1230_noid", { useHeaderDataFormat: "true" });
+};
+
+scwin.btn_noid_rev_onclick = function(e) {
+	scwin.download(grd_noid_rev, "waea1230_noid_rev", { useHeaderDataFormat: "true" });
+};
+
+scwin.btn_noid_body_onclick = function(e) {
+	scwin.download(grd_noid, "waea1230_noid_body", { useDataFormat: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1230] advancedExcelDownload useStyle=true 에서 Header 열 id 가 없는 Header 끼리 표시 형식이 공유되지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 다운로드 버튼을 눌러 받은 엑셀 1행(Header) A1·B1 셀의 [셀 서식] 표시 형식 확인&lt;br/&gt;[기대] Header 마다 자기 dataType 의 표시 형식: useHeaderDataFormat → text=텍스트(@)·number=숫자(0_ ), useDataFormat → text=텍스트(@)·number=일반 / id 지정 그리드(대조)도 같은 형식"></w2:textbox>
+
+			<w2:textbox id="lbl_std" label="대조: Header 열 id 지정 (품목명 text, 재고수량 number)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_bind" id="grd_std" style="width:400px;height:90px;">
+				<w2:header id="header_std" style="">
+					<w2:row id="hrow_std" style="">
+						<w2:column dataType="text" id="hstd1" inputType="text" style="" value="품목명" width="200"></w2:column>
+						<w2:column dataType="number" id="hstd2" inputType="text" style="" value="재고수량" width="*"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody_std" style="">
+					<w2:row id="brow_std" style="">
+						<w2:column dataType="text" id="matName" inputType="text" style="" width="200"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" id="stockQty" inputType="text" style="" width="*"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_noid" label="Header 열 id 미지정: text → number" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_bind" id="grd_noid" style="width:400px;height:90px;">
+				<w2:header id="header_noid" style="">
+					<w2:row id="hrow_noid" style="">
+						<w2:column dataType="text" inputType="text" style="" value="품목명" width="200"></w2:column>
+						<w2:column dataType="number" inputType="text" style="" value="재고수량" width="*"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody_noid" style="">
+					<w2:row id="brow_noid" style="">
+						<w2:column dataType="text" id="matName" inputType="text" style="" width="200"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" id="stockQty" inputType="text" style="" width="*"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_noid_rev" label="Header 열 id 미지정: number → text" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_bind" id="grd_noid_rev" style="width:400px;height:90px;">
+				<w2:header id="header_noid_rev" style="">
+					<w2:row id="hrow_noid_rev" style="">
+						<w2:column dataType="number" inputType="text" style="" value="재고수량" width="200"></w2:column>
+						<w2:column dataType="text" inputType="text" style="" value="품목명" width="*"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody_noid_rev" style="">
+					<w2:row id="brow_noid_rev" style="">
+						<w2:column dataType="number" displayFormat="#,##0" id="stockQty" inputType="text" style="" width="200"></w2:column>
+						<w2:column dataType="text" id="matName" inputType="text" style="" width="*"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_std_onclick" id="btn_std" label="id 지정 useHeaderDataFormat" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_noid_onclick" id="btn_noid" label="id 미지정 text,number useHeaderDataFormat" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_noid_rev_onclick" id="btn_noid_rev" label="id 미지정 number,text useHeaderDataFormat" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_noid_body_onclick" id="btn_noid_body" label="id 미지정 text,number useDataFormat" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

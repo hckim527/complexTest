@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- inputCalendar ioFormat/displayFormat 초 토큰 소문자 ss 를 초로 인식(기존 대문자 SS 동작 유지), setCurrentDate 값에 문자 SS 미포함, 요일(E) 포함 displayFormat 초 보존 / WAEA-1173 / 확인 9월정기 1663R -->
+<!-- 첨부 WAEA_1173_inputCalendar_secondsToken.xml 의 ss/SS 조합·setCurrentDate 구성을 바탕으로 월말 경계 setValue 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// setValue 후 값 출력
+scwin.setAll = function(value) {
+	ic_lower.setValue(value);
+	ic_upper.setValue(value);
+	ic_week.setValue(value);
+	scwin.btn_getValue_onclick();
+};
+
+scwin.btn_feb_onclick = function(e) {
+	scwin.setAll("20260228235959");
+};
+
+scwin.btn_dec_onclick = function(e) {
+	scwin.setAll("20261231235959");
+};
+
+// 값 출력: <컴포넌트> <getValue> <화면 표시값>
+scwin.btn_getValue_onclick = function(e) {
+	scwin.setReturnValue("ss " + ic_lower.getValue() + " " + ic_lower.render.querySelector("input").value);
+	scwin.setReturnValue("SS " + ic_upper.getValue() + " " + ic_upper.render.querySelector("input").value);
+	scwin.setReturnValue("E " + ic_week.getValue() + " " + ic_week.render.querySelector("input").value);
+	scwin.setReturnValue("current " + ic_current.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1173] inputCalendar 날짜 형식에 소문자 ss 를 써도 초가 유지되고, setCurrentDate 값에 문자 SS 가 남지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] ss·SS 입력칸에 20260825171345 입력 후 getValue 클릭, setValue 2월 말·12월 31일 클릭&lt;br/&gt;[기대] ss·SS·요일(E) 모두 14자리 값과 초까지 표시(문자 ss 미표시), 현재일시(setCurrentDate) 값이 숫자 14자리"></w2:textbox>
+
+			<w2:textbox id="" label="ioFormat=yyyyMMddHHmmss, displayFormat=yyyy-MM-dd HH:mm:ss" style="height:23px;"></w2:textbox>
+			<w2:inputCalendar id="ic_lower" style="width:220px;height:23px;" calendarValueType="yearMonthDateTimeSec" ioFormat="yyyyMMddHHmmss" displayFormat="yyyy-MM-dd HH:mm:ss"></w2:inputCalendar>
+			<w2:textbox id="" label="ioFormat=yyyyMMddHHmmSS, displayFormat=yyyy-MM-dd HH:mm:SS (기존 표기 대조)" style="height:23px;margin-top:8px;"></w2:textbox>
+			<w2:inputCalendar id="ic_upper" style="width:220px;height:23px;" calendarValueType="yearMonthDateTimeSec" ioFormat="yyyyMMddHHmmSS" displayFormat="yyyy-MM-dd HH:mm:SS"></w2:inputCalendar>
+			<w2:textbox id="" label="displayFormat=yyyy-MM-dd(E) HH:mm:SS (요일 포함)" style="height:23px;margin-top:8px;"></w2:textbox>
+			<w2:inputCalendar id="ic_week" style="width:220px;height:23px;" calendarValueType="yearMonthDateTimeSec" ioFormat="yyyyMMddHHmmSS" displayFormat="yyyy-MM-dd(E) HH:mm:SS"></w2:inputCalendar>
+			<w2:textbox id="" label="setCurrentDate=true (기본 형식)" style="height:23px;margin-top:8px;"></w2:textbox>
+			<w2:inputCalendar id="ic_current" style="width:220px;height:23px;" calendarValueType="yearMonthDateTimeSec" setCurrentDate="true"></w2:inputCalendar>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_getValue" label="getValue" ev:onclick="scwin.btn_getValue_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_feb" label="setValue 2월 말(20260228235959)" ev:onclick="scwin.btn_feb_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_dec" label="setValue 12월 31일(20261231235959)" ev:onclick="scwin.btn_dec_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

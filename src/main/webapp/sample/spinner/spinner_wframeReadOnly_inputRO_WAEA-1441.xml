@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- wframe readOnly 해제 시 inputReadOnly="true" spinner 입력창 읽기 전용 유지 / WAEA-1441 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1441_QA_wframe_readOnly_spinner.xml(+_W) 의 A(wframe 안 inputReadOnly)·B(group 안 inputReadOnly) 구성만 사용, 하위 화면 common_link/spinner_wframeReadOnly_inputRO_WAEA-1441_sub.xml -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.state = function(comp, label) {
+	var inp = document.getElementById(comp.id + "___input");
+	scwin.setReturnValue(label + " ro=" + comp.getReadOnly() + " input=" + inp.readOnly + " value=" + comp.getValue());
+};
+
+scwin.btn_state_onclick = function(e) {
+	var w = wfm_sub.getWindow();
+	scwin.state(w.spn_ir, "A");
+	scwin.state(w.spn_plain, "P");
+	scwin.state(w.spn_ro, "R");
+	scwin.state(spn_grp, "B");
+};
+
+scwin.btn_wfr_on_onclick = function(e) { wfm_sub.setReadOnly(true); };
+scwin.btn_wfr_off_onclick = function(e) { wfm_sub.setReadOnly(false); };
+scwin.btn_grp_on_onclick = function(e) { grp_cmp.setReadOnly(true); };
+scwin.btn_grp_off_onclick = function(e) { grp_cmp.setReadOnly(false); };
+
+scwin.spn_grp_onviewchange = function(info) {
+	scwin.setReturnValue("spn_grp onviewchange " + info.oldValue + "->" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1441] wframe 읽기 전용 해제 후에도 inputReadOnly=true spinner 입력창은 읽기 전용 유지&lt;/b&gt;&lt;br/&gt;[확인 방법] [wframe readOnly on] → [wframe readOnly off] 후 wframe 안 A 입력창에 숫자 입력·▲ 클릭, P·R 입력창에 숫자 입력. 아래 B(group)도 [group readOnly on] → [group readOnly off] 후 같은 확인. 각 단계 뒤 [상태 확인]&lt;br/&gt;[기대] on 이면 A·P·R 모두 읽기 전용, off 뒤 A 입력창은 읽기 전용 유지(숫자 입력 무시, ▲ 로만 10→11), P·R 은 편집 가능, B 도 A 와 같음"></w2:textbox>
+			<w2:textbox id="" label="wframe 안: A (inputReadOnly=true) / P (기본) / R (readOnly=true)" style="font-weight:bold;"></w2:textbox>
+			<w2:wframe id="wfm_sub" src="/sample/common_link/spinner_wframeReadOnly_inputRO_WAEA-1441_sub.xml" style="width:720px;height:50px;border:1px solid #999999;"></w2:wframe>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_wfr_on" label="wframe readOnly on" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_wfr_on_onclick"></w2:button>
+				<w2:button id="btn_wfr_off" label="wframe readOnly off" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_wfr_off_onclick"></w2:button>
+			</xf:group>
+			<xf:group id="grp_cmp" style="display:flex;align-items:center;gap:12px;margin-top:16px;">
+				<w2:textbox id="" label="group 안: B (inputReadOnly=true)" style="font-weight:bold;"></w2:textbox>
+				<w2:spinner id="spn_grp" initValue="40" inputReadOnly="true" style="width:120px;height:30px;" ev:onviewchange="scwin.spn_grp_onviewchange"></w2:spinner>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_grp_on" label="group readOnly on" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_grp_on_onclick"></w2:button>
+				<w2:button id="btn_grp_off" label="group readOnly off" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_grp_off_onclick"></w2:button>
+				<w2:button id="btn_state" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_state_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

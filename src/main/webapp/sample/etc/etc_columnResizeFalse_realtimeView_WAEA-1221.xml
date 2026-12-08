@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1221(9월정기 1663R): realtimeView columnResize="false" 시 헤더 경계 col-resize 커서 미표시·마우스 누름 시 컬럼 리사이즈 미진입 -->
+	<!-- 첨부: realTimeView_columnResize.xml 의 columnResize true/false 비교 구성만 사용 -->
+	<head meta_screenName="[WAEA-1221] realtimeView columnResize=false 헤더 경계 커서·리사이즈" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dl_on" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="time" name="시간"></w2:column>
+						<w2:column dataType="text" id="name" name="종목명"></w2:column>
+						<w2:column dataType="number" id="price" name="현재가"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dl_off" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="time" name="시간"></w2:column>
+						<w2:column dataType="text" id="name" name="종목명"></w2:column>
+						<w2:column dataType="number" id="price" name="현재가"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    var data = [
+        { "time": "09:00:01", "name": "삼성전자", "price": "78600" },
+        { "time": "09:00:02", "name": "NAVER", "price": "215000" }
+    ];
+    dl_on.setJSON(data);
+    dl_off.setJSON(data);
+};
+
+// id:컬럼ID 이전너비->변경너비
+scwin.rtv_on_oncolumnwidthchange = function (info) {
+    scwin.setReturnValue("rtv_on:" + info.columnId + " " + info.oldWidth + "->" + info.newWidth);
+};
+
+scwin.rtv_off_oncolumnwidthchange = function (info) {
+    scwin.setReturnValue("rtv_off:" + info.columnId + " " + info.oldWidth + "->" + info.newWidth);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1221] realtimeView columnResize=&quot;false&quot; 설정 시 헤더 경계에 컬럼 너비 조절 커서 미표시&lt;/b&gt;&lt;br/&gt;[확인 방법] 두 realtimeView 의 헤더 '시간' 오른쪽 경계에 마우스를 올린 뒤 오른쪽으로 드래그&lt;br/&gt;[기대] columnResize=&quot;true&quot; 는 col-resize 커서·너비 변경(출력), columnResize=&quot;false&quot; 는 기본 커서·너비 변경 없음(출력 없음)"></w2:textbox>
+
+			<w2:textbox label="columnResize=&quot;true&quot;" style="height:24px;"></w2:textbox>
+			<w2:realtimeView id="rtv_on" dataList="dl_on" columnResize="true" defaultHeaderCellHeight="26" defaultCellHeight="24"
+				style="width:400px;height:90px;" ev:oncolumnwidthchange="scwin.rtv_on_oncolumnwidthchange">
+				<w2:header id="hd_on">
+					<w2:row id="hr_on">
+						<w2:column id="h_time_on" value="시간" width="100"></w2:column>
+						<w2:column id="h_name_on" value="종목명" width="120"></w2:column>
+						<w2:column id="h_price_on" value="현재가" width="100"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gb_on">
+					<w2:row id="br_on">
+						<w2:column id="time" dataType="text"></w2:column>
+						<w2:column id="name" dataType="text"></w2:column>
+						<w2:column id="price" dataType="number" displayFormat="#,##0"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:realtimeView>
+
+			<w2:textbox label="columnResize=&quot;false&quot;" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:realtimeView id="rtv_off" dataList="dl_off" columnResize="false" defaultHeaderCellHeight="26" defaultCellHeight="24"
+				style="width:400px;height:90px;" ev:oncolumnwidthchange="scwin.rtv_off_oncolumnwidthchange">
+				<w2:header id="hd_off">
+					<w2:row id="hr_off">
+						<w2:column id="h_time_off" value="시간" width="100"></w2:column>
+						<w2:column id="h_name_off" value="종목명" width="120"></w2:column>
+						<w2:column id="h_price_off" value="현재가" width="100"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gb_off">
+					<w2:row id="br_off">
+						<w2:column id="time" dataType="text"></w2:column>
+						<w2:column id="name" dataType="text"></w2:column>
+						<w2:column id="price" dataType="number" displayFormat="#,##0"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:realtimeView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

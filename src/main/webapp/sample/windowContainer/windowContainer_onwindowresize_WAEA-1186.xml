@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1186(9월정기 1663R): windowContainer onwindowresize(info) = createWindow resizeEvent=true·frameMode="wframe" 자식 창 크기 변경 시 발생(windowId·oldWidth·oldHeight·newWidth·newHeight) -->
+	<!-- 첨부: windowContainer_onwindowresize.xml 의 구성(createWindow resizeEvent·이벤트 핸들러)만 사용 -->
+	<head meta_screenName="windowContainer onwindowresize (WAEA-1186)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    ["window1", "window2", "window3"].forEach(function(windowId) {
+        wc1.createWindow({
+            title: windowId,
+            src: "/sample/common_link/windowContainer_onwindowresize_WAEA-1186_sub.xml",
+            windowId: windowId,
+            frameMode: "wframe",
+            resizeEvent: windowId !== "window3"
+        });
+    });
+};
+
+// "windowId|oldWidth x oldHeight|newWidth x newHeight"
+scwin.wc1_onwindowresize = function(info) {
+    scwin.setReturnValue(info.windowId + "|" + info.oldWidth + "x" + info.oldHeight + "|" + info.newWidth + "x" + info.newHeight);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1186] 자식 창 크기 변경 시 windowContainer onwindowresize 발생(창 ID·변경 전/후 크기)&lt;/b&gt;&lt;br/&gt;[전제] window1·window2 = resizeEvent 사용, window3 = 미사용&lt;br/&gt;[확인 방법] 창 오른쪽 아래 모서리를 드래그해 크기 변경, 창 최대화 버튼 클릭 (출력 = 창 ID|변경 전 너비x높이|변경 후 너비x높이)&lt;br/&gt;[기대] window1·window2 는 크기를 바꾼 창 ID 와 변경 전/후 크기가 출력됨 / window3 은 출력 없음"></w2:textbox>
+
+			<w2:windowContainer id="wc1" style="position:relative;width:700px;height:400px;" ev:onwindowresize="scwin.wc1_onwindowresize"></w2:windowContainer>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input dataType=number + applyFormat=all + displayFormat 접두·접미 문자·setMaxLength 변경 시 maxlength 숫자 자릿수까지 입력·붙여넣기 / WAEA-1343 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1343_QA_input_number_affix_setMaxLength.xml 의 #,##0%·$#,##0·setMaxLength("8") 구성만 사용, 댓글 검증 표의 ##0%·#,##0원·setMaxLength("")·부분 선택 붙여넣기·customPasteFormatter·gridView 항목 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="number" id="g5" name="g5"/><w2:column dataType="number" id="g8" name="g8"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	ibx_selPaste.setValue("123456");
+	dlt_grid.setJSON([{ g5: "", g8: "" }]);
+};
+
+// customPasteFormatter: 붙여넣은 문자열의 k 를 000 으로 바꾼다
+scwin.pasteFmt = function(value) {
+	return (value + "").replace(/k/g, "000");
+};
+
+scwin.btn_setMaxLength_onclick = function(e) {
+	ibx_max8.setMaxLength("8");
+	ibx_max8Paste.setMaxLength("8");
+	ibx_maxNone.setMaxLength("");
+	grd_number.setMaxLength("g8", "8");
+};
+
+scwin.btn_check_onclick = function(e) {
+	var list = [ibx_pct, ibx_pct3, ibx_dollar, ibx_won, ibx_max8, ibx_max8Paste, ibx_maxNone, ibx_selPaste, ibx_custom];
+	for (var i = 0; i < list.length; i++) {
+		scwin.setReturnValue(list[i].getOriginalID() + "=" + list[i].getValue());
+	}
+	scwin.setReturnValue("grid g5=" + dlt_grid.getCellData(0, "g5") + " g8=" + dlt_grid.getCellData(0, "g8"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1343] dataType=number + applyFormat=all 입력창은 displayFormat 앞·뒤 문자(%·$·원)가 있거나 setMaxLength 로 바꿔도 maxlength 숫자 자릿수까지 입력·붙여넣기 되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 입력창에 숫자를 키보드로 입력 → Tab / [setMaxLength 실행] 후 8자리·제한 없음 입력창에 입력·붙여넣기 / 123,456 의 456 선택 후 9 붙여넣기 / customPasteFormatter 입력창에 123k 붙여넣기 / 그리드 두 셀에 입력 → [getValue 확인]&lt;br/&gt;[기대] 12,345% · 123% · $12,345 · 12,345원 · 8자리 12,345,678(입력·붙여넣기) · 제한 없음 1,234,567,890 · 1,239 · 12,300(k→000 후 5자리) · 그리드 12,345% / 12,345,678%"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-wrap:wrap;gap:8px 24px;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="#,##0% maxlength=5" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0%" id="ibx_pct" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="##0% maxlength=3" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="##0%" id="ibx_pct3" maxlength="3" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="$#,##0 maxlength=5" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="$#,##0" id="ibx_dollar" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="#,##0원 maxlength=5" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0원" id="ibx_won" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_5">
+					<w2:textbox id="lbl_5" label="#,##0 maxlength=5 → setMaxLength(&quot;8&quot;) 입력" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_max8" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_6">
+					<w2:textbox id="lbl_6" label="#,##0 maxlength=5 → setMaxLength(&quot;8&quot;) 붙여넣기" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_max8Paste" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_7">
+					<w2:textbox id="lbl_7" label="#,##0 maxlength=5 → setMaxLength(&quot;&quot;) 제한 없음" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_maxNone" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_8">
+					<w2:textbox id="lbl_8" label="#,##0 부분 선택 붙여넣기(123,456)" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" dataType="number" displayFormat="#,##0" id="ibx_selPaste" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_9">
+					<w2:textbox id="lbl_9" label="#,##0 maxlength=5 customPasteFormatter(k→000)" style="font-size:12px;"></w2:textbox>
+					<xf:input applyFormat="all" customPasteFormatter="scwin.pasteFmt" dataType="number" displayFormat="#,##0" id="ibx_custom" maxlength="5" style="width:200px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox id="lbl_grid" label="gridView #,##0% applyFormat=all maxLength=5 (오른쪽 셀은 gridView.setMaxLength(&quot;g8&quot;, &quot;8&quot;))" style="font-size:12px;margin-top:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_grid" id="grd_number" style="width:420px;height:80px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="h_g5" inputType="text" value="maxLength=5" width="200"/><w2:column id="h_g8" inputType="text" value="setMaxLength(8)" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r"><w2:column applyFormat="all" dataType="number" displayFormat="#,##0%" id="g5" inputType="text" maxLength="5" textAlign="right" width="200"/><w2:column applyFormat="all" dataType="number" displayFormat="#,##0%" id="g8" inputType="text" maxLength="5" textAlign="right" width="200"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setMaxLength_onclick" id="btn_setMaxLength" label="setMaxLength 실행" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="getValue 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

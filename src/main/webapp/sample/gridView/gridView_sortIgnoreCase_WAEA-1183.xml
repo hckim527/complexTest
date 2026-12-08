@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView sortIgnoreCase: Header 정렬 시 true=AaBb..순, false(기본)=A-Za-z 순, Body Column 설정 우선 / WAEA-1183 / 확인 9월정기 1663R -->
+<!-- 첨부: gridView_sortOrder_case.xml 의 대/소문자 혼합 공통코드값 일부만 사용, 그리드별 sortIgnoreCase 조합·정렬 결과 출력 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"/>
+						<w2:column id="col2" name="col2" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_data2" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"/>
+						<w2:column id="col2" name="col2" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var values = ["svac", "SVAC", "Wrva", "Svac", "wrva", "WRVA", "y", "Y"];
+	var data = values.map(function(v) { return { col1: v, col2: v }; });
+	dlt_data1.setJSON(data);
+	dlt_data2.setJSON(data);
+};
+
+// 정렬된 Column 의 화면 순서 값을 출력: <그리드>.<컬럼>(<sortOrder>)=값,값...
+scwin.printSort = function(name, grid, info) {
+	var arr = [];
+	for (var i = 0; i < grid.getRowCount(); i++) {
+		arr.push(grid.getCellData(i, info.bodyColId));
+	}
+	scwin.setReturnValue(name + "." + info.bodyColId + "(" + info.sortOrder + ")=" + arr.join(","));
+};
+
+scwin.grd1_onsort = function(info) {
+	scwin.printSort("grd1", grd1, info);
+};
+
+scwin.grd2_onsort = function(info) {
+	scwin.printSort("grd2", grd2, info);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1183] gridView sortIgnoreCase 로 헤더 정렬 시 대/소문자 순서 선택 (true=AaBb…, false(기본)=A-Za-z), Body Column 설정이 우선&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 헤더 클릭(상속true 는 두 번 클릭해 내림차순까지)&lt;br/&gt;[기대] 상속true·컬럼true 는 SVAC,Svac,svac,WRVA,… 순, 기본false·컬럼false 는 SVAC,Svac,WRVA,Wrva,Y,svac,… 순"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd1 : GridView sortIgnoreCase=true" style="height:24px;"></w2:textbox>
+					<!-- grd1: GridView sortIgnoreCase=true / col1 미설정(상속 true), col2 Column false(우선) -->
+					<w2:gridView id="grd1" dataList="data:dlt_data1" style="width:300px;height:240px;" sortable="true" sortEvent="onclick" sortIgnoreCase="true" readOnly="true" scrollByColumn="false" ev:onsort="scwin.grd1_onsort">
+						<w2:header id="header1">
+							<w2:row id="hRow1">
+								<w2:column id="h1col1" inputType="text" value="상속true" width="140" displayMode="label"/>
+								<w2:column id="h1col2" inputType="text" value="컬럼false" width="140" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="bRow1">
+								<w2:column id="col1" inputType="text" width="140" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="140" displayMode="label" sortIgnoreCase="false"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd2 : GridView sortIgnoreCase 미설정(기본 false)" style="height:24px;"></w2:textbox>
+					<!-- grd2: GridView sortIgnoreCase 미설정(기본 false) / col1 미설정(상속 false), col2 Column true(우선) -->
+					<w2:gridView id="grd2" dataList="data:dlt_data2" style="width:300px;height:240px;" sortable="true" sortEvent="onclick" readOnly="true" scrollByColumn="false" ev:onsort="scwin.grd2_onsort">
+						<w2:header id="header2">
+							<w2:row id="hRow2">
+								<w2:column id="h2col1" inputType="text" value="기본false" width="140" displayMode="label"/>
+								<w2:column id="h2col2" inputType="text" value="컬럼true" width="140" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="bRow2">
+								<w2:column id="col1" inputType="text" width="140" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="140" displayMode="label" sortIgnoreCase="true"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

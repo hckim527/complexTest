@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView escape 적용 컬럼의 '<' 포함 텍스트 컬럼 폭 자동 조정(autoFitColumnWidth·경계선 더블클릭) 시 텍스트가 잘리지 않아야 함 / WESE-1448(WESE-1404 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1448_gridView_autoFit_escapeLt.xml 의 그리드 구성(escape true/false × 6컬럼)·텍스트 실제 폭 측정 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_esc" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="c1" name="lt"/><w2:column dataType="text" id="c2" name="tag"/><w2:column dataType="text" id="c3" name="amp"/><w2:column dataType="text" id="c4" name="plain"/><w2:column dataType="text" id="c5" name="custom"/><w2:column dataType="text" id="c6" name="escLast"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_raw" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="c1" name="lt"/><w2:column dataType="text" id="c2" name="tag"/><w2:column dataType="text" id="c3" name="amp"/><w2:column dataType="text" id="c4" name="plain"/><w2:column dataType="text" id="c5" name="custom"/><w2:column dataType="text" id="c6" name="escLast"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.DATA = [{
+	c1: "x<WWWWWWWWWWWWWWWWWWWW",
+	c2: "<b>WWWWWWWWWWWWWWWWWWWW</b>",
+	c3: "AT&T_WWWWWWWWWWWWWWWWWW",
+	c4: "WWWWWWWWWWWWWWWWWWWWWW",
+	c5: "WWWWWWWWWWWWWWWWWWWW",
+	c6: "x<WWWWWWWWWWWWWWWWWW"
+}];
+scwin.WIDE_LIMIT = 45; // 텍스트보다 이만큼(px) 넘게 넓으면 과다(WIDE)
+
+scwin.onpageload = function() {
+	dlt_esc.setJSON(scwin.DATA);
+	dlt_raw.setJSON(scwin.DATA);
+};
+
+// c5: customFormatter 마크업(빨간 span)
+scwin.fnCustomRed = function(data, formattedData, rowIndex, colIndex) {
+	return "<span style='color:#c00'>" + formattedData + "</span>";
+};
+
+// c6: escapeFormatterOrder="last" + escapeFormatter(<u> 감싸기)
+scwin.fnEscapeUnderline = function(value, rowIndex, colIndex) {
+	return "<u>" + value + "</u>";
+};
+
+// 셀 텍스트 노드 실제 폭과 셀 내부 폭 비교 → OK / CUT(잘림) / WIDE(과다)
+scwin.cellState = function(grid, colIndex) {
+	var td = grid.render.querySelector("tr.grid_body_row").querySelectorAll("td.gridBodyDefault")[colIndex];
+	var walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT, null, false);
+	var first = null, last = null, node;
+	while ((node = walker.nextNode())) {
+		if ((node.nodeValue || "").replace(/\s/g, "") !== "") {
+			if (!first) first = node;
+			last = node;
+		}
+	}
+	var range = document.createRange();
+	range.setStart(first, 0);
+	range.setEnd(last, last.nodeValue.length);
+	var w = range.getBoundingClientRect().width;
+	var cs = window.getComputedStyle(td);
+	var avail = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+	if (w > avail + 1) return "CUT";
+	return (avail - w) > scwin.WIDE_LIMIT ? "WIDE" : "OK";
+};
+
+scwin.gridState = function(grid, name) {
+	var res = [];
+	for (var c = 0; c < 6; c++) {
+		res.push("c" + (c + 1) + ":" + scwin.cellState(grid, c));
+	}
+	return name + " " + res.join(" ");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue(scwin.gridState(grd_esc, "escape=true"));
+	scwin.setReturnValue(scwin.gridState(grd_raw, "escape=false"));
+};
+
+scwin.btn_fitAll_onclick = function(e) {
+	var grids = [grd_esc, grd_raw];
+	for (var g = 0; g < grids.length; g++) {
+		for (var c = 0; c < 6; c++) {
+			grids[g].autoFitColumnWidth(c);
+		}
+	}
+};
+
+scwin.btn_display_onclick = function(e) {
+	scwin.setReturnValue("c1=" + grd_esc.getCellDisplayData(0, "c1") + " c2=" + grd_esc.getCellDisplayData(0, "c2"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1448] escape 적용 컬럼에서 '&amp;lt;' 포함 텍스트를 컬럼 폭 자동 조정해도 텍스트가 잘리지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] ① 그리드 c1·c2 헤더 경계선 바로 오른쪽 더블클릭 → [폭 확인], [autoFitColumnWidth 전체] → [폭 확인], [getCellDisplayData]&lt;br/&gt;[기대] 자동 조정한 컬럼은 모두 OK(잘림·과다 없음), getCellDisplayData 는 원래 값(x&amp;lt;WWW…·&amp;lt;b&amp;gt;WWW…&amp;lt;/b&amp;gt;) 그대로"></w2:textbox>
+
+			<w2:textbox id="lbl_esc" label="① escape=&quot;true&quot; (글자 그대로 표시)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_esc" escape="true" id="grd_esc" resize="true" style="width:1000px;height:80px;margin-bottom:12px;">
+				<w2:header id="hd_esc"><w2:row id="hr_esc"><w2:column displayMode="label" id="h_c1" inputType="text" value="c1" width="60"/><w2:column displayMode="label" id="h_c2" inputType="text" value="c2" width="60"/><w2:column displayMode="label" id="h_c3" inputType="text" value="c3" width="60"/><w2:column displayMode="label" id="h_c4" inputType="text" value="c4" width="60"/><w2:column displayMode="label" id="h_c5" inputType="text" value="c5" width="60"/><w2:column displayMode="label" id="h_c6" inputType="text" value="c6" width="60"/></w2:row></w2:header>
+				<w2:gBody id="bd_esc"><w2:row id="br_esc"><w2:column displayMode="label" id="c1" inputType="text" width="60"/><w2:column displayMode="label" id="c2" inputType="text" width="60"/><w2:column displayMode="label" id="c3" inputType="text" width="60"/><w2:column displayMode="label" id="c4" inputType="text" width="60"/><w2:column customFormatter="scwin.fnCustomRed" displayMode="label" id="c5" inputType="text" width="60"/><w2:column displayMode="label" escapeFormatter="scwin.fnEscapeUnderline" escapeFormatterOrder="last" id="c6" inputType="text" width="60"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_raw" label="② escape=&quot;false&quot; (HTML 로 표시, 대조)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_raw" escape="false" id="grd_raw" resize="true" style="width:1000px;height:80px;">
+				<w2:header id="hd_raw"><w2:row id="hr_raw"><w2:column displayMode="label" id="h_r1" inputType="text" value="c1" width="60"/><w2:column displayMode="label" id="h_r2" inputType="text" value="c2" width="60"/><w2:column displayMode="label" id="h_r3" inputType="text" value="c3" width="60"/><w2:column displayMode="label" id="h_r4" inputType="text" value="c4" width="60"/><w2:column displayMode="label" id="h_r5" inputType="text" value="c5" width="60"/><w2:column displayMode="label" id="h_r6" inputType="text" value="c6" width="60"/></w2:row></w2:header>
+				<w2:gBody id="bd_raw"><w2:row id="br_raw"><w2:column displayMode="label" id="c1" inputType="text" width="60"/><w2:column displayMode="label" id="c2" inputType="text" width="60"/><w2:column displayMode="label" id="c3" inputType="text" width="60"/><w2:column displayMode="label" id="c4" inputType="text" width="60"/><w2:column customFormatter="scwin.fnCustomRed" displayMode="label" id="c5" inputType="text" width="60"/><w2:column displayMode="label" escapeFormatter="scwin.fnEscapeUnderline" escapeFormatterOrder="last" id="c6" inputType="text" width="60"/></w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="폭 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_fitAll_onclick" id="btn_fitAll" label="autoFitColumnWidth 전체" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_display_onclick" id="btn_display" label="getCellDisplayData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

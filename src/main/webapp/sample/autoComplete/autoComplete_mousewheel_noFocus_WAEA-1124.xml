@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 포커스가 없는 autoComplete 위 마우스 휠 시 선택이 바뀌던 현상 수정 확인 / 포커스·편집 모드(editModeEvent=onfocus) 진입 후에는 휠로 선택 변경(댓글 보완) / WAEA-1124 / 확인 9월정기 1663R -->
+<!-- 첨부: autoComplete_wheel_20260813_2.xml 의 editType·editModeEvent·search 속성과 포커스 이동용 input 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><value><![CDATA[1]]></value><label><![CDATA[가]]></label></w2:row>
+						<w2:row><value><![CDATA[2]]></value><label><![CDATA[나]]></label></w2:row>
+						<w2:row><value><![CDATA[3]]></value><label><![CDATA[다]]></label></w2:row>
+						<w2:row><value><![CDATA[4]]></value><label><![CDATA[라]]></label></w2:row>
+						<w2:row><value><![CDATA[5]]></value><label><![CDATA[마]]></label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 휠로 선택이 바뀔 때마다 "컴포넌트id=value/label" 출력
+scwin.onviewchange = function(info) {
+	scwin.setReturnValue(this.getID() + "=" + this.getValue() + "/" + this.getText());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1124] autoComplete 에 포커스가 없을 때는 마우스 휠로 선택이 바뀌지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] 입력창을 클릭해 포커스를 둔 채 각 autoComplete 위에서 휠 아래로 2회 → autoComplete 를 클릭해 포커스(편집 모드) 후 휠 아래로 2회&lt;br/&gt;[기대] 포커스 없을 때: 가 유지(선택 변경 없음) / 포커스·편집 모드일 때: 가→나→다 로 선택 변경"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+				<w2:textbox id="" label="입력창(포커스 이동용)" style="width:200px;"></w2:textbox>
+				<xf:input id="ipt_other" style="width:144px;height:21px;"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+				<w2:textbox id="" label="autoComplete (editModeEvent=onclick)" style="width:260px;"></w2:textbox>
+				<w2:autoComplete id="autoComplete1" editType="select" style="width:148px;height:21px;" submenuSize="auto" search="start" allOption="" chooseOption=""
+					useMousewheel="true" listModeOnFocus="hide" editModeEvent="onclick" ev:onviewchange="scwin.onviewchange">
+					<w2:choices>
+						<w2:itemset nodeset="data:dataList1">
+							<w2:label ref="label"></w2:label>
+							<w2:value ref="value"></w2:value>
+						</w2:itemset>
+					</w2:choices>
+				</w2:autoComplete>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="autoComplete (editModeEvent=onfocus)" style="width:260px;"></w2:textbox>
+				<w2:autoComplete id="autoComplete2" editType="select" style="width:148px;height:21px;" submenuSize="auto" search="start" allOption="" chooseOption=""
+					useMousewheel="true" listModeOnFocus="hide" editModeEvent="onfocus" ev:onviewchange="scwin.onviewchange">
+					<w2:choices>
+						<w2:itemset nodeset="data:dataList1">
+							<w2:label ref="label"></w2:label>
+							<w2:value ref="value"></w2:value>
+						</w2:itemset>
+					</w2:choices>
+				</w2:autoComplete>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

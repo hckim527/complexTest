@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload/readCSV wframe 업로드 창이 부모 화면의 같은 name 요소(header 등)·upload form 과 충돌하지 않고 업로드 / WESD-1970 / 확인 9월정기 1663R -->
+<!-- 첨부 jira_sample_gridView_wframe_name.xml 의 부모 name="header" 충돌 구성을 바탕으로 readCSV·XHR 전송·업로드 결과 출력 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="이름" dataType="text"></w2:column>
+						<w2:column id="col2" name="부서" dataType="text"></w2:column>
+						<w2:column id="col3" name="점수" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 부모 화면에 업로드 창과 같은 name 의 요소·upload form 을 업로드 창보다 앞에 둔다(다른 탭 화면 역할)
+scwin.onpageload = function() {
+	var names = ["skip_space", "hidden", "fillHidden", "header", "footer"];
+	var html = "";
+	for (var i = 0; i < names.length; i++) {
+		html += '<input type="text" name="' + names[i] + '" value="' + names[i] + '" style="width:80px;margin-right:4px;">';
+	}
+	grp_parentName.render.innerHTML = '<form name="__uploadForm__" action="" style="margin:0;">' + html + '</form>';
+};
+
+scwin.btn_excel_onclick = function(e) {
+	gridView1.advancedExcelUpload({ wframe: true, headerExist: "1" });
+};
+
+scwin.btn_excelXHR_onclick = function(e) {
+	gridView1.advancedExcelUpload({ wframe: true, useXHR: true, headerExist: "1" });
+};
+
+scwin.btn_csv_onclick = function(e) {
+	gridView1.readCSV({ wframe: true, header: "1" });
+};
+
+scwin.btn_csvXHR_onclick = function(e) {
+	gridView1.readCSV({ wframe: true, useXHR: true, header: "1" });
+};
+
+// 업로드 완료: Row 별 "이름|부서|점수"
+scwin.gridView1_onfilereadend = function(value) {
+	var arr = [];
+	for (var i = 0; i < dataList1.getRowCount(); i++) {
+		arr.push(dataList1.getCellData(i, "col1") + "|" + dataList1.getCellData(i, "col2") + "|" + dataList1.getCellData(i, "col3"));
+	}
+	scwin.setReturnValue(arr.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1970] 화면에 업로드 창과 같은 name(header 등) 요소가 있어도 wframe 엑셀·CSV 업로드가 되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 아래 입력칸 5개(name=skip_space·hidden·fillHidden·header·footer)와 form(name=__uploadForm__)이 업로드 창보다 앞에 있음&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 파일 선택 → 전송&lt;br/&gt;[기대] 4가지 모두 업로드 창이 닫히고 파일의 2 Row 가 gridView 에 표시"></w2:textbox>
+
+			<w2:textbox id="" label="같은 name 의 입력칸·form (다른 탭 화면 역할)" style="height:23px;"></w2:textbox>
+			<xf:group id="grp_parentName" style="height:23px;"></xf:group>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:120px;margin-top:8px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="120" value="이름"></w2:column>
+						<w2:column id="column2" inputType="text" width="120" value="부서"></w2:column>
+						<w2:column id="column3" inputType="text" width="120" value="점수"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="120"></w2:column>
+						<w2:column id="col2" inputType="text" width="120"></w2:column>
+						<w2:column id="col3" inputType="text" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_excel" label="advancedExcelUpload(wframe)" ev:onclick="scwin.btn_excel_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_excelXHR" label="advancedExcelUpload(wframe, useXHR)" ev:onclick="scwin.btn_excelXHR_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_csv" label="readCSV(wframe)" ev:onclick="scwin.btn_csv_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_csvXHR" label="readCSV(wframe, useXHR)" ev:onclick="scwin.btn_csvXHR_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

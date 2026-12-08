@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType spinner 편집모드 재진입 시 편집 중 행 높이 유지·spinner 폭 = 셀 폭 / WAEA-1328(WAEA-864 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1328_QA_gridView_spinner_reenter_rowHeight.xml 의 행 높이 구성(28·60·20px)·높이/폭 측정 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_spinner" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="no" name="행"/><w2:column dataType="number" id="price" name="Price"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_merge" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="grp" name="그룹"/><w2:column dataType="number" id="price" name="Price"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_spinner.setJSON([
+		{ no: "1행 (28px)", price: 10 }, { no: "2행 (60px)", price: 20 }, { no: "3행 (28px)", price: 30 },
+		{ no: "4행 (20px)", price: 40 }, { no: "5행 (28px)", price: 50 }
+	]);
+	grd_spinner.setRowStyle(1, "height", "60px");
+	grd_spinner.setRowStyle(3, "height", "20px");
+	dlt_merge.setJSON([{ grp: "A", price: 10 }, { grp: "B", price: 10 }, { grp: "C", price: 30 }]);
+};
+
+scwin.cellHeight = function(td) {
+	return Math.round(parseFloat(window.getComputedStyle(td).height));
+};
+
+// 편집 중 spinner 가 있는 셀의 Row·높이·spinner 폭 = 셀 폭(-2, ±2) 여부 (편집 중 스크립트가 호출)
+scwin.editInfo = function(gridId) {
+	var grid = gridId === "grd_merge" ? grd_merge : grd_spinner;
+	var list = grid.render.querySelectorAll(".w2spinner");
+	for (var i = 0; i < list.length; i++) {
+		var r = list[i].getBoundingClientRect();
+		if (r.width > 0 && r.height > 0) {
+			var td = list[i].closest("td");
+			var row = td.id.split("_cell_")[1].split("_")[0];
+			var ok = Math.abs(r.width - (td.clientWidth - 2)) <= 2 ? "Y" : "N";
+			var line = gridId + " r" + row + " 편집 중 높이:" + scwin.cellHeight(td) + " 폭일치:" + ok;
+			scwin.setReturnValue(line);
+			return line;
+		}
+	}
+	scwin.setReturnValue("편집 중 spinner 없음");
+	return "";
+};
+
+// Price 열 행 높이 (편집 종료 후)
+scwin.btn_height_onclick = function(e) {
+	var grids = [["grd_spinner", grd_spinner], ["grd_merge", grd_merge]];
+	for (var g = 0; g < grids.length; g++) {
+		var hs = [];
+		var tds = grids[g][1].render.querySelectorAll("td[id*='_cell_'][id$='_1']");
+		for (var i = 0; i < tds.length; i++) {
+			if (tds[i].offsetHeight > 0) hs.push(scwin.cellHeight(tds[i]));
+		}
+		scwin.setReturnValue(grids[g][0] + " 행 높이:" + hs.join("/"));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1328] spinner 셀을 높이가 다른 행에서 번갈아 편집해도 편집 중 행 높이가 그대로이고 spinner 폭이 셀 폭에 맞아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] Price 셀 더블클릭(편집) → Enter(종료)를 1행 → 2행(60px) → 3행 → 4행(20px) → 2행 → 4행 순서로, Price 헤더 경계를 드래그해 넓힌 뒤 1행 재편집, 병합 그리드는 병합 셀 편집 → Price 헤더 경계 드래그 → 3행 편집 → [행 높이 확인]&lt;br/&gt;[기대] 편집 중 높이 = 그 행 높이(28·60·20, 병합 셀 그대로), spinner 폭 = 셀 폭, 편집 종료 후 행 높이 원래대로"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;gap:24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="행 높이 28·60·28·20·28px" style="font-size:12px;"></w2:textbox>
+					<w2:gridView autoFit="none" dataList="data:dlt_spinner" defaultCellHeight="28" id="grd_spinner" scrollByColumn="false" style="width:420px;height:230px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="hNo" inputType="text" value="행 (높이)" width="120"/><w2:column id="hPrice" inputType="text" value="Price (spinner)" width="200"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="no" inputType="text" readOnly="true" width="120"/><w2:column dataType="number" id="price" increment="1" inputType="spinner" max="9999" min="0" width="200"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="mergeCells=bycol (1·2행 Price 셀 병합)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView autoFit="none" dataList="data:dlt_merge" defaultCellHeight="28" id="grd_merge" mergeCells="bycol" scrollByColumn="false" style="width:340px;height:230px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="hGrp" inputType="text" value="그룹" width="100"/><w2:column id="hPrice2" inputType="text" value="Price (spinner)" width="200"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="grp" inputType="text" readOnly="true" width="100"/><w2:column dataType="number" id="price" increment="1" inputType="spinner" max="9999" min="0" width="200"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_height_onclick" id="btn_height" label="행 높이 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

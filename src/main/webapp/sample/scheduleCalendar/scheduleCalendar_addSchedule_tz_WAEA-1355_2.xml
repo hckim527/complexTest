@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scheduleCalendar version="6.1.11" timeZone="local" 날짜·시간 선택 일정 추가 날짜와 onheaderbtnclick date 가 선택·표시 날짜와 일치(timeZone 미지정 기존 동작 대조) / WAEA-1355 (WAEA-1315 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1355_QA_scheduleCalendar_v7_addDate.xml 의 달력 구성(selectable, ioFormat yyyyMMdd, 기본 제목 입력창)만 사용 + 댓글 QA 가이드(6.1.11 timeZone="local" 1~3 반복, 6.1.11 timeZone 미지정 하위호환) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_cal1" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_cal2" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_cal3" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 달력 번호별 일정 추가 날짜(onbeforeaddschedule·onaddschedule·dataList 저장값)와 헤더 버튼 date 출력
+scwin.before = function(n, info) {
+	scwin.setReturnValue("C" + n + " onbeforeaddschedule " + info.startDate + "~" + info.endDate);
+};
+scwin.added = function(n, info) {
+	var dlt = $p.getComponentById("dlt_cal" + n);
+	scwin.setReturnValue("C" + n + " onaddschedule " + info.newObj.start + "~" + info.newObj.end);
+	scwin.setReturnValue("C" + n + " dataList " + dlt.getCellData(info.rowIndex, "start") + "~" + dlt.getCellData(info.rowIndex, "end"));
+};
+scwin.header = function(n, info) {
+	scwin.setReturnValue("C" + n + " onheaderbtnclick " + info.buttonType + " " + info.date);
+};
+
+scwin.cal1_onbeforeaddschedule = function(info) { scwin.before(1, info); };
+scwin.cal1_onaddschedule = function(info) { scwin.added(1, info); };
+scwin.cal1_onheaderbtnclick = function(info) { scwin.header(1, info); };
+scwin.cal2_onbeforeaddschedule = function(info) { scwin.before(2, info); };
+scwin.cal2_onaddschedule = function(info) { scwin.added(2, info); };
+scwin.cal3_onbeforeaddschedule = function(info) { scwin.before(3, info); };
+scwin.cal3_onaddschedule = function(info) { scwin.added(3, info); };
+scwin.cal3_onheaderbtnclick = function(info) { scwin.header(3, info); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1355] scheduleCalendar version=&quot;6.1.11&quot; timeZone=&quot;local&quot; 에서 날짜·시간을 선택해 추가한 일정과 헤더 다음 버튼 날짜가 선택·표시한 날짜와 같아야 함(timeZone 미지정은 기존과 같음)&lt;/b&gt;&lt;br/&gt;[전제] 브라우저 시간대 한국(UTC+9) — 수정 전 현상은 한국처럼 UTC 보다 빠른 시간대에서만 나타남&lt;br/&gt;[확인 방법] C1·C3 의 10월 6일 칸 클릭 후 제목 입력·확인, C2 의 10월 6일 10:00~11:00 드래그 후 제목 입력·확인, C1·C3 헤더 다음(&gt;) 클릭&lt;br/&gt;[기대] 날짜 클릭 = 20261006~20261007(onbeforeaddschedule·onaddschedule·dataList 같음, 일정이 10월 6일 칸에 표시), 시간 드래그 = 20261006100000~20261006110000, 다음 = 20261101"></w2:textbox>
+
+			<xf:group id="grp_cals" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;">
+				<xf:group id="grp_cal1">
+					<w2:textbox id="lbl_cal1" label="C1 version=&quot;6.1.11&quot; timeZone=&quot;local&quot; (월)" style="font-size:12px;"></w2:textbox>
+					<w2:scheduleCalendar id="cal1" style="width:400px;height:330px;" version="6.1.11" timeZone="local" defaultDate="20261001" ioFormat="yyyyMMdd" selectable="true" dataList="data:dlt_cal1" titleColumn="title" startColumn="start" endColumn="end"
+						ev:onbeforeaddschedule="scwin.cal1_onbeforeaddschedule" ev:onaddschedule="scwin.cal1_onaddschedule" ev:onheaderbtnclick="scwin.cal1_onheaderbtnclick"></w2:scheduleCalendar>
+				</xf:group>
+				<xf:group id="grp_cal2">
+					<w2:textbox id="lbl_cal2" label="C2 version=&quot;6.1.11&quot; timeZone=&quot;local&quot; (주 시간)" style="font-size:12px;"></w2:textbox>
+					<w2:scheduleCalendar id="cal2" style="width:400px;height:330px;" version="6.1.11" timeZone="local" initialView="timeGridWeek" defaultDate="20261006" ioFormat="yyyyMMdd" selectable="true" dataList="data:dlt_cal2" titleColumn="title" startColumn="start" endColumn="end"
+						ev:onbeforeaddschedule="scwin.cal2_onbeforeaddschedule" ev:onaddschedule="scwin.cal2_onaddschedule"></w2:scheduleCalendar>
+				</xf:group>
+				<xf:group id="grp_cal3">
+					<w2:textbox id="lbl_cal3" label="C3 version=&quot;6.1.11&quot; timeZone 미지정 (월, 기존 동작 대조)" style="font-size:12px;"></w2:textbox>
+					<w2:scheduleCalendar id="cal3" style="width:400px;height:330px;" version="6.1.11" defaultDate="20261001" ioFormat="yyyyMMdd" selectable="true" dataList="data:dlt_cal3" titleColumn="title" startColumn="start" endColumn="end"
+						ev:onbeforeaddschedule="scwin.cal3_onbeforeaddschedule" ev:onaddschedule="scwin.cal3_onaddschedule" ev:onheaderbtnclick="scwin.cal3_onheaderbtnclick"></w2:scheduleCalendar>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload useStyle·useClass 에서 setCellClass 의 CSS 변수(var()) 글자색·배경색이 엑셀에 반영되어야 함 / WAEA-1385 / 확인 11월정기 1694R -->
+<!-- 첨부: GD010M07.xml 의 :root 변수·t_red_var2 class·setCellClass(1, 1) 구성 사용, 배경색·fallback·고정색 class 행 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="NAME" name="NAME"/>
+						<w2:column dataType="text" id="VAL" name="VAL"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><NAME><![CDATA[정상셀]]></NAME><VAL><![CDATA[100]]></VAL></w2:row>
+						<w2:row><NAME><![CDATA[변수 글자색]]></NAME><VAL><![CDATA[200]]></VAL></w2:row>
+						<w2:row><NAME><![CDATA[변수 배경색]]></NAME><VAL><![CDATA[300]]></VAL></w2:row>
+						<w2:row><NAME><![CDATA[변수 fallback 글자색]]></NAME><VAL><![CDATA[400]]></VAL></w2:row>
+						<w2:row><NAME><![CDATA[고정색 글자색]]></NAME><VAL><![CDATA[500]]></VAL></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<style><![CDATA[
+:root { --my-red: #e31717; --my-bg: #ffe08a; }
+.t_red_var2 { color: var(--my-red) !important; }
+.t_bg_var { background-color: var(--my-bg) !important; }
+.t_fallback_var { color: var(--my-none, #0a8f3c) !important; }
+.t_blue_fix { color: #1f5fbf !important; }
+]]></style>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	grd_data.setCellClass(1, 1, "t_red_var2");
+	grd_data.setCellClass(2, 1, "t_bg_var");
+	grd_data.setCellClass(3, 1, "t_fallback_var");
+	grd_data.setCellClass(4, 1, "t_blue_fix");
+};
+
+// useStyle=true + opt 로 다운로드
+scwin.download = function(fileName, opt) {
+	var options = { fileName: fileName + ".xlsx", useStyle: true, showProcess: false };
+	for (var key in opt) {
+		options[key] = opt[key];
+	}
+	scwin.setReturnValue("다운로드 " + fileName);
+	grd_data.advancedExcelDownload(options);
+};
+
+scwin.btn_class_onclick = function(e) {
+	scwin.download("waea1385_class", { useClass: true });
+};
+
+scwin.btn_noclass_onclick = function(e) {
+	scwin.download("waea1385_noclass", {});
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1385] advancedExcelDownload useStyle·useClass 에서 CSS 변수(var())로 지정한 셀 색상이 엑셀에 반영되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [useStyle+useClass 다운로드] / [useStyle 만 다운로드] 버튼으로 받은 엑셀의 값 열(B2~B6) 글자색·배경색 확인&lt;br/&gt;[기대] useStyle+useClass: 200=빨강(#E31717) 글자, 300=노랑(#FFE08A) 배경, 400=초록(#0A8F3C) 글자, 500=파랑(#1F5FBF) 글자로 화면과 같음 / useStyle 만: 기존 동작 유지"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="값 열 setCellClass: 200=color:var(--my-red), 300=background-color:var(--my-bg), 400=color:var(--my-none, #0a8f3c), 500=color:#1f5fbf(고정색)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_data" id="grd_data" rowNumVisible="true" style="width:400px;height:230px;">
+				<w2:header id="header1" style="">
+					<w2:row id="hrow1" style="">
+						<w2:column id="hNAME" inputType="text" style="height:25px;" value="이름" width="180"></w2:column>
+						<w2:column id="hVAL" inputType="text" style="height:25px;" value="값" width="150"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="brow1" style="">
+						<w2:column id="NAME" inputType="text" textAlign="left" width="180"></w2:column>
+						<w2:column id="VAL" inputType="text" textAlign="left" width="150"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_class_onclick" id="btn_class" label="useStyle+useClass 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_noclass_onclick" id="btn_noclass" label="useStyle 만 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input setEditFormat() 반복 호출 후 입력·blur 1회에 onviewchange/onchange/onblur/onfocus/oneditinput 각 1회만 발생 / WAEA-1129 / 확인 9월정기 1663R -->
+<!-- 첨부: inputBox2_setEditFormat.xml 의 input·onpageload setEditFormat 3회 호출만 사용, 발생 이벤트 출력 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	ibx_input1.setEditFormat("###=####-####");
+	ibx_input1.setEditFormat("###=####-####");
+	ibx_input1.setEditFormat("###=####-####");
+};
+
+scwin.btn_setFormat_onclick = function() {
+	ibx_input1.setEditFormat("###=####-####");
+	ibx_input1.setEditFormat("###=####-####");
+	ibx_input1.setEditFormat("###=####-####");
+	ibx_input1.setValue("");
+};
+
+scwin.ibx_input1_onfocus = function() { scwin.setReturnValue("onfocus"); };
+scwin.ibx_input1_oneditinput = function() { scwin.setReturnValue("oneditinput"); };
+scwin.ibx_input1_onblur = function() { scwin.setReturnValue("onblur"); };
+scwin.ibx_input1_onviewchange = function() { scwin.setReturnValue("onviewchange"); };
+scwin.ibx_input1_onchange = function() { scwin.setReturnValue("onchange"); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1129] input 에 setEditFormat() 을 여러 번 호출해도 입력·focus out 1회에 각 이벤트가 1회만 발생&lt;/b&gt;&lt;br/&gt;[확인 방법] 입력창 클릭 → 숫자 1자 입력 → Tab 키 / [setEditFormat 3회] 버튼 클릭 후 같은 조작 반복&lt;br/&gt;[기대] onfocus·oneditinput·onblur·onviewchange·onchange 가 각 1회씩만 출력"></w2:textbox>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="editFormat=###=####-#### (로드 시 setEditFormat 3회)" style="width:320px;height:24px;"></w2:textbox>
+				<xf:input id="ibx_input1" style="width:144px;height:24px;" ev:onfocus="scwin.ibx_input1_onfocus" ev:oneditinput="scwin.ibx_input1_oneditinput" ev:onblur="scwin.ibx_input1_onblur" ev:onviewchange="scwin.ibx_input1_onviewchange" ev:onchange="scwin.ibx_input1_onchange"></xf:input>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_setFormat" label="setEditFormat 3회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setFormat_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

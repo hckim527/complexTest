@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ref 없는 valueNotInList="keepValue" selectbox·autoComplete 에서 setColumnFilter 후 setSelectedIndex(-1) 시 getValue 빈 값 / 필터·clearFilter 시 keepValue 유지(회귀) / WAEA-1358 / 확인 10월정기 1672R -->
+<!-- 첨부: 20261002_selectbox.xml 의 dsCombo(1~5)·select00 속성(keepValue·hideValueNotInList)·setColumnFilter 조건(label=="3")만 사용, autoComplete 동일 조건 추가(요건 작업 범위) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dsCombo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[1]]></label><value><![CDATA[1]]></value></w2:row>
+						<w2:row><label><![CDATA[2]]></label><value><![CDATA[2]]></value></w2:row>
+						<w2:row><label><![CDATA[3]]></label><value><![CDATA[3]]></value></w2:row>
+						<w2:row><label><![CDATA[4]]></label><value><![CDATA[4]]></value></w2:row>
+						<w2:row><label><![CDATA[5]]></label><value><![CDATA[5]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	selectbox1.setValue("2");
+	autoComplete1.setValue("2");
+};
+// label 이 "3" 인 행만 남김(선택값 2 는 목록에서 빠지고 keepValue 로 유지)
+scwin.btn_filter_onclick = function(e) {
+	dsCombo.setColumnFilter({
+		type: "func", colIndex: "label", condition: "and",
+		key: function(cellData) { return cellData == "3"; }
+	});
+	scwin.showResult();
+};
+scwin.btn_unselect_onclick = function(e) {
+	selectbox1.setSelectedIndex(-1);
+	autoComplete1.setSelectedIndex(-1);
+	scwin.showResult();
+};
+scwin.btn_clearFilter_onclick = function(e) {
+	dsCombo.clearFilter();
+	scwin.showResult();
+};
+// "sb=값/선택인덱스", "ac=값/선택인덱스"
+scwin.showResult = function() {
+	scwin.setReturnValue("sb=" + selectbox1.getValue() + "/" + selectbox1.getSelectedIndex());
+	scwin.setReturnValue("ac=" + autoComplete1.getValue() + "/" + autoComplete1.getSelectedIndex());
+};
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1358] ref 없는 valueNotInList=keepValue selectbox·autoComplete 에서 필터 후 setSelectedIndex(-1) 하면 선택이 해제됨&lt;/b&gt;&lt;br/&gt;[전제] 두 콤보 모두 처음 값 2, hideValueNotInList=true&lt;br/&gt;[확인 방법] setColumnFilter → setSelectedIndex(-1) → clearFilter 순서로 클릭&lt;br/&gt;[기대] setColumnFilter 후 값 2 유지, setSelectedIndex(-1) 후 값 null·화면 빈 값, clearFilter 후 2 로 돌아가지 않음(첫 항목 1 선택)"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="selectbox" style="width:70px;"></w2:textbox>
+				<xf:select1 id="selectbox1" appearance="minimal" style="width:148px;height:21px;" submenuSize="auto" allOption="" chooseOption="" direction="auto" valueNotInList="keepValue" hideValueNotInList="true">
+					<xf:choices>
+						<xf:itemset nodeset="data:dsCombo">
+							<xf:label ref="label"></xf:label>
+							<xf:value ref="value"></xf:value>
+						</xf:itemset>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="autoComplete" style="width:90px;"></w2:textbox>
+				<w2:autoComplete id="autoComplete1" editType="select" style="width:148px;height:21px;" submenuSize="auto" search="start" allOption="" chooseOption="" valueNotInList="keepValue" hideValueNotInList="true">
+					<w2:choices>
+						<w2:itemset nodeset="data:dsCombo">
+							<w2:label ref="label"></w2:label>
+							<w2:value ref="value"></w2:value>
+						</w2:itemset>
+					</w2:choices>
+				</w2:autoComplete>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_filter" label="setColumnFilter" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filter_onclick"></w2:button>
+				<w2:button id="btn_unselect" label="setSelectedIndex(-1)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_unselect_onclick"></w2:button>
+				<w2:button id="btn_clearFilter" label="clearFilter" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_clearFilter_onclick"></w2:button>
+			</xf:group>
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

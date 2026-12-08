@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView 부분합·합계 displayFormat 비표준 패턴(#,###.###0) advancedExcelDownload 호환 처리·처리 불가 서식 오류 안내 / WAEA-1477 / 확인 11월정기 1694R -->
+<!-- 첨부 gridView_subtotalExcelFmt_20261027.xml 의 grd2(bigDecimal)·grd3(number)·grd4(excelFormat) 조건과 댓글 확인 항목(0·0.1·음수·footer·잘못된 displayFormat/excelFormat 다운로드 중단)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_val" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="grp" name="그룹"/>
+						<w2:column dataType="number" id="v" name="값"/>
+						<w2:column dataType="text" id="c3" name="c3"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+						<w2:column dataType="text" id="c5" name="c5"/>
+						<w2:column dataType="text" id="c6" name="c6"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<grp><![CDATA[A]]></grp>
+							<v><![CDATA[0]]></v>
+						</w2:row>
+						<w2:row>
+							<grp><![CDATA[B]]></grp>
+							<v><![CDATA[0.1]]></v>
+						</w2:row>
+						<w2:row>
+							<grp><![CDATA[C]]></grp>
+							<v><![CDATA[-3.25]]></v>
+						</w2:row>
+						<w2:row>
+							<grp><![CDATA[D]]></grp>
+							<v><![CDATA[1234.56789]]></v>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 정상 서식: 기본(iframe) 다운로드
+scwin.btn_ok_onclick = function(e) {
+	var opts = { fileName: "WAEA_1477_ok.xlsx", useSubTotal: "true", showProcess: false };
+	scwin.setReturnValue("advancedExcelDownload " + JSON.stringify(opts));
+	gridView1.advancedExcelDownload(opts);
+};
+
+// 처리 불가 서식: XHR 다운로드 → 실패 콜백 결과 출력
+scwin.downloadErr = function(grid, name) {
+	grid.advancedExcelDownload({
+		fileName: "WAEA_1477_" + name + ".xlsx", useSubTotal: "true", useXHR: "true", showProcess: false,
+		onSuccessCallback: function(url, ret) { scwin.setReturnValue(name + " onSuccessCallback"); },
+		onFailureCallback: function(url, ret) { scwin.setReturnValue(name + " onFailureCallback " + JSON.stringify(ret)); }
+	});
+};
+
+scwin.btn_errDisp_onclick = function(e) {
+	scwin.downloadErr(grd_errDisp, "errDisp");
+};
+
+scwin.btn_errExcel_onclick = function(e) {
+	scwin.downloadErr(grd_errExcel, "errExcel");
+};
+
+scwin.btn_errFoot_onclick = function(e) {
+	scwin.downloadErr(grd_errFoot, "errFoot");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1477] 부분합·합계 표시 형식 #,###.###0 도 엑셀 다운로드가 되고, 처리할 수 없는 서식은 다운로드를 중단해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [정상 서식 다운로드] 클릭 후 엑셀 부분합·합계 값 확인, 오류 서식 다운로드 버튼 3개 각각 클릭&lt;br/&gt;[기대] 엑셀 비율 3.3787, 부분합 0.0000·0.1000·-3.2500·1,234.5679, 합계 1,231.4179(number·엑셀 형식 지정 컬럼은 기존과 동일) / 오류 서식은 다운로드 없이 실패(D301)"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="비율 = 83984786/2485719778*100 (bigDecimal, #,###.###0) / bigDecimal·number = sum('v') (#,###.###0) / 엑셀 형식 = bigDecimal #,###.###0 + excelFormat #,##0.00 / 합계 = bigDecimal #,###.###0" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="allColumn" dataList="data:dlt_val" defaultCellHeight="24" id="gridView1" scrollByColumn="false" style="width:800px;height:280px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column displayMode="label" id="h1" inputType="text" value="grp" width="60"/>
+						<w2:column displayMode="label" id="h2" inputType="text" value="v" width="110"/>
+						<w2:column displayMode="label" id="h3" inputType="text" value="비율" width="110"/>
+						<w2:column displayMode="label" id="h4" inputType="text" value="bigDecimal" width="110"/>
+						<w2:column displayMode="label" id="h5" inputType="text" value="number" width="110"/>
+						<w2:column displayMode="label" id="h6" inputType="text" value="엑셀 형식" width="110"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column displayMode="label" id="grp" inputType="text" width="60"/>
+						<w2:column dataType="number" displayFormat="#,##0.#####" displayMode="label" id="v" inputType="text" textAlign="right" width="110"/>
+						<w2:column displayMode="label" id="c3" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c4" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c5" inputType="text" width="110"/>
+						<w2:column displayMode="label" id="c6" inputType="text" width="110"/>
+					</w2:row>
+				</w2:gBody>
+				<w2:subTotal id="subTotal1" targetColumnID="grp">
+					<w2:row id="srow1">
+						<w2:column displayMode="label" id="st1" inputType="text" value="소계"/>
+						<w2:column displayMode="label" id="st2" inputType="text"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.###0" displayMode="label" expression="83984786/2485719778*100" id="st3" inputType="expression" textAlign="right"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.###0" displayMode="label" expression="sum('v')" id="st4" inputType="expression" textAlign="right"/>
+						<w2:column dataType="number" displayFormat="#,###.###0" displayMode="label" expression="sum('v')" id="st5" inputType="expression" textAlign="right"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.###0" excelFormat="#,##0.00" displayMode="label" expression="sum('v')" id="st6" inputType="expression" textAlign="right"/>
+					</w2:row>
+				</w2:subTotal>
+				<w2:footer id="footer1">
+					<w2:row id="frow1">
+						<w2:column displayMode="label" id="ft1" inputType="text" value="합계"/>
+						<w2:column displayMode="label" id="ft2" inputType="text"/>
+						<w2:column displayMode="label" id="ft3" inputType="text"/>
+						<w2:column dataType="bigDecimal" displayFormat="#,###.###0" displayMode="label" expression="sum('v')" id="ft4" inputType="expression" textAlign="right"/>
+						<w2:column displayMode="label" id="ft5" inputType="text"/>
+						<w2:column displayMode="label" id="ft6" inputType="text"/>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_ok_onclick" id="btn_ok" label="정상 서식 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_err" label="오류 서식(#,##0.0.00) — 왼쪽: 부분합 displayFormat / 가운데: 부분합 excelFormat(displayFormat #,###.###0) / 오른쪽: 합계 displayFormat" style="font-size:12px;margin-top:16px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:gridView dataList="data:dlt_val" defaultCellHeight="24" id="grd_errDisp" scrollByColumn="false" style="width:250px;height:150px;">
+					<w2:header id="header2">
+						<w2:row id="hrow2">
+							<w2:column displayMode="label" id="h21" inputType="text" value="grp" width="60"/>
+							<w2:column displayMode="label" id="h22" inputType="text" value="v" width="150"/>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody2">
+						<w2:row id="brow2">
+							<w2:column displayMode="label" id="grp" inputType="text" width="60"/>
+							<w2:column dataType="number" displayMode="label" id="v" inputType="text" width="150"/>
+						</w2:row>
+					</w2:gBody>
+					<w2:subTotal id="subTotal2" targetColumnID="grp">
+						<w2:row id="srow2">
+							<w2:column displayMode="label" id="s21" inputType="text" value="소계"/>
+							<w2:column dataType="bigDecimal" displayFormat="#,##0.0.00" displayMode="label" expression="sum('v')" id="s22" inputType="expression"/>
+						</w2:row>
+					</w2:subTotal>
+				</w2:gridView>
+				<w2:gridView dataList="data:dlt_val" defaultCellHeight="24" id="grd_errExcel" scrollByColumn="false" style="width:250px;height:150px;">
+					<w2:header id="header3">
+						<w2:row id="hrow3">
+							<w2:column displayMode="label" id="h31" inputType="text" value="grp" width="60"/>
+							<w2:column displayMode="label" id="h32" inputType="text" value="v" width="150"/>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody3">
+						<w2:row id="brow3">
+							<w2:column displayMode="label" id="grp" inputType="text" width="60"/>
+							<w2:column dataType="number" displayMode="label" id="v" inputType="text" width="150"/>
+						</w2:row>
+					</w2:gBody>
+					<w2:subTotal id="subTotal3" targetColumnID="grp">
+						<w2:row id="srow3">
+							<w2:column displayMode="label" id="s31" inputType="text" value="소계"/>
+							<w2:column dataType="bigDecimal" displayFormat="#,###.###0" excelFormat="#,##0.0.00" displayMode="label" expression="sum('v')" id="s32" inputType="expression"/>
+						</w2:row>
+					</w2:subTotal>
+				</w2:gridView>
+				<w2:gridView dataList="data:dlt_val" defaultCellHeight="24" id="grd_errFoot" scrollByColumn="false" style="width:250px;height:150px;">
+					<w2:header id="header4">
+						<w2:row id="hrow4">
+							<w2:column displayMode="label" id="h41" inputType="text" value="grp" width="60"/>
+							<w2:column displayMode="label" id="h42" inputType="text" value="v" width="150"/>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody4">
+						<w2:row id="brow4">
+							<w2:column displayMode="label" id="grp" inputType="text" width="60"/>
+							<w2:column dataType="number" displayMode="label" id="v" inputType="text" width="150"/>
+						</w2:row>
+					</w2:gBody>
+					<w2:footer id="footer4">
+						<w2:row id="frow4">
+							<w2:column displayMode="label" id="f41" inputType="text" value="합계"/>
+							<w2:column dataType="bigDecimal" displayFormat="#,##0.0.00" displayMode="label" expression="sum('v')" id="f42" inputType="expression"/>
+						</w2:row>
+					</w2:footer>
+				</w2:gridView>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_errDisp_onclick" id="btn_errDisp" label="부분합 표시 형식 오류 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_errExcel_onclick" id="btn_errExcel" label="부분합 엑셀 형식 오류 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_errFoot_onclick" id="btn_errFoot" label="합계 표시 형식 오류 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

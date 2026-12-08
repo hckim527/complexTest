@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- realtimeView text-overflow(clip/ellipsis) 지원 — 미지정=clip, 우선순위 realtimeView < header/gBody < row < column, 병합 Cell·setColumnStyle 동일 적용 / WAEA-1157 / 확인 9월정기 1663R -->
+<!-- 첨부: realTimeView_ellipsis.xml 의 realtimeView 구성만 참고(긴 텍스트 2컬럼으로 축소), 댓글의 우선순위·병합 Cell 설명 기준으로 조건별 realtimeView 구성 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_text" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="b1a" name="b1a" dataType="text"/>
+						<w2:column id="b1b" name="b1b" dataType="text"/>
+						<w2:column id="b2a" name="b2a" dataType="text"/>
+						<w2:column id="b2b" name="b2b" dataType="text"/>
+						<w2:column id="b3a" name="b3a" dataType="text"/>
+						<w2:column id="b3b" name="b3b" dataType="text"/>
+						<w2:column id="b4a" name="b4a" dataType="text"/>
+						<w2:column id="b4b" name="b4b" dataType="text"/>
+						<w2:column id="b5a" name="b5a" dataType="text"/>
+						<w2:column id="b5b" name="b5b" dataType="text"/>
+						<w2:column id="b6a" name="b6a" dataType="text"/>
+						<w2:column id="b6b" name="b6b" dataType="text"/>
+						<w2:column id="b7a" name="b7a" dataType="text"/>
+						<w2:column id="b7b" name="b7b" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// Canvas 에 그려진 텍스트 기록 (Header·Body Cell 텍스트가 말줄임 되었는지 판정용)
+scwin.drawn = [];
+scwin.fillText = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function (text) {
+	scwin.drawn.push(String(text));
+	return scwin.fillText.apply(this, arguments);
+};
+
+scwin.RV = ["rv_none", "rv_root", "rv_area", "rv_body", "rv_row", "rv_col", "rv_merge"];
+
+scwin.onpageload = function () {
+	var row = {}, row2 = {};
+	for (var n = 1; n <= 7; n++) {
+		row["b" + n + "a"] = "B" + n + "a-BODY-LONG-CELL-TEXT-VALUE";
+		row["b" + n + "b"] = "B" + n + "b-BODY-LONG-CELL-TEXT-VALUE";
+		row2["b" + n + "a"] = "-";
+		row2["b" + n + "b"] = "-";
+	}
+	dlt_text.setJSON([row, row2]);
+	rv_merge.mergeCell({ rowIndex: 0, colIndex: "b7a", rowSpan: 2 });
+	rv_merge.redraw();
+};
+
+// 마지막으로 그려진 텍스트 기준: 원문 그대로=clip, 앞부분+"..."=ellipsis
+scwin.mode = function (text) {
+	for (var i = scwin.drawn.length - 1; i >= 0; i--) {
+		var s = scwin.drawn[i];
+		if (s === text) return "clip";
+		if (s.length >= 6 && s.slice(-3) === "..." && text.indexOf(s.slice(0, -3)) === 0) return "ellipsis";
+	}
+	return "none";
+};
+
+scwin.info = function (n) {
+	return scwin.RV[n - 1] + ":header=" + scwin.mode("H" + n + "a-HEADER-LONG-TITLE-TEXT") + "," + scwin.mode("H" + n + "b-HEADER-LONG-TITLE-TEXT")
+		+ "|body=" + scwin.mode("B" + n + "a-BODY-LONG-CELL-TEXT-VALUE") + "," + scwin.mode("B" + n + "b-BODY-LONG-CELL-TEXT-VALUE");
+};
+
+scwin.nextFrame = function () {
+	return new Promise(function (resolve) {
+		requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+	});
+};
+
+scwin.btn_check_onclick = async function (e) {
+	await scwin.nextFrame();
+	for (var n = 1; n <= 7; n++) {
+		scwin.setReturnValue(scwin.info(n));
+	}
+};
+
+scwin.btn_setColumnStyle_onclick = async function (e) {
+	rv_none.setColumnStyle("b1b", "text-overflow", "ellipsis");
+	rv_none.redraw();
+	await scwin.nextFrame();
+	scwin.setReturnValue(scwin.info(1));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1157] realtimeView Body Cell 텍스트도 Header 와 같이 말줄임(...) 없이 잘리도록 text-overflow 옵션 추가&lt;/b&gt;&lt;br/&gt;[확인 방법] 표시 결과 출력 클릭 → setColumnStyle 실행 클릭 (출력 = id:header=1열,2열|body=1열,2열, clip=잘림·ellipsis=말줄임)&lt;br/&gt;[기대] 미지정·clip 은 잘림, ellipsis 는 말줄임, 우선순위 realtimeView &lt; header/gBody &lt; row &lt; column, 병합 Cell·setColumnStyle 도 같이 적용"></w2:textbox>
+
+			<xf:group style="display:flex;flex-wrap:wrap;gap:12px;">
+				<xf:group style="width:280px;">
+					<w2:textbox label="1. 미지정" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_none" dataList="data:dlt_text" style="width:180px;height:90px;">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h1a" value="H1a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h1b" value="H1b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row>
+								<w2:column id="b1a" width="80"/>
+								<w2:column id="b1b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="2. realtimeView ellipsis" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_root" dataList="data:dlt_text" style="width:180px;height:90px;text-overflow:ellipsis;">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h2a" value="H2a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h2b" value="H2b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row>
+								<w2:column id="b2a" width="80"/>
+								<w2:column id="b2b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="3. realtimeView ellipsis + header clip" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_area" dataList="data:dlt_text" style="width:180px;height:90px;text-overflow:ellipsis;">
+						<w2:header style="text-overflow:clip;">
+							<w2:row>
+								<w2:column id="h3a" value="H3a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h3b" value="H3b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row>
+								<w2:column id="b3a" width="80"/>
+								<w2:column id="b3b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="4. realtimeView clip + gBody ellipsis" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_body" dataList="data:dlt_text" style="width:180px;height:90px;text-overflow:clip;">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h4a" value="H4a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h4b" value="H4b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody style="text-overflow:ellipsis;">
+							<w2:row>
+								<w2:column id="b4a" width="80"/>
+								<w2:column id="b4b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="5. header·gBody ellipsis + row clip" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_row" dataList="data:dlt_text" style="width:180px;height:90px;">
+						<w2:header style="text-overflow:ellipsis;">
+							<w2:row style="text-overflow:clip;">
+								<w2:column id="h5a" value="H5a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h5b" value="H5b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody style="text-overflow:ellipsis;">
+							<w2:row style="text-overflow:clip;">
+								<w2:column id="b5a" width="80"/>
+								<w2:column id="b5b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="6. row clip + 1열 column ellipsis" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_col" dataList="data:dlt_text" style="width:180px;height:90px;">
+						<w2:header>
+							<w2:row style="text-overflow:clip;">
+								<w2:column id="h6a" value="H6a-HEADER-LONG-TITLE-TEXT" width="80" style="text-overflow:ellipsis;"/>
+								<w2:column id="h6b" value="H6b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row style="text-overflow:clip;">
+								<w2:column id="b6a" width="80" style="text-overflow:ellipsis;"/>
+								<w2:column id="b6b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+				<xf:group style="width:280px;">
+					<w2:textbox label="7. gBody ellipsis + 1열 2행 병합" style="height:22px;"></w2:textbox>
+					<w2:realtimeView id="rv_merge" dataList="data:dlt_text" style="width:180px;height:90px;">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h7a" value="H7a-HEADER-LONG-TITLE-TEXT" width="80"/>
+								<w2:column id="h7b" value="H7b-HEADER-LONG-TITLE-TEXT" width="80"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody style="text-overflow:ellipsis;">
+							<w2:row>
+								<w2:column id="b7a" width="80"/>
+								<w2:column id="b7b" width="80"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:realtimeView>
+				</xf:group>
+			</xf:group>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_check" label="표시 결과 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_check_onclick"></w2:button>
+				<w2:button id="btn_setColumnStyle" label="setColumnStyle 실행 (1. 미지정 2열 ellipsis)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setColumnStyle_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

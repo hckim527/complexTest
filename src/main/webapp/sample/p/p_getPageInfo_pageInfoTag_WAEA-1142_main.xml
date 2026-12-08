@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-1142 printFormInfo 태그 → pageInfo 태그·$p.getPageInfo() 개명(하위호환·pageInfo 우선·프레임 조회) · 확인 버전 9월정기 1663R -->
+		<!-- 첨부: WAEA-1142_1144_1145_verify_sample.zip 의 pi_top.xml(WAEA-1142 항목)·pi_legacy.xml·pi_both.xml·pi_none.xml·pi_inc.xml 만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<w2:pageInfo type="A4" width="1700" height="2400" lpi="6" cpi="10" dpi="120" marginLeft="60" marginTop="60" marginRight="60" marginBottom="60" printGuideMessage="msg"/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.show = function(arr) {
+	arr.forEach(function(v) { scwin.setReturnValue(v === undefined ? "undefined" : JSON.stringify(v)); });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+
+// 결과 : 전체 / 단건 숫자 / 단건 문자 / 미선언 키 / 개명 전 API 전체 일치 / 개명 전 API 단건 / 전역 $p 단건
+scwin.btn_self_onclick = function(e) {
+	scwin.show([
+		$p.getPageInfo(),
+		$p.getPageInfo("dpi"),
+		$p.getPageInfo("printGuideMessage"),
+		$p.getPageInfo("noSuchKey"),
+		JSON.stringify($p.getPrintFormInfo()) === JSON.stringify($p.getPageInfo()),
+		$p.getPrintFormInfo("dpi"),
+		window.$p.getPageInfo("type")
+	]);
+};
+
+// 결과 : 구 태그만 / 두 태그 / 미선언 전체 / 미선언 단건 / includeFrame / 프레임 개명 전 메서드(wframe·includeFrame)
+scwin.btn_frame_onclick = function(e) {
+	scwin.show([
+		wf_legacy.getPageInfo(),
+		wf_both.getPageInfo(),
+		wf_none.getPageInfo(),
+		wf_none.getPageInfo("dpi"),
+		inc1.getPageInfo(),
+		wf_legacy.getPrintFormInfo("type"),
+		inc1.getPrintFormInfo("type")
+	]);
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1142] 페이지 정보 태그 printFormInfo → pageInfo 개명, 조회 API getPageInfo 신설&lt;/b&gt;&lt;br/&gt;[전제] 이 화면 pageInfo type=A4·dpi=120, 아래 프레임 화면은 각 라벨의 태그 선언&lt;br/&gt;[확인 방법] 현재 화면 조회 클릭 → 프레임 조회 클릭&lt;br/&gt;[기대] 숫자 속성은 숫자·문자 속성은 문자로 반환, 미선언 키는 undefined, 개명 전 API 도 같은 결과, 구 태그만 있으면 인식·두 태그면 pageInfo 우선, 미선언 화면은 부모 값을 물려받지 않고 빈 객체"></w2:textbox>
+			<w2:textbox id="" label="wframe : 개명 전 태그만 선언" style="margin-bottom:4px;"></w2:textbox>
+			<w2:wframe id="wf_legacy" src="/sample/common_link/p_getPageInfo_pageInfoTag_WAEA-1142_sub1.xml" style="width:100%;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="wframe : 두 태그 모두 선언" style="margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<w2:wframe id="wf_both" src="/sample/common_link/p_getPageInfo_pageInfoTag_WAEA-1142_sub2.xml" style="width:100%;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="wframe : pageInfo 미선언" style="margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<w2:wframe id="wf_none" src="/sample/common_link/p_getPageInfo_pageInfoTag_WAEA-1142_sub3.xml" style="width:100%;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="includeFrame : pageInfo 선언" style="margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<w2:includeFrame id="inc1" src="/sample/common_link/p_getPageInfo_pageInfoTag_WAEA-1142_sub4.xml" style="width:100%;height:30px;"></w2:includeFrame>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_self" label="현재 화면 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_self_onclick"></w2:button>
+				<w2:button id="btn_frame" label="프레임 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_frame_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

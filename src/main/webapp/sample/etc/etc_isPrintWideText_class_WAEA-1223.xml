@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1223(9월정기 1663R): 인쇄 제어 속성 isPrintWideText·isPrintRepeat·isPrintExclude(기본 false), isPrintWideText="true" 시 루트에 w2printWideText class, 프레임 자식 body 지정 적용·화면 전환 시 정리 -->
+	<!-- 첨부: WAEA-1223-sample.zip 의 main.xml(input·textbox·group·trigger·gridView·wframe 구성)·wide.xml·plain.xml 만 사용 -->
+	<head meta_screenName="[WAEA-1223] 컴포넌트 인쇄 제어 속성 3종·횡배 class 부여" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dl_print">
+					<w2:columnInfo>
+						<w2:column id="name" name="내용" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.SUB = "/sample/common_link/etc_isPrintWideText_class_WAEA-1223_";
+
+// id:isPrintWideText|isPrintRepeat|isPrintExclude|w2printWideText class 유무
+scwin.info = function (id) {
+    var c = $p.getComponentById(id);
+    return id + ":" + c.options.isPrintWideText + "|" + c.options.isPrintRepeat + "|" + c.options.isPrintExclude + "|" + c.render.classList.contains("w2printWideText");
+};
+
+scwin.btn_check_onclick = function (e) {
+    ["inp_normal", "inp_false", "inp_wide", "txt_wide", "grp_wide", "btn_wide", "grd_wide", "txt_flags", "wf_child", "wf_own"].forEach(function (id) {
+        scwin.setReturnValue(scwin.info(id));
+    });
+};
+
+scwin.loadSub = async function (no) {
+    await wf_child.setSrc(scwin.SUB + "sub" + no + ".xml");
+    await wf_own.setSrc(scwin.SUB + "sub" + no + ".xml");
+    scwin.setReturnValue(scwin.info("wf_child"));
+    scwin.setReturnValue(scwin.info("wf_own"));
+};
+
+scwin.btn_plain_onclick = function (e) {
+    scwin.loadSub(2);
+};
+
+scwin.btn_wideSub_onclick = function (e) {
+    scwin.loadSub(1);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1223] 인쇄 제어 속성 isPrintWideText·isPrintRepeat·isPrintExclude 추가, 횡배 지정 시 w2printWideText class 부여&lt;/b&gt;&lt;br/&gt;[확인 방법] 속성 값 출력 클릭 → 일반 화면 전환 클릭 → 횡배 화면 전환 클릭 (출력 = id:횡배|반복|제외|class 유무)&lt;br/&gt;[기대] 3종 기본 false·지정 값 보관, 횡배 지정 컴포넌트·횡배 자식 화면을 가진 프레임에 class 부여, 일반 화면 전환 시 자식 화면 설정만 정리(프레임 자체 지정 유지)"></w2:textbox>
+
+			<w2:textbox label="속성 미지정 / isPrintWideText=&quot;false&quot; / isPrintWideText=&quot;true&quot;(class author-input)" style="height:24px;"></w2:textbox>
+			<xf:group style="display:flex;gap:8px;">
+				<xf:input id="inp_normal" style="width:200px;height:24px;"></xf:input>
+				<xf:input id="inp_false" isPrintWideText="false" style="width:200px;height:24px;"></xf:input>
+				<xf:input id="inp_wide" class="author-input" isPrintWideText="true" style="width:200px;height:24px;"></xf:input>
+			</xf:group>
+			<w2:textbox label="isPrintWideText=&quot;true&quot; : textbox·group·trigger·gridView" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:textbox id="txt_wide" isPrintWideText="true" label="횡배 텍스트" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_wide" isPrintWideText="true" style="height:24px;"></xf:group>
+			<xf:trigger id="btn_wide" type="button" isPrintWideText="true" style="width:100px;height:24px;">
+				<xf:label><![CDATA[횡배 버튼]]></xf:label>
+			</xf:trigger>
+			<w2:gridView id="grd_wide" isPrintWideText="true" dataList="data:dl_print" style="width:300px;height:60px;">
+				<w2:header>
+					<w2:row>
+						<w2:column id="h_name" value="내용" width="200" inputType="text"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody>
+					<w2:row>
+						<w2:column id="name" width="200" inputType="text"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="txt_flags" isPrintRepeat="true" isPrintExclude="true" label="isPrintRepeat·isPrintExclude=&quot;true&quot; (화면에는 표시)" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:textbox label="wframe(자식 화면 body 횡배) / wframe 자체 isPrintWideText=&quot;true&quot;(자식 일반 화면)" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:wframe id="wf_child" src="/sample/common_link/etc_isPrintWideText_class_WAEA-1223_sub1.xml" style="width:300px;height:30px;"></w2:wframe>
+			<w2:wframe id="wf_own" isPrintWideText="true" src="/sample/common_link/etc_isPrintWideText_class_WAEA-1223_sub2.xml" style="width:300px;height:30px;"></w2:wframe>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_check" label="속성 값 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_check_onclick"></w2:button>
+				<w2:button id="btn_plain" label="일반 화면 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_plain_onclick"></w2:button>
+				<w2:button id="btn_wideSub" label="횡배 화면 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_wideSub_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

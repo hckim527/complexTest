@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- wAIEditor 읽기 전용 모드 viewerMode 속성·setViewerMode/getViewerMode API 추가 / WAEA-1341 / 확인 11월정기 1694R -->
+<!-- 첨부: editorViewerMode.xml 의 API 전환 editor·viewerMode+readOnly 초기 설정 editor 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ed_onload = function() {
+	this.setHTML("<p>가나다</p>");
+};
+
+// 모드·본문 편집 가능 여부·툴바 표시·readOnly·본문 텍스트
+scwin.state = function(ed) {
+	var ce = document.querySelector("#" + ed.id + " .ProseMirror");
+	var tb = document.querySelector("#" + ed.id + " .wai-toolbar");
+	var text = new DOMParser().parseFromString(ed.getHTML(), "text/html").body.textContent;
+	return "viewerMode:" + ed.getViewerMode() + " 편집:" + (ce ? ce.getAttribute("contenteditable") : "-")
+		+ " 툴바:" + (tb && tb.getBoundingClientRect().height > 0 ? "보임" : "숨김") + " readOnly:" + ed.getReadOnly() + " 본문:" + text;
+};
+
+scwin.btn_viewerOn_onclick = function(e) {
+	scwin.setReturnValue("반환:" + ed_target.setViewerMode(true));
+};
+
+scwin.btn_viewerOff_onclick = function(e) {
+	scwin.setReturnValue("반환:" + ed_target.setViewerMode(false));
+};
+
+scwin.btn_setHTML_onclick = function(e) {
+	ed_target.setHTML("<p>setHTML</p>");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue(scwin.state(ed_target));
+};
+
+scwin.btn_initOff_onclick = function(e) {
+	scwin.setReturnValue("반환:" + ed_init.setViewerMode(false));
+};
+
+scwin.btn_checkInit_onclick = function(e) {
+	scwin.setReturnValue(scwin.state(ed_init));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1341] wAIEditor 읽기 전용 모드(viewerMode) 옵션과 setViewerMode·getViewerMode API 가 동작해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 왼쪽 editor 에서 [setViewerMode(true)] → 본문 클릭 후 키 입력 → [setHTML] → [setViewerMode(false)] → 본문 키 입력, 각 단계 [왼쪽 상태 확인] / 오른쪽 editor(viewerMode·readOnly 초기 true) [오른쪽 setViewerMode(false)] 전후 [오른쪽 상태 확인]&lt;br/&gt;[기대] 읽기 전용 모드에서 툴바 숨김·본문 편집 불가(키 입력 미반영)·setHTML 은 반영, 해제하면 툴바 표시·편집 가능 / 오른쪽은 모드 해제 후 툴바는 보이지만 readOnly 는 유지되어 편집 불가"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="lbl_target" label="왼쪽: viewerMode 미설정(API 로 전환)" style="font-size:12px;"></w2:textbox>
+					<w2:editor id="ed_target" style="width:400px;height:200px;" wAIEditor="true" menubar="default" ev:onload="scwin.ed_onload"></w2:editor>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="lbl_init" label="오른쪽: viewerMode=&quot;true&quot; readOnly=&quot;true&quot;" style="font-size:12px;"></w2:textbox>
+					<w2:editor id="ed_init" style="width:400px;height:200px;" wAIEditor="true" menubar="default" viewerMode="true" readOnly="true" ev:onload="scwin.ed_onload"></w2:editor>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button ev:onclick="scwin.btn_viewerOn_onclick" id="btn_viewerOn" label="setViewerMode(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_viewerOff_onclick" id="btn_viewerOff" label="setViewerMode(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setHTML_onclick" id="btn_setHTML" label="setHTML" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="왼쪽 상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_initOff_onclick" id="btn_initOff" label="오른쪽 setViewerMode(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_checkInit_onclick" id="btn_checkInit" label="오른쪽 상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1305(11월정기 1694R): datePicker calendarValueType="yearMonthDateTimeSec" 추가 — 연·월·일·(오전/오후)·시·분·초 컬럼, 14자리 값, ref 양방향 -->
+	<!-- 첨부: WAEA-1305.xml·verify_WAEA-1305_ext.xml 의 12/24시간제·ref·기존 4종 구성 사용. datePicker 그룹 없음 → etc -->
+	<head meta_screenName="[WAEA-1305] datePicker calendarValueType yearMonthDateTimeSec" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_dp">
+					<w2:keyInfo>
+						<w2:key id="dt" name="날짜" dataType="text"></w2:key>
+					</w2:keyInfo>
+					<w2:data use="true">
+						<dt><![CDATA[20260923010203]]></dt>
+					</w2:data>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.refChange = 0; // dp_ref onchange 횟수
+
+scwin.dp_ref_onchange = function (info) {
+    scwin.refChange++;
+};
+
+// 컬럼 구성: 컬럼 종류, 초 컬럼 범위, 컬럼 겹침 여부
+scwin.colInfo = function (comp) {
+    var list = comp.childControlList;
+    var overlap = "없음";
+    for (var i = 1; i < list.length; i++) {
+        var prev = document.getElementById(list[i - 1].id).getBoundingClientRect();
+        var cur = document.getElementById(list[i].id).getBoundingClientRect();
+        if (cur.left < prev.right - 1) {
+            overlap = "있음";
+        }
+    }
+    var sec = comp.colTypeObj.second != null ? list[comp.colTypeObj.second].itemArr : [];
+    var secText = sec.length ? sec[0].label + "~" + sec[sec.length - 1].label : "없음";
+    return comp.getOriginalID() + " 컬럼=" + comp.colTypeArr.join(",") + " 초=" + secText + " 겹침=" + overlap;
+};
+
+// 각 컬럼 값(ampm 은 AM/PM)
+scwin.itemValues = function (comp) {
+    var arr = [];
+    for (var i = 0; i < comp.colTypeArr.length; i++) {
+        var type = comp.colTypeArr[i];
+        var col = comp.childControlList[i];
+        arr.push(type == "ampm" ? col.itemArr[col.selectedIndex].value : comp.getItemValue(type));
+    }
+    return arr.join(",");
+};
+
+scwin.btn_col_onclick = function (e) {
+    scwin.setReturnValue(scwin.colInfo(dp_12));
+    scwin.setReturnValue(scwin.colInfo(dp_24));
+    var sec = dp_24.childControlList[dp_24.colTypeObj.second];
+    scwin.setReturnValue("dp_24 초 컬럼 role=" + sec.dom.itembox.childNodes[sec.selectedIndex].getAttribute("role") + " aria-label=" + sec.dom.itembox.childNodes[sec.selectedIndex].getAttribute("aria-label"));
+};
+
+scwin.btn_set_onclick = function (e) {
+    dp_12.setValue("20260923153045");
+    dp_24.setValue("20260923235958");
+    scwin.setReturnValue("dp_12 getValue=" + dp_12.getValue() + " 컬럼값=" + scwin.itemValues(dp_12));
+    scwin.setReturnValue("dp_24 getValue=" + dp_24.getValue() + " 컬럼값=" + scwin.itemValues(dp_24));
+};
+
+scwin.btn_ref_onclick = function (e) {
+    scwin.setReturnValue("dp_ref=" + dp_ref.getValue() + " DataMap=" + dma_dp.get("dt") + " onchange=" + scwin.refChange);
+};
+
+scwin.btn_mapSet_onclick = function (e) {
+    dma_dp.set("dt", "20270615081009");
+};
+
+scwin.btn_itemSet_onclick = function (e) {
+    dp_ref.setItemValue("second", "45");
+};
+
+scwin.btn_regress_onclick = function (e) {
+    var list = [[dp_ym, "202609"], [dp_ymd, "20260923"], [dp_ymdt, "202609231530"], [dp_hm, "1530"]];
+    for (var i = 0; i < list.length; i++) {
+        list[i][0].setValue(list[i][1]);
+        scwin.setReturnValue(scwin.colInfo(list[i][0]) + " getValue=" + list[i][0].getValue());
+    }
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1305] datePicker calendarValueType=&quot;yearMonthDateTimeSec&quot; 로 연·월·일·시·분·초 선택&lt;/b&gt;&lt;br/&gt;[확인 방법] [컬럼 확인]·[14자리 값 설정]·[ref 확인]·[DataMap 값 변경]·[ref 초 45 설정]·[기존 4종 확인] 클릭&lt;br/&gt;[기대] ① 12시간제 7컬럼(오전/오후 포함)·24시간제 6컬럼, 초 0~59, 겹치지 않음, 접근성 초 선택 라벨 ② 14자리 값 설정·반환 ③ ref 14자리 양방향, 최초 반영 시 onchange 없음 ④ 기존 4종 컬럼·값 유지"></w2:textbox>
+
+			<xf:group id="grp_target" style="display:flex;flex-wrap:wrap;gap:12px;">
+				<xf:group id="grp_dp12" style="">
+					<w2:textbox id="" label="① 12시간제 ampm=&quot;AM,PM&quot;" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_12" calendarValueType="yearMonthDateTimeSec" ampm="AM,PM" style="width:560px;height:150px;position:relative;"></w2:datePicker>
+				</xf:group>
+				<xf:group id="grp_dp24" style="">
+					<w2:textbox id="" label="② 24시간제 support24Hour=&quot;true&quot; accessibility=&quot;true&quot;" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_24" calendarValueType="yearMonthDateTimeSec" support24Hour="true" accessibility="true" style="width:560px;height:150px;position:relative;"></w2:datePicker>
+				</xf:group>
+				<xf:group id="grp_dpRef" style="">
+					<w2:textbox id="" label="③ ref=&quot;data:dma_dp.dt&quot; (초기값 20260923010203)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_ref" calendarValueType="yearMonthDateTimeSec" support24Hour="true" ref="data:dma_dp.dt" ev:onchange="scwin.dp_ref_onchange" style="width:560px;height:150px;position:relative;"></w2:datePicker>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_regress" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;">
+				<w2:datePicker id="dp_ym" calendarValueType="yearMonth" style="width:200px;height:120px;position:relative;"></w2:datePicker>
+				<w2:datePicker id="dp_ymd" calendarValueType="yearMonthDate" style="width:290px;height:120px;position:relative;"></w2:datePicker>
+				<w2:datePicker id="dp_ymdt" calendarValueType="yearMonthDateTime" style="width:500px;height:120px;position:relative;"></w2:datePicker>
+				<w2:datePicker id="dp_hm" calendarValueType="hourMinute" style="width:250px;height:120px;position:relative;"></w2:datePicker>
+			</xf:group>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_col_onclick" id="btn_col" label="컬럼 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_set_onclick" id="btn_set" label="14자리 값 설정" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_ref_onclick" id="btn_ref" label="ref 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_mapSet_onclick" id="btn_mapSet" label="DataMap 값 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_itemSet_onclick" id="btn_itemSet" label="ref 초 45 설정" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_regress_onclick" id="btn_regress" label="기존 4종 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

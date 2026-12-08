@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1400(11월정기 1694R): accessibility="true" + nameLayerMove="true" 에서 탭 drag 시 끌린 탭이 보이고 놓은 위치로 순서 변경, useWindowSplit 분할 drop 시 onwindowsplit 발생 -->
+	<!-- 첨부: WAEA_1400_QA_accessibility_nameLayerMove_drag.xml 의 windowContainer 설정(A·B·C 영역)만 사용, 창 4개·일반 모드 대조는 댓글 QA 확인 방법 기준 -->
+	<head meta_screenName="windowContainer 접근성 모드 탭 drag 이동 (WAEA-1400)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    [["acc", wc_acc], ["fix", wc_fix], ["split", wc_split], ["nor", wc_nor]].forEach(function(item) {
+        var wc = item[1];
+        for (var i = 1; i <= 4; i++) {
+            wc.createWindow({
+                title: "W" + i,
+                windowTitle: "W" + i,
+                windowId: item[0] + "_win" + i,
+                src: "/sample/common_link/windowContainer_accTabDrag_WAEA-1400_sub.xml",
+                frameMode: "wframe",
+                fixed: wc === wc_fix && i === 1
+            });
+        }
+    });
+};
+
+// 탭 표시 순서(고정 탭은 * 표시), 예: W1*,W2,W3,W4
+scwin.getTabOrder = function(wc) {
+    var bar = document.getElementById(wc.id + "_name");
+    var list = [];
+    for (var i = 0; i < bar.children.length; i++) {
+        var node = bar.children[i];
+        var a = node.hasAttribute("data-windowtitle") ? node : node.querySelector("[data-windowtitle]");
+        if (a) {
+            list.push(a.getAttribute("data-windowtitle") + (node.querySelector(".w2windowContainer_nameLayer_fixOn") ? "*" : ""));
+        }
+    }
+    return list.join(",");
+};
+
+scwin.wc_split_onwindowsplit = function(info) {
+    scwin.setReturnValue("onwindowsplit: " + info.windowId);
+    return false;
+};
+
+scwin.btn_order_onclick = function(e) {
+    scwin.setReturnValue("acc: " + scwin.getTabOrder(wc_acc));
+    scwin.setReturnValue("fix: " + scwin.getTabOrder(wc_fix));
+    scwin.setReturnValue("split: " + scwin.getTabOrder(wc_split));
+    scwin.setReturnValue("nor: " + scwin.getTabOrder(wc_nor));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1400] 접근성 모드 탭 drag 시 끌린 탭이 보이고 놓은 위치로 순서 변경&lt;/b&gt;&lt;br/&gt;[확인 방법] acc·nor 의 W1 탭을 W3 탭 위로 끌어 놓기 / fix 의 W1(고정)·W2·W4 탭 끌어 놓기 / split 의 W2 탭을 아래 창 영역으로 끌어 놓기 → [탭 순서 출력]&lt;br/&gt;[기대] 끄는 동안 W1 탭이 보이고 W2·W3 탭이 비켜남, acc·nor 순서 W2,W3,W1,W4 / fix 고정 탭은 이동 안 되고 다른 탭은 고정 탭 뒤로 이동 / onwindowsplit: split_win2 출력, 스크립트 오류 없음"></w2:textbox>
+
+			<w2:textbox id="" label="acc: accessibility=&quot;true&quot; + nameLayerMove=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_acc" accessibility="true" nameLayerMove="true" style="position:relative;width:900px;height:90px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<w2:textbox id="" label="fix: accessibility=&quot;true&quot; + nameLayerMove=&quot;true&quot; + fixedNameLayerNoMove=&quot;true&quot; (W1 고정)" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_fix" accessibility="true" nameLayerMove="true" fixedNameLayerNoMove="true" style="position:relative;width:900px;height:90px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<w2:textbox id="" label="split: accessibility=&quot;true&quot; + useWindowSplit=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_split" accessibility="true" useWindowSplit="true" ev:onwindowsplit="scwin.wc_split_onwindowsplit" style="position:relative;width:900px;height:160px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<w2:textbox id="" label="nor(대조): nameLayerMove=&quot;true&quot; (일반 모드)" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_nor" nameLayerMove="true" style="position:relative;width:900px;height:90px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="탭 순서 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView dataDragDrop: 행 드래그를 iframe 위에서 놓아도 드래그 고스트·가이드 라인·드래그 상태가 정리되고 재드래그 정상 / WAEA-1239 / 확인 9월정기 1663R -->
+<!-- 첨부: GRD001M01.xml 의 gridView(dataDragDrop·가이드 라인·dragDisplayColumn)·iframe 구성만 참고, iframe 대상은 common_link 하위 화면 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_item" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="SEQ" name="순번" dataType="text"/>
+						<w2:column id="ITEM_NM" name="항목명" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_item.setJSON([
+		{ SEQ: "1", ITEM_NM: "계약서" },
+		{ SEQ: "2", ITEM_NM: "사업자등록증" },
+		{ SEQ: "3", ITEM_NM: "통장사본" },
+		{ SEQ: "4", ITEM_NM: "인감증명서" }
+	]);
+};
+
+// 드래그 상태 출력: ghost=<고스트 show|hide> guide=<가이드 라인 show|hide> body=<드래그 body class|none> rows=<순번 순서>
+scwin.getDragState = function() {
+	var visible = function(el) {
+		return el && window.getComputedStyle(el).display !== "none" ? "show" : "hide";
+	};
+	var ghost = document.getElementById(grd1.render.id + "_drag");
+	var guide = document.getElementById(grd1.render.id + "_resize_line");
+	var cls = document.body.className.split(" ").filter(function(c) { return c.indexOf("w2drag") === 0; });
+	var rows = [];
+	for (var i = 0; i < dlt_item.getRowCount(); i++) {
+		rows.push(dlt_item.getCellData(i, "SEQ"));
+	}
+	var str = "ghost=" + visible(ghost) + " guide=" + visible(guide) + " body=" + (cls.length ? cls.join(",") : "none") + " rows=" + rows.join(",");
+	scwin.setReturnValue(str);
+	return str;
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1239] gridView 행을 끌어 iframe 위에서 놓으면 드래그 고스트·가이드 라인이 남지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] 왼쪽 그리드의 1행(계약서)을 눌러 끌어 오른쪽 iframe 영역 안에서 마우스를 놓음 → 이어서 1행을 3행 위치로 끌어 그리드 안에서 놓음&lt;br/&gt;[기대] iframe 위에서 놓는 즉시 고스트(항목명 상자)·가이드 라인이 사라지고 행 순서 변화 없음, 다시 끈 그리드 안 드래그는 정상으로 행 순서 변경"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd1 : dataDragDrop=true / dataDragDropSelf=true / useDataDragDropGuideLine=true" style="height:24px;"></w2:textbox>
+					<w2:gridView id="grd1" dataList="data:dlt_item" style="width:300px;height:220px;" readOnly="true" scrollByColumn="false" focusMode="row"
+						dataDragDrop="true" dataDragDropSelf="true" useDataDragDropGuideLine="true" dragDisplayColumn="ITEM_NM">
+						<w2:header id="header1">
+							<w2:row id="hRow1">
+								<w2:column id="hcol1" inputType="text" value="순번" width="80" displayMode="label"/>
+								<w2:column id="hcol2" inputType="text" value="항목명" width="200" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="bRow1">
+								<w2:column id="SEQ" inputType="text" width="80" displayMode="label"/>
+								<w2:column id="ITEM_NM" inputType="text" width="200" displayMode="label"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="iframe : common_link 하위 화면" style="height:24px;"></w2:textbox>
+					<w2:iframe id="ifr_sub" src="/sample/common_link/gridView_dataDragDrop_iframeGhost_WAEA-1239_sub.xml" spa="false" style="position:relative;width:300px;height:220px;border:2px solid #4A90D9;"></w2:iframe>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

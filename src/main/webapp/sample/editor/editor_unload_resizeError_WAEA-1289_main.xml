@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- editor(WAIEditor·CKEditor) 로드 직후 화면(탭)을 닫아도 콘솔 스크립트 오류(_resize)가 나지 않아야 함 / WAEA-1289 / 확인 10월정기 1672R -->
+<!-- 첨부: editorUnload.xml 의 "에디터 onload 직후 종료" 재현 방식만 사용(에디터 직접 삭제 대신 탭 화면 닫기 deleteTab 으로 화면 종료) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.SUB = { tab_wai: "/sample/common_link/editor_unload_resizeError_WAEA-1289_sub1.xml", tab_ck: "/sample/common_link/editor_unload_resizeError_WAEA-1289_sub2.xml" };
+scwin.NAME = { tab_wai: "WAIEditor", tab_ck: "CKEditor" };
+scwin.errors = [];
+
+scwin.onpageload = function() {
+	window.addEventListener("error", function(e) {
+		scwin.errors.push(e.message);
+	});
+};
+
+// 에디터 화면 탭 열기 (탭 화면의 에디터 onload 에서 closeOnLoad 호출)
+scwin.open = function(id) {
+	scwin.errStart = scwin.errors.length;
+	scwin.loadCount = 0;
+	tac_editor.addTab(id, { label: scwin.NAME[id], openAction: "new", closable: true }, { src: scwin.SUB[id], wframe: true, scope: true });
+};
+
+// 에디터 로드 직후 탭(화면) 닫기 → 다음 프레임 이후 오류 수 출력
+scwin.closeOnLoad = function(id) {
+	scwin.loadCount++;
+	Promise.resolve().then(function() {
+		tac_editor.deleteTab(id);
+		requestAnimationFrame(function() {
+			requestAnimationFrame(function() {
+				setTimeout(function() {
+					var errs = scwin.errors.slice(scwin.errStart);
+					scwin.setReturnValue(scwin.NAME[id] + " 로드 " + scwin.loadCount + "회 탭 " + tac_editor.getTabCount() + "개 오류 " + errs.length + "건" + (errs.length ? " " + errs[0] : ""));
+				}, 200);
+			});
+		});
+	});
+};
+
+scwin.btn_openWai_onclick = function(e) {
+	scwin.open("tab_wai");
+};
+
+scwin.btn_openCk_onclick = function(e) {
+	scwin.open("tab_ck");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1289] 에디터 화면을 로드 직후 닫아도 스크립트 오류가 나지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [WAIEditor 탭 열기]·[CKEditor 탭 열기] 클릭(탭 화면은 에디터 로드 즉시 자동으로 닫힘) → 반복 클릭&lt;br/&gt;[기대] 매번 로드 1회·탭 0개·오류 0건(브라우저 콘솔에 Cannot read properties of undefined (reading '_resize') 없음)"></w2:textbox>
+
+			<w2:textbox id="lbl_desc" label="버튼을 누르면 에디터가 있는 탭 화면이 열리고, 에디터 onload 직후 그 탭을 닫습니다(deleteTab)." style="font-size:12px;"></w2:textbox>
+			<w2:tabControl id="tac_editor" style="width:640px;height:300px;"></w2:tabControl>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_openWai_onclick" id="btn_openWai" label="WAIEditor 탭 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_openCk_onclick" id="btn_openCk" label="CKEditor 탭 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

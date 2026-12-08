@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1253 잘못된 JSON 응답 시 submiterror 발생 (10월정기 1672R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_data" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+			<xf:submission id="sbm_bad" ref="" target="" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=bad" method="get" mediatype="application/json" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+			<xf:submission id="sbm_badSync" ref="" target="" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=badSync" method="get" mediatype="application/json" encoding="UTF-8" mode="synchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+			<xf:submission id="sbm_json" ref="" target="data:json,dlt_data" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=json" method="get" mediatype="application/json" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+			<xf:submission id="sbm_xml" ref="" target="" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=xml" method="get" mediatype="application/xml" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+			<xf:submission id="sbm_text" ref="" target="" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=text" method="get" mediatype="text/plain" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+			<xf:submission id="sbm_retry" ref="" target="" action="/data/Submission_invalidJson_submitError_WAEA-1253.json?case=retry" method="get" mediatype="application/json" encoding="UTF-8" mode="asynchronous" ev:submitdone="scwin.onDone" ev:submiterror="scwin.onError"></xf:submission>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1253 (10월정기 1672R): 첨부 WAEA_1253_QA_sample.zip 의 CWE390_errorFlow·CWE390_compatibility 중 잘못된 JSON·정상 JSON/XML/텍스트 응답 케이스만 사용. 응답 파일은 자동화에서 대체 응답 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 화면 접두사(mf_ 등)를 뺀 submission id
+scwin.getId = function (e) {
+    return e.id.substring(e.id.indexOf("sbm_"));
+};
+
+// 완료: "submission id | done [| dataList 바인딩 건수]"
+scwin.onDone = function (e) {
+    var id = scwin.getId(e);
+    var str = id + " | done";
+    if (id == "sbm_json") {
+        str += " | rows=" + dlt_data.getRowCount();
+    }
+    scwin.setReturnValue(str);
+};
+
+// 오류: "submission id | error | errorType | 응답 코드"
+scwin.onError = function (e) {
+    scwin.setReturnValue(scwin.getId(e) + " | error | " + e.errorType + " | " + e.responseStatusCode);
+};
+
+scwin.btn_bad_onclick = function () {
+    $p.executeSubmission("sbm_bad");
+};
+
+scwin.btn_badSync_onclick = function () {
+    $p.executeSubmission("sbm_badSync");
+};
+
+scwin.btn_json_onclick = function () {
+    dlt_data.removeAll();
+    $p.executeSubmission("sbm_json");
+};
+
+scwin.btn_xml_onclick = function () {
+    $p.executeSubmission("sbm_xml");
+};
+
+scwin.btn_text_onclick = function () {
+    $p.executeSubmission("sbm_text");
+};
+
+scwin.btn_retry_onclick = function () {
+    $p.executeSubmission("sbm_retry");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1253] submission 응답이 잘못된 JSON 이면 submitdone 대신 submiterror 발생&lt;/b&gt;&lt;br/&gt;[전제] 응답은 HTTP 200 으로 반환(잘못된 JSON: {&quot;broken&quot;: 로 끝남)&lt;br/&gt;[확인 방법] 각 버튼 클릭 → 리턴 값 확인 (재시도 실행은 첫 응답 잘못된 JSON, 두 번째 응답 정상 JSON)&lt;br/&gt;[기대] 잘못된 JSON(비동기·동기)은 error | target-error | 200 만 출력, 정상 JSON(rows=2 바인딩 후 완료)·XML·텍스트는 done, 재시도는 error 후 done"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btn_bad" label="잘못된 JSON(비동기)" ev:onclick="scwin.btn_bad_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_badSync" label="잘못된 JSON(동기)" ev:onclick="scwin.btn_badSync_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_json" label="정상 JSON" ev:onclick="scwin.btn_json_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xml" label="정상 XML" ev:onclick="scwin.btn_xml_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_text" label="정상 텍스트" ev:onclick="scwin.btn_text_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_retry" label="재시도 실행" ev:onclick="scwin.btn_retry_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

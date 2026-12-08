@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- spinner mandatory·displaymessage·invalidMessage·invalidMessageFunc 속성 및 validate·validateObject·setMandatory·getMandatory 정식 지원 / WAEA-1241 / 확인 9월정기 1663R -->
+<!-- 첨부: spinner.xml 의 spinner(mandatory=true displaymessage=true dataType=number)·validate 버튼 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.logState();
+};
+
+scwin.log = function(msg) {
+	scwin.setReturnValue(msg);
+};
+
+scwin.logState = function() {
+	var aria = spn_mand.input.render.getAttribute("aria-required");
+	var cls = spn_mand.render.className.indexOf("w2spinner_mandatory") > -1;
+	scwin.log("state getMandatory=" + spn_mand.getMandatory() + " class=" + cls + " aria=" + aria);
+};
+
+scwin.spn_func_msg = function() {
+	scwin.log("invalidMessageFunc call");
+	return "spn_func 함수 메시지";
+};
+
+scwin.btn_validate_onclick = function(e) {
+	scwin.log("validate mand=" + spn_mand.validate());
+	scwin.log("validate func=" + spn_func.validate());
+};
+
+scwin.btn_validateObject_onclick = function(e) {
+	var obj = spn_mand.validateObject();
+	scwin.log("validateObject mand=" + (obj.type ? obj.type : "pass"));
+};
+
+scwin.btn_mandOff_onclick = function(e) {
+	spn_mand.setMandatory(false);
+	scwin.logState();
+};
+
+scwin.btn_mandOn_onclick = function(e) {
+	spn_mand.setProperty("mandatory", true);
+	scwin.logState();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1241] spinner mandatory·displaymessage·invalidMessage·invalidMessageFunc 속성과 validate·validateObject·setMandatory·getMandatory 정식 지원&lt;/b&gt;&lt;br/&gt;[확인 방법] 빈 값으로 validate·validateObject 클릭 → setMandatory(false) 후 다시 클릭 → setProperty(mandatory,true) 2회 후 validate → 두 spinner 에 0 입력 후 validate·validateObject&lt;br/&gt;[기대] 필수일 때 빈 값 검증 실패·메시지 1회(중복 없음), 해제 시 통과·메시지 없음, 필수 표시·aria-required 가 상태와 함께 바뀜, 0 입력은 통과"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="invalidMessage" style="width:110px;"></w2:textbox>
+				<w2:spinner id="spn_mand" mandatory="true" displaymessage="true" invalidMessage="spn_mand 필수 입력" dataType="number" style="width:150px;height:21px;"></w2:spinner>
+				<w2:textbox id="" label="invalidMessageFunc" style="width:140px;"></w2:textbox>
+				<w2:spinner id="spn_func" mandatory="true" displaymessage="true" invalidMessageFunc="scwin.spn_func_msg" dataType="number" style="width:150px;height:21px;"></w2:spinner>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_validate" label="validate" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_validate_onclick"></w2:button>
+				<w2:button id="btn_validateObject" label="validateObject" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_validateObject_onclick"></w2:button>
+				<w2:button id="btn_mandOff" label="setMandatory(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_mandOff_onclick"></w2:button>
+				<w2:button id="btn_mandOn" label="setProperty(mandatory,true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_mandOn_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

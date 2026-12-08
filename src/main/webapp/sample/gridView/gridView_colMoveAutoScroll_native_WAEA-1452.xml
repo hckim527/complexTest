@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1452] drawType=native columnMoveAutoScroll 맨 우측 도달 시 드롭 위치 표시선 = 마지막 Column 경계 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="11월정기 1694R 요건 자동화(WAEA-1452)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_short" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[r1]]></c1><c2><![CDATA[a]]></c2></w2:row>
+						<w2:row><c1><![CDATA[r2]]></c1><c2><![CDATA[b]]></c2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_default" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[r1]]></c1><c2><![CDATA[a]]></c2></w2:row>
+						<w2:row><c1><![CDATA[r2]]></c1><c2><![CDATA[b]]></c2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataListAsync baseNode="list" repeatNode="map" id="dla_async" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1452 (11월정기 1694R): drawType="native" columnMoveAutoScroll 로 가로 스크롤이 맨 우측에 닿으면 드롭 위치 표시선이 마지막 Column 오른쪽 경계(±1px)에 그려짐
+// 첨부 WAEA_1452_gridView_columnMoveAutoScroll_native_matrix.xml 의 판정(표시선 오른쪽 끝 - 마지막 헤더 오른쪽 경계)만 사용
+scwin.IDS = ["grd_native", "grd_default", "grd_async"];
+scwin.rec = {};
+
+scwin.onpageload = async function () {
+    await dla_async.setJSON([{ c1: "r1", c2: "a" }, { c1: "r2", c2: "b" }]);
+    // 헤더를 끄는 동안 표시선이 보이고 가로 스크롤이 맨 끝이면 위치 기록, 표시선이 사라지면(드롭) 결과 출력
+    setInterval(scwin.poll, 100);
+};
+
+scwin.el = function (id, suffix) {
+    return document.getElementById($p.getComponentById(id).id + suffix);
+};
+
+scwin.headerRow = function (id) {
+    var ht = scwin.el(id, "_head_table");
+    return ht.tagName === "THEAD" ? ht.rows[ht.rows.length - 1] : ht.getElementsByTagName("tr")[0];
+};
+
+scwin.headerOrder = function (id) {
+    var row = scwin.headerRow(id), out = [];
+    for (var i = 0; i < row.cells.length; i++) out.push((row.cells[i].textContent || "").replace(/\s+/g, ""));
+    return out.join(",");
+};
+
+scwin.lastHeaderRight = function (id) {
+    var row = scwin.headerRow(id), r = -1;
+    for (var i = 0; i < row.cells.length; i++) {
+        var b = row.cells[i].getBoundingClientRect();
+        if (b.width > 0) r = b.right;
+    }
+    return r;
+};
+
+scwin.atEnd = function (id) {
+    var sx = scwin.el(id, "_scrollX_right");
+    return sx.scrollLeft > 0 && sx.scrollLeft === sx.scrollWidth - sx.clientWidth;
+};
+
+scwin.poll = function () {
+    for (var i = 0; i < scwin.IDS.length; i++) {
+        var id = scwin.IDS[i];
+        var line = scwin.el(id, "_resize_line");
+        var shown = line && line.style.display === "block";
+        if (shown && scwin.atEnd(id)) {
+            scwin.rec[id] = Math.round(scwin.lastHeaderRight(id) - line.getBoundingClientRect().right);
+        } else if (!shown && scwin.rec[id] !== undefined) {
+            var gap = scwin.rec[id];
+            delete scwin.rec[id];
+            scwin.setReturnValue(id + " 표시선: " + (Math.abs(gap) <= 1 ? "마지막 Column 경계" : "경계보다 " + gap + "px 안쪽"));
+            scwin.setReturnValue(id + " 헤더: " + scwin.headerOrder(id));
+        }
+    }
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1452] drawType=native 컬럼 이동 자동 스크롤로 맨 우측에 닿으면 드롭 위치 표시선이 마지막 Column 경계에 그려짐&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드의 첫 헤더(예산항목)를 누른 채 그리드 오른쪽 바깥으로 끌고 가로 스크롤이 맨 끝에 닿을 때까지 유지 → 놓기&lt;br/&gt;[기대] 표시선 = 마지막 Column(납지수량) 오른쪽 경계(±1px), 놓은 뒤 예산항목이 마지막으로 이동"></w2:textbox>
+
+			<w2:textbox id="" label="gridView native · 세로 스크롤 없음" style="font-size:13px;font-weight:bold;margin:8px 0 4px 0;"></w2:textbox>
+			<w2:gridView id="grd_native" dataList="data:dlt_short" readOnly="true" drawType="native" columnMove="true" columnMoveAutoScroll="true" rowNumVisible="false" rowStatusVisible="false" style="width:500px;height:80px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h1" inputType="text" displayMode="label" value="예산항목" width="120"></w2:column>
+						<w2:column id="h2" inputType="text" displayMode="label" value="사업" width="120"></w2:column>
+						<w2:column id="h3" inputType="text" displayMode="label" value="승인일자" width="120"></w2:column>
+						<w2:column id="h4" inputType="text" displayMode="label" value="수량" width="120"></w2:column>
+						<w2:column id="h5" inputType="text" displayMode="label" value="납지수량" width="120"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="c1" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c2" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c3" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c4" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c5" inputType="text" displayMode="label" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="gridView 기본 drawType(비교)" style="font-size:13px;font-weight:bold;margin:8px 0 4px 0;"></w2:textbox>
+			<w2:gridView id="grd_default" dataList="data:dlt_default" readOnly="true" columnMove="true" columnMoveAutoScroll="true" rowNumVisible="false" rowStatusVisible="false" style="width:500px;height:80px;">
+				<w2:header id="header3" style="">
+					<w2:row id="row5" style="">
+						<w2:column id="h1" inputType="text" displayMode="label" value="예산항목" width="120"></w2:column>
+						<w2:column id="h2" inputType="text" displayMode="label" value="사업" width="120"></w2:column>
+						<w2:column id="h3" inputType="text" displayMode="label" value="승인일자" width="120"></w2:column>
+						<w2:column id="h4" inputType="text" displayMode="label" value="수량" width="120"></w2:column>
+						<w2:column id="h5" inputType="text" displayMode="label" value="납지수량" width="120"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody3" style="">
+					<w2:row id="row6" style="">
+						<w2:column id="c1" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c2" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c3" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c4" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c5" inputType="text" displayMode="label" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="gridViewAsync native · 세로 스크롤 없음" style="font-size:13px;font-weight:bold;margin:8px 0 4px 0;"></w2:textbox>
+			<w2:gridViewAsync id="grd_async" dataList="data:dla_async" readOnly="true" drawType="native" columnMove="true" columnMoveAutoScroll="true" rowNumVisible="false" rowStatusVisible="false" style="width:500px;height:80px;">
+				<w2:header id="header4" style="">
+					<w2:row id="row7" style="">
+						<w2:column id="h1" inputType="text" displayMode="label" value="예산항목" width="120"></w2:column>
+						<w2:column id="h2" inputType="text" displayMode="label" value="사업" width="120"></w2:column>
+						<w2:column id="h3" inputType="text" displayMode="label" value="승인일자" width="120"></w2:column>
+						<w2:column id="h4" inputType="text" displayMode="label" value="수량" width="120"></w2:column>
+						<w2:column id="h5" inputType="text" displayMode="label" value="납지수량" width="120"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody4" style="">
+					<w2:row id="row8" style="">
+						<w2:column id="c1" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c2" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c3" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c4" inputType="text" displayMode="label" width="120"></w2:column>
+						<w2:column id="c5" inputType="text" displayMode="label" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridViewAsync>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

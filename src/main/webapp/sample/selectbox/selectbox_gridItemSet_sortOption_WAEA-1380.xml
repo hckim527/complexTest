@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GridViewItemSet + sortOption 사용 시 아이템 리스트창 표시 순서와 클릭 선택 아이템 일치 확인(selectbox·checkcombobox·autoComplete) / sortOption 미설정 하위호환 / WAEA-1380 / 확인 10월정기 1672R -->
+<!-- 첨부: fail_gridViewItemset_sortOption_selectMismatch.xml 의 dataList(5행)·컴포넌트 속성만 사용, 댓글 검증 항목(value 내림차순+chooseOption·allOption 초기 체크·다시 열기) 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_fruit" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><value><![CDATA[01]]></value><label><![CDATA[choco]]></label></w2:row>
+						<w2:row><value><![CDATA[02]]></value><label><![CDATA[strawberry]]></label></w2:row>
+						<w2:row><value><![CDATA[03]]></value><label><![CDATA[banana]]></label></w2:row>
+						<w2:row><value><![CDATA[04]]></value><label><![CDATA[coffee]]></label></w2:row>
+						<w2:row><value><![CDATA[05]]></value><label><![CDATA[melon]]></label></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_chk" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="chk" name="chk" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[01]]></value><label><![CDATA[choco]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[02]]></value><label><![CDATA[strawberry]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[03]]></value><label><![CDATA[banana]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[04]]></value><label><![CDATA[coffee]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[05]]></value><label><![CDATA[melon]]></label></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_chkInit" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="chk" name="chk" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[01]]></value><label><![CDATA[choco]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[02]]></value><label><![CDATA[strawberry]]></label></w2:row>
+						<w2:row><chk><![CDATA[1]]></chk><value><![CDATA[03]]></value><label><![CDATA[banana]]></label></w2:row>
+						<w2:row><chk><![CDATA[1]]></chk><value><![CDATA[04]]></value><label><![CDATA[coffee]]></label></w2:row>
+						<w2:row><chk><![CDATA[0]]></chk><value><![CDATA[05]]></value><label><![CDATA[melon]]></label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 선택이 바뀌면 "컴포넌트id=value/label" 출력
+scwin.onviewchange = function(info) {
+	scwin.setReturnValue(this.getID() + "=" + this.getValue() + "/" + this.getText());
+};
+
+// 체크 상태를 바꾸면 "컴포넌트id=value" 출력
+scwin.ccb_oncellclick = function(row, col, checked) {
+	scwin.setReturnValue(this.getID() + "=" + this.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1380] GridViewItemSet + sortOption 콤보의 아이템 리스트창이 정렬 순서로 표시되고 클릭한 행의 아이템이 선택됨&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 콤보를 열어 표시 순서 확인 후 행 클릭/체크, autoComplete 는 c 입력&lt;br/&gt;[기대] label 오름차순: banana·choco·coffee·melon·strawberry, strawberry 클릭 시 strawberry(02) 선택 / value 내림차순: melon·coffee·banana·strawberry·choco / checkcombobox 초기 체크 banana·coffee 표시 / autoComplete c 입력: choco·coffee / sortOption 없음: 원본 순서 choco·strawberry·banana·coffee·melon"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+				<w2:textbox id="" label="selectbox (label 오름차순)" style="width:180px;"></w2:textbox>
+				<xf:select1 id="sbx_label" appearance="minimal" style="width:150px;height:24px;" sortOption="label" sortMethod="ascending" chooseOption="false" submenuSize="fixed"
+					ev:onviewchange="scwin.onviewchange">
+					<xf:choices>
+						<w2:gridViewItemset nodeset="data:dlt_fruit" label="label" value="value" width="200" visibleRowNum="7">
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="selectbox (value 내림차순 + chooseOption)" style="width:180px;"></w2:textbox>
+				<xf:select1 id="sbx_valueDesc" appearance="minimal" style="width:150px;height:24px;" sortOption="value" sortMethod="descending" chooseOption="true" submenuSize="fixed"
+					ev:onviewchange="scwin.onviewchange">
+					<xf:choices>
+						<w2:gridViewItemset nodeset="data:dlt_fruit" label="label" value="value" width="200" visibleRowNum="7">
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="selectbox (sortOption 없음)" style="width:180px;"></w2:textbox>
+				<xf:select1 id="sbx_noSort" appearance="minimal" style="width:150px;height:24px;" chooseOption="false" submenuSize="fixed" ev:onviewchange="scwin.onviewchange">
+					<xf:choices>
+						<w2:gridViewItemset nodeset="data:dlt_fruit" label="label" value="value" width="200" visibleRowNum="7">
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="checkcombobox (label 오름차순, allOption)" style="width:180px;"></w2:textbox>
+				<xf:checkcombobox id="ccb_label" style="width:150px;height:24px;" sortOption="label" sortMethod="ascending" allOption="true" displayMode="label" submenuSize="fixed"
+					ev:oncellclick="scwin.ccb_oncellclick">
+					<xf:choices>
+						<w2:gridViewItemset nodeset="data:dlt_chk" label="label" value="value" width="220" visibleRowNum="7" checkColumn="0">
+							<w2:item ref="chk" inputType="checkbox" header="chk"></w2:item>
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</xf:choices>
+				</xf:checkcombobox>
+				<w2:textbox id="" label="checkcombobox (초기 체크 banana·coffee, allOption)" style="width:180px;"></w2:textbox>
+				<xf:checkcombobox id="ccb_init" style="width:150px;height:24px;" sortOption="label" sortMethod="ascending" allOption="true" displayMode="label" submenuSize="fixed">
+					<xf:choices>
+						<w2:gridViewItemset nodeset="data:dlt_chkInit" label="label" value="value" width="220" visibleRowNum="7" checkColumn="0">
+							<w2:item ref="chk" inputType="checkbox" header="chk"></w2:item>
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</xf:choices>
+				</xf:checkcombobox>
+				<w2:textbox id="" label="autoComplete (label 오름차순)" style="width:180px;"></w2:textbox>
+				<w2:autoComplete id="acp_label" style="width:150px;height:24px;" sortOption="label" sortMethod="ascending" editType="select" search="start" displayMode="label" submenuSize="fixed"
+					ev:onviewchange="scwin.onviewchange">
+					<w2:choices>
+						<w2:gridViewItemset nodeset="data:dlt_fruit" label="label" value="value" width="200" visibleRowNum="7">
+							<w2:item ref="label" header="label"></w2:item>
+							<w2:item ref="value" header="value"></w2:item>
+						</w2:gridViewItemset>
+					</w2:choices>
+				</w2:autoComplete>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

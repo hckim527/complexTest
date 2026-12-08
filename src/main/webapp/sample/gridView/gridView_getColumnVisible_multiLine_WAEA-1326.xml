@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView config getColumnVisible/@useRealColIndex="false" 에서 MultiLine 2행 컬럼 ID getColumnVisible 정상 반환·숨긴 셀만 Tab 제외·재표시 복원 / WAEA-1326(WAEA-932 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1326_QA_gridView_getColumnVisible_multiline.xml 의 그리드 구성(1행 a(2칸 병합)·b / 2행 c·d·e, 1줄 대조 그리드)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_ml" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="a" name="a"/><w2:column dataType="text" id="b" name="b"/><w2:column dataType="text" id="c" name="c"/><w2:column dataType="text" id="d" name="d"/><w2:column dataType="text" id="e" name="e"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_single" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="s1" name="s1"/><w2:column dataType="text" id="s2" name="s2"/><w2:column dataType="text" id="s3" name="s3"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.loadCnt = 0;
+
+scwin.onpageload = function() {
+	scwin.load();
+};
+
+// 데이터 전체 다시 설정(조회)
+scwin.load = function() {
+	var p = "R" + scwin.loadCnt++ + "-";
+	var ml = [];
+	for (var i = 0; i < 2; i++) {
+		ml.push({ a: p + "a" + i, b: p + "b" + i, c: p + "c" + i, d: p + "d" + i, e: p + "e" + i });
+	}
+	dlt_ml.setJSON(ml);
+	dlt_single.setJSON([{ s1: p + "s1", s2: p + "s2", s3: p + "s3" }]);
+};
+
+scwin.visibleList = function(grid, keys) {
+	var res = [];
+	for (var i = 0; i < keys.length; i++) {
+		res.push(String(grid.getColumnVisible(keys[i])));
+	}
+	return res.join(",");
+};
+
+// grid_ml 첫 행 셀 tabindex(a~e)
+scwin.tabIndexList = function() {
+	var ids = ["a", "b", "c", "d", "e"];
+	var res = [];
+	for (var i = 0; i < ids.length; i++) {
+		var td = grid_ml.render.querySelector("td[data-col_id='" + ids[i] + "']");
+		res.push(td ? td.getAttribute("tabindex") : "none");
+	}
+	return res.join(",");
+};
+
+scwin.btn_hide_onclick = function(e) {
+	grid_ml.setColumnVisible("d", false);
+	grid_single.setColumnVisible("s2", false);
+};
+
+scwin.btn_show_onclick = function(e) {
+	grid_ml.setColumnVisible("d", true);
+	grid_single.setColumnVisible("s2", true);
+};
+
+scwin.btn_load_onclick = function(e) {
+	scwin.load();
+};
+
+scwin.btn_order_onclick = function(e) {
+	grid_single.setColumnOrder([2, 0, 1]);
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("config=" + WebSquare.core.getConfiguration("/WebSquare/gridView/getColumnVisible/@useRealColIndex"));
+	scwin.setReturnValue("ML a~e·없는ID=" + scwin.visibleList(grid_ml, ["a", "b", "c", "d", "e", "zz"]));
+	scwin.setReturnValue("ML tabindex a~e=" + scwin.tabIndexList());
+	scwin.setReturnValue("1줄 s1~s3·없는ID=" + scwin.visibleList(grid_single, ["s1", "s2", "s3", "zz"]));
+	scwin.setReturnValue("1줄 index 0~3=" + scwin.visibleList(grid_single, [0, 1, 2, 3]));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1326] useRealColIndex=&quot;false&quot; 에서 MultiLine gridView 2행 컬럼 ID 로 getColumnVisible 호출 시 표시 상태가 정상 반환되어야 함&lt;/b&gt;&lt;br/&gt;[전제] config gridView getColumnVisible useRealColIndex=&quot;false&quot; (자동화는 config 교체로 적용)&lt;br/&gt;[확인 방법] [결과 확인] → [d·s2 숨김] → [조회] → [결과 확인] → 첫 행 a 셀 클릭 후 Tab 이동 → [d·s2 표시] → [결과 확인]·Tab 이동 → [s3·s1·s2 순서] → [d·s2 숨김] → [결과 확인]&lt;br/&gt;[기대] 숨김 후 MultiLine a~e = true,true,true,false,true(없는 ID undefined)·숨긴 d 셀만 Tab 제외, 다시 표시하면 모두 true, 1줄 그리드 ID·표시 순서 index 정상(범위 밖·없는 ID undefined)"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_ml">
+					<w2:textbox id="lbl_ml" label="MultiLine (1행 a(2칸 병합)·b / 2행 c·d·e), focusFlow=linear" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_ml" defaultCellHeight="22" focusFlow="linear" id="grid_ml" rowStatusVisible="false" style="width:440px;height:200px;">
+						<w2:header id="ml_header">
+							<w2:row id="ml_hrow1"><w2:column colSpan="2" id="ml_h_a" inputType="text" value="a" width="200"/><w2:column id="ml_h_b" inputType="text" value="b" width="100"/></w2:row>
+							<w2:row id="ml_hrow2"><w2:column id="ml_h_c" inputType="text" value="c" width="100"/><w2:column id="ml_h_d" inputType="text" value="d" width="100"/><w2:column id="ml_h_e" inputType="text" value="e" width="100"/></w2:row>
+						</w2:header>
+						<w2:gBody id="ml_body">
+							<w2:row id="ml_brow1"><w2:column colSpan="2" id="a" inputType="text" width="200"/><w2:column id="b" inputType="text" width="100"/></w2:row>
+							<w2:row id="ml_brow2"><w2:column id="c" inputType="text" width="100"/><w2:column id="d" inputType="text" width="100"/><w2:column id="e" inputType="text" width="100"/></w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_single">
+					<w2:textbox id="lbl_single" label="1줄 gridView (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_single" id="grid_single" rowStatusVisible="false" style="width:340px;height:80px;">
+						<w2:header id="single_header">
+							<w2:row id="single_hrow"><w2:column id="sh1" inputType="text" value="s1" width="100"/><w2:column id="sh2" inputType="text" value="s2" width="100"/><w2:column id="sh3" inputType="text" value="s3" width="100"/></w2:row>
+						</w2:header>
+						<w2:gBody id="single_body">
+							<w2:row id="single_brow"><w2:column id="s1" inputType="text" width="100"/><w2:column id="s2" inputType="text" width="100"/><w2:column id="s3" inputType="text" width="100"/></w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="결과 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hide_onclick" id="btn_hide" label="d·s2 숨김" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_show_onclick" id="btn_show" label="d·s2 표시" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_load_onclick" id="btn_load" label="조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="s3·s1·s2 순서" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

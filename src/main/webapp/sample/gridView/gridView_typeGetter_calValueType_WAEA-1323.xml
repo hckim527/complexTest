@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType="custom" typeGetter 에서 calendarValueType 을 행 값에 따라 바꾸면 바뀐 형식의 달력으로 표시·저장 / WAEA-1323 / 확인 10월정기 1672R -->
+<!-- 첨부: 20260928_gridView_typeGetter.xml 의 typeGetter 구성(Date=yearMonthDate, Month=yearMonth)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map" ev:oncelldatachange="scwin.dataList1_oncelldatachange">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="형식"/>
+						<w2:column dataType="text" id="col2" name="날짜"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[Date]]></col1><col2><![CDATA[]]></col2></w2:row>
+						<w2:row><col1><![CDATA[Date]]></col1><col2><![CDATA[]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dsCombo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="label"/>
+						<w2:column dataType="text" id="col2" name="value"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[Date]]></col1><col2><![CDATA[Date]]></col2></w2:row>
+						<w2:row><col1><![CDATA[Month]]></col1><col2><![CDATA[Month]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 형식 열 값이 Date 면 yearMonthDate, 그 외(Month)면 yearMonth 달력
+scwin.myTypeGetter = function(info) {
+	var rowIndex = info.rowIndex;
+	var colIndex = info.colIndex;
+	if (dataList1.getCellData(rowIndex, "col1") == "Date") {
+		return { id: "calendar_" + rowIndex + "_" + colIndex + "_full", inputType: "calendar", options: { dataType: "date", calendarValueType: "yearMonthDate", displayFormat: "yyyy-MM-dd" } };
+	}
+	return { id: "calendar_" + rowIndex + "_" + colIndex + "_month", inputType: "calendar", options: { dataType: "date", calendarValueType: "yearMonth", displayFormat: "yyyy-MM" } };
+};
+
+// 날짜 열 저장값 출력
+scwin.dataList1_oncelldatachange = function(info) {
+	if (info.colID == "col2") {
+		scwin.setReturnValue("행" + (info.rowIndex + 1) + " 저장값:" + info.newValue);
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1323] typeGetter 에서 형식 열 값에 따라 달력 형식(년월일/년월)을 바꾸면 바뀐 형식의 달력이 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 1행 날짜 달력을 열어 날짜 선택 → 1행 형식을 Month 로 변경 → 1행 날짜 달력을 다시 열어 월 선택 → 2행(Date 유지) 날짜 달력 열어 날짜 선택&lt;br/&gt;[기대] Month 로 바꾼 1행은 년월 달력(날짜 영역 없음)·저장값 6자리(yyyyMM), Date 인 행은 년월일 달력·저장값 8자리(yyyyMMdd)"></w2:textbox>
+
+			<w2:gridView checkAllType="false" dataList="data:dataList1" id="gridView1" style="width:320px;height:120px;">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column id="hcol1" inputType="text" value="형식" width="100"></w2:column>
+						<w2:column id="hcol2" inputType="text" value="날짜" width="200"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column id="col1" inputType="select" width="100">
+							<w2:choices>
+								<w2:itemset nodeset="data:dsCombo">
+									<w2:label ref="col1"></w2:label>
+									<w2:value ref="col2"></w2:value>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="col2" inputType="custom" typeGetter="scwin.myTypeGetter" width="200"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

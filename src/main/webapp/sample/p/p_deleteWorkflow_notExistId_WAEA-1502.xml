@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1502] $p.deleteWorkflow 없는 Workflow ID 전달 시 null 반환·오류 없음 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1502 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection>
+				<w2:workflow id="wf_a"><w2:step type="function" action="scwin.noop"/></w2:workflow>
+			</w2:workflowCollection>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1502 11월정기 1694R
+scwin.noop = function () {
+};
+
+// fnDelete(deleteWorkflow 호출) 결과·호출 뒤 getWorkflow 결과·호출 중 console 오류를 한 줄로 출력 (wframe 화면도 이 함수 사용)
+scwin.callDelete = function (name, fnDelete, fnGet) {
+    let arrErr = [];
+    let fnError = console.error;
+    let fnLog = console.log;
+    let fnCatch = function () {
+        let sMsg = Array.prototype.join.call(arguments, " ");
+        if (sMsg.indexOf("Error") > -1) {
+            arrErr.push(sMsg.split("\n")[0]);
+        }
+    };
+    console.error = function () { fnCatch.apply(null, arguments); return fnError.apply(console, arguments); };
+    console.log = function () { fnCatch.apply(null, arguments); return fnLog.apply(console, arguments); };
+    let ret;
+    try {
+        ret = fnDelete();
+    } finally {
+        console.error = fnError;
+        console.log = fnLog;
+    }
+    let sRet = (ret && typeof ret === "object") ? "객체(" + ret.id + ")" : String(ret);
+    scwin.setReturnValue(name + " : " + sRet + ", getWorkflow=" + String(fnGet()) + ", 오류 " + (arrErr.length > 0 ? arrErr.join(" | ") : "없음"));
+};
+
+scwin.btn_none_onclick = function (e) {
+    scwin.callDelete("메인 wf_none", function () { return $p.deleteWorkflow("wf_none"); }, function () { return $p.getWorkflow("wf_none"); });
+};
+
+scwin.btn_a_onclick = function (e) {
+    scwin.callDelete("메인 wf_a", function () { return $p.deleteWorkflow("wf_a"); }, function () { return $p.getWorkflow("wf_a"); });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1502] $p.deleteWorkflow 에 없는 Workflow ID 를 전달하면 오류 없이 null 반환 (메인·wframe 화면)&lt;/b&gt;&lt;br/&gt;[전제] 메인 화면과 wframe 화면에 각각 Workflow wf_a 선언&lt;br/&gt;[확인 방법] 메인 [없는 ID 삭제] → [wf_a 삭제] → [wf_a 삭제] 클릭, wframe 화면의 같은 버튼 반복&lt;br/&gt;[기대] 없는 ID 는 null·오류 없음, wf_a 첫 삭제는 삭제한 Workflow 객체 반환·이후 getWorkflow=null, 두 번째 삭제는 null·오류 없음"></w2:textbox>
+
+			<w2:textbox id="" label="메인 화면" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_none_onclick" id="btn_none" label="없는 ID 삭제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_a_onclick" id="btn_a" label="wf_a 삭제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="" label="wframe 화면" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+			<w2:wframe id="wfm_sub" src="/sample/common_link/p_deleteWorkflow_notExistId_WAEA-1502_sub.xml" style="width:400px;height:60px;border:1px solid #C4CDD5;"></w2:wframe>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- treeview renderType="virtual" 에서 removeNode·removeNodeList 로 삭제한 노드를 findNodeByValue·getParentValue 가 반환하지 않고, spanAll(true)·findNodeByIndex(index, true) 후에도 다시 그려지지 않아야 함 / WESE-1427 / 확인 10월정기 1672R -->
+<!-- 첨부 WESE_1427_QA 샘플 구성을 줄임. 데이터 다시 읽기(setJSON) 시 삭제 상태 해제, renderType="table" 대조 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_vir" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="MENU_ID" name="MENU_ID"/><w2:column dataType="text" id="MENU_NM" name="MENU_NM"/><w2:column dataType="text" id="LEVEL_CNT" name="LEVEL_CNT"/><w2:column dataType="text" id="CHK" name="CHK"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_tbl" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="MENU_ID" name="MENU_ID"/><w2:column dataType="text" id="MENU_NM" name="MENU_NM"/><w2:column dataType="text" id="LEVEL_CNT" name="LEVEL_CNT"/><w2:column dataType="text" id="CHK" name="CHK"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ROWS = [["menu1", "메뉴1", "1"], ["menu1-1", "메뉴1-1", "2"], ["menu1-2", "메뉴1-2", "2"], ["menu2", "메뉴2", "1"], ["menu2-1", "메뉴2-1", "2"],
+	["menu3", "메뉴3", "1"], ["menu4", "메뉴4", "1"], ["menu4-1", "메뉴4-1", "2"]];
+
+scwin.onpageload = function() {
+	scwin.loadData();
+};
+
+// 두 트리에 같은 메뉴 데이터 setJSON
+scwin.loadData = function() {
+	var arr = [];
+	for (var i = 0; i < scwin.ROWS.length; i++) {
+		arr.push({ MENU_ID: scwin.ROWS[i][0], MENU_NM: scwin.ROWS[i][1], LEVEL_CNT: scwin.ROWS[i][2], CHK: "false" });
+	}
+	dlt_vir.setJSON(arr);
+	dlt_tbl.setJSON(arr);
+	scwin.idx21 = tv_vir.findNodeByValue("menu2-1").index;
+};
+
+// 선택한 노드 removeNode
+scwin.btn_removeV_onclick = function(e) {
+	tv_vir.removeNode(tv_vir.getSelectedNode());
+};
+scwin.btn_removeT_onclick = function(e) {
+	tv_tbl.removeNode(tv_tbl.getSelectedNode());
+};
+
+// 체크한 노드 removeNodeList (getCheckedValues 의 value 로 찾은 노드 목록)
+scwin.btn_removeListV_onclick = function(e) {
+	var values = tv_vir.getCheckedValues();
+	var nodes = [];
+	for (var i = 0; i < values.length; i++) {
+		nodes.push(tv_vir.findNodeByValue(values[i]));
+	}
+	tv_vir.removeNodeList(nodes);
+};
+
+scwin.btn_spanClose_onclick = function(e) {
+	tv_vir.spanAll(false);
+};
+scwin.btn_spanOpen_onclick = function(e) {
+	tv_vir.spanAll(true);
+};
+
+// 메뉴2-1 의 index(데이터 다시 읽을 때마다 처음 값)로 findNodeByIndex(index, true)
+scwin.btn_findIndex_onclick = function(e) {
+	tv_vir.findNodeByIndex(scwin.idx21, true);
+};
+
+scwin.btn_reload_onclick = function(e) {
+	scwin.loadData();
+};
+
+// 트리별 findNodeByValue 가 노드를 반환하는 value, 자식 value 의 getParentValue, 화면에 그려진 라벨
+scwin.btn_find_onclick = function(e) {
+	var trees = [["V", tv_vir], ["T", tv_tbl]];
+	for (var t = 0; t < trees.length; t++) {
+		var tv = trees[t][1];
+		var found = [];
+		var parent = [];
+		for (var i = 0; i < scwin.ROWS.length; i++) {
+			var v = scwin.ROWS[i][0];
+			if (tv.findNodeByValue(v)) {
+				found.push(v);
+			}
+			if (scwin.ROWS[i][2] === "2") {
+				parent.push(v + ":" + tv.getParentValue(v));
+			}
+		}
+		var view = (document.getElementById(tv.id).textContent || "").match(/메뉴[0-9](-[0-9])?/g) || [];
+		scwin.setReturnValue(trees[t][0] + " find " + found.join(","));
+		scwin.setReturnValue(trees[t][0] + " parent " + parent.join(" "));
+		scwin.setReturnValue(trees[t][0] + " view " + view.join(","));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1427] treeview renderType=&quot;virtual&quot; 에서 removeNode·removeNodeList 로 삭제한 노드를 findNodeByValue 가 반환하지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] V 메뉴1 라벨 클릭 → [V removeNode] / 메뉴2 체크 → [V removeNodeList] / [spanAll(false)] → [spanAll(true)] → [findNodeByIndex(메뉴2-1, true)] / [setJSON 다시 읽기] / T 메뉴1 라벨 클릭 → [T removeNode] — 단계마다 [findNodeByValue 확인]&lt;br/&gt;[기대] 삭제한 노드는 findNodeByValue 가 null, 자식의 getParentValue 는 빈 값, spanAll(true)·findNodeByIndex(index, true) 후에도 화면에 다시 나타나지 않음(남은 메뉴4 는 접기·펼치기 정상) / 다시 읽으면 전부 조회 / T(table) 도 같은 결과"></w2:textbox>
+
+			<xf:group id="grp_trees" style="display:flex;gap:24px;align-items:flex-start;">
+				<xf:group id="grp_v">
+					<w2:textbox id="lbl_v" label="V renderType=&quot;virtual&quot;" style="font-size:12px;"></w2:textbox>
+					<w2:treeview alwaysDraw="true" dataType="listed" hierarchy="true" id="tv_vir" renderType="virtual" showCheckbox="true" showTreeDepth="2"
+						style="position:relative;width:240px;height:200px;border:1px solid #C4CDD5;">
+						<w2:itemset nodeset="data:dlt_vir"><w2:label ref="MENU_NM"/><w2:value ref="MENU_ID"/><w2:depth ref="LEVEL_CNT"/><w2:checkbox ref="CHK"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+				<xf:group id="grp_t">
+					<w2:textbox id="lbl_t" label="T renderType=&quot;table&quot; (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:treeview alwaysDraw="true" dataType="listed" hierarchy="true" id="tv_tbl" renderType="table" showCheckbox="true" showTreeDepth="2"
+						style="position:relative;width:240px;height:200px;border:1px solid #C4CDD5;">
+						<w2:itemset nodeset="data:dlt_tbl"><w2:label ref="MENU_NM"/><w2:value ref="MENU_ID"/><w2:depth ref="LEVEL_CNT"/><w2:checkbox ref="CHK"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_removeV_onclick" id="btn_removeV" label="V removeNode" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_removeListV_onclick" id="btn_removeListV" label="V removeNodeList" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_spanClose_onclick" id="btn_spanClose" label="spanAll(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_spanOpen_onclick" id="btn_spanOpen" label="spanAll(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_findIndex_onclick" id="btn_findIndex" label="findNodeByIndex(메뉴2-1, true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_reload_onclick" id="btn_reload" label="setJSON 다시 읽기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_removeT_onclick" id="btn_removeT" label="T removeNode" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_find_onclick" id="btn_find" label="findNodeByValue 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

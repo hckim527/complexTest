@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- inputCalendar dateValidSet=true 키보드 입력 후 Tab·Enter 확정 시 onviewchange 안 setValue 값 유지 / WAEA-1296 / 확인 10월정기 1672R -->
+<!-- 첨부: inputCalendar_setValueEmpty_20260917.xml·_v2.xml 의 달력 조건(미지정/true/true+mandatory/true+dateValidSetCustom)과 onviewchange setValue("") 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_search">
+					<w2:keyInfo>
+						<w2:key dataType="text" id="ymd1" name="C1"/>
+						<w2:key dataType="text" id="ymd2" name="C2"/>
+						<w2:key dataType="text" id="ymd3" name="C3"/>
+						<w2:key dataType="text" id="ymd4" name="C4"/>
+						<w2:key dataType="text" id="ymd5" name="C5"/>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.btn_reset_onclick();
+};
+
+scwin.ica1_onviewchange = function(info) { ica1.setValue(""); };
+scwin.ica2_onviewchange = function(info) { ica2.setValue(""); };
+scwin.ica3_onviewchange = function(info) { ica3.setValue(""); };
+scwin.ica4_onviewchange = function(info) { ica4.setValue(""); };
+
+scwin.ica5_onviewchange = function(info) {
+	ica5.setValue("20261231");
+};
+
+scwin.btn_reset_onclick = function(e) {
+	var list = [ica1, ica2, ica3, ica4, ica5];
+	for (var i = 0; i < list.length; i++) {
+		list[i].setValue("20260914");
+	}
+};
+
+// 달력별 getValue / ref dataMap 값 / 입력칸 표시값
+scwin.btn_check_onclick = function(e) {
+	var list = [ica1, ica2, ica3, ica4, ica5];
+	for (var i = 0; i < list.length; i++) {
+		var disp = document.getElementById(list[i].id + "_input").value;
+		scwin.setReturnValue("C" + (i + 1) + " getValue=[" + list[i].getValue() + "] dataMap=[" + dma_search.get("ymd" + (i + 1)) + "] 표시=[" + disp + "]");
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1296] dateValidSet=true 달력에 키보드로 날짜 입력 후 Tab·Enter 로 확정해도 onviewchange 에서 setValue 한 값이 유지되어야 함&lt;/b&gt;&lt;br/&gt;[전제] C1~C4 는 onviewchange 에서 setValue(&quot;&quot;), C5 는 setValue(&quot;20261231&quot;) 실행, 초기값 20260914&lt;br/&gt;[확인 방법] [초기화] → 달력 입력칸 전체 선택 → 20260920 입력 → Tab 또는 Enter (C1 은 달력 버튼 → 20일 클릭도) → [값 확인]&lt;br/&gt;[기대] 입력한 달력의 getValue·dataMap·표시값이 C1~C4 빈 값, C5 20261231 (입력값 20260920·초기값 20260914 로 돌아가지 않음)"></w2:textbox>
+
+			<xf:group id="grp_cals" style="display:flex;flex-wrap:wrap;gap:16px 24px;">
+				<xf:group id="grp_c1">
+					<w2:textbox id="lbl_c1" label="C1 dateValidSet=true" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" dateValidSet="true" ev:onviewchange="scwin.ica1_onviewchange" id="ica1" ref="data:dma_search.ymd1" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c2">
+					<w2:textbox id="lbl_c2" label="C2 dateValidSet=true + mandatory=true" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" dateValidSet="true" ev:onviewchange="scwin.ica2_onviewchange" id="ica2" mandatory="true" ref="data:dma_search.ymd2" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c3">
+					<w2:textbox id="lbl_c3" label="C3 dateValidSet=true + dateValidSetCustom=true" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" dateValidSet="true" dateValidSetCustom="true" ev:onviewchange="scwin.ica3_onviewchange" id="ica3" ref="data:dma_search.ymd3" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c4">
+					<w2:textbox id="lbl_c4" label="C4 dateValidSet 미지정 (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" ev:onviewchange="scwin.ica4_onviewchange" id="ica4" ref="data:dma_search.ymd4" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+				<xf:group id="grp_c5">
+					<w2:textbox id="lbl_c5" label="C5 dateValidSet=true, setValue(&quot;20261231&quot;)" style="font-size:12px;"></w2:textbox>
+					<w2:inputCalendar calendarValueType="yearMonthDate" dateValidSet="true" ev:onviewchange="scwin.ica5_onviewchange" id="ica5" ref="data:dma_search.ymd5" renderType="component" style="width:150px;height:23px;"></w2:inputCalendar>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_reset_onclick" id="btn_reset" label="초기화" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

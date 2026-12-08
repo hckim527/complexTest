@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- linkedDataList 괄호 OR 그룹 2개 이상 AND 결합 필터에서 한글 컬럼 ID 를 이름만으로 써도 영문 ID 와 같은 결과 / WAEA-1331 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1331_sample.zip 의 main.xml dataList 구성·필터 조건만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_order">
+					<w2:columnInfo>
+						<w2:column id="상품명" name="상품명" dataType="text"></w2:column>
+						<w2:column id="등급" name="등급" dataType="text"></w2:column>
+						<w2:column id="지역" name="지역" dataType="text"></w2:column>
+						<w2:column id="수량" name="수량" dataType="number"></w2:column>
+						<w2:column id="단가" name="단가" dataType="number"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><상품명><![CDATA[노트북]]></상품명><등급><![CDATA[A]]></등급><지역><![CDATA[서울]]></지역><수량><![CDATA[2]]></수량><단가><![CDATA[1500]]></단가></w2:row>
+						<w2:row><상품명><![CDATA[마우스]]></상품명><등급><![CDATA[B]]></등급><지역><![CDATA[부산]]></지역><수량><![CDATA[5]]></수량><단가><![CDATA[30]]></단가></w2:row>
+						<w2:row><상품명><![CDATA[키보드]]></상품명><등급><![CDATA[A]]></등급><지역><![CDATA[대구]]></지역><수량><![CDATA[3]]></수량><단가><![CDATA[80]]></단가></w2:row>
+						<w2:row><상품명><![CDATA[모니터]]></상품명><등급><![CDATA[C]]></등급><지역><![CDATA[서울]]></지역><수량><![CDATA[1]]></수량><단가><![CDATA[300]]></단가></w2:row>
+						<w2:row><상품명><![CDATA[헤드셋]]></상품명><등급><![CDATA[B]]></등급><지역><![CDATA[부산]]></지역><수량><![CDATA[4]]></수량><단가><![CDATA[120]]></단가></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_control">
+					<w2:columnInfo>
+						<w2:column id="product" name="product" dataType="text"></w2:column>
+						<w2:column id="grade" name="grade" dataType="text"></w2:column>
+						<w2:column id="qty" name="qty" dataType="number"></w2:column>
+						<w2:column id="price" name="price" dataType="number"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><grade><![CDATA[A]]></grade><qty><![CDATA[2]]></qty><price><![CDATA[1500]]></price></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><grade><![CDATA[B]]></grade><qty><![CDATA[5]]></qty><price><![CDATA[30]]></price></w2:row>
+						<w2:row><product><![CDATA[키보드]]></product><grade><![CDATA[A]]></grade><qty><![CDATA[3]]></qty><price><![CDATA[80]]></price></w2:row>
+						<w2:row><product><![CDATA[모니터]]></product><grade><![CDATA[C]]></grade><qty><![CDATA[1]]></qty><price><![CDATA[300]]></price></w2:row>
+						<w2:row><product><![CDATA[헤드셋]]></product><grade><![CDATA[B]]></grade><qty><![CDATA[4]]></qty><price><![CDATA[120]]></price></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:linkedDataList bind="dlt_order" id="ldt_order"></w2:linkedDataList>
+				<w2:linkedDataList bind="dlt_control" id="ldt_control"></w2:linkedDataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 필터 적용 후 "이름:행 수|상품명 목록" 출력
+scwin.applyFilter = function (name, ldt, col, cond) {
+	ldt.setCondition("filter", cond);
+	var arr = [];
+	for (var i = 0; i < ldt.getRowCount(); i++) {
+		arr.push(ldt.getCellData(i, col));
+	}
+	scwin.setReturnValue(name + ":" + ldt.getRowCount() + "|" + arr.join(","));
+};
+
+scwin.btn_filterKo_onclick = function () {
+	scwin.applyFilter("ko", ldt_order, "상품명", "(등급 == 'A' || 등급 == 'B') && (수량 > 2 || 단가 > 1000)");
+};
+
+scwin.btn_filterKoArea_onclick = function () {
+	scwin.applyFilter("koArea", ldt_order, "상품명", "(등급 == 'A' || 등급 == 'B') && (지역 == '서울' || 지역 == '부산')");
+};
+
+scwin.btn_filterCol_onclick = function () {
+	scwin.applyFilter("col", ldt_order, "상품명", "(col('등급') == 'A' || col('등급') == 'B') && (col('수량') > 2 || col('단가') > 1000)");
+};
+
+// 노트북 행 수정(rowStatus U) 후 이름·col()·val()·rowStatus() 혼용 조건 (ibx_min=3) — 한글·영문 같은 결과
+// 1702R 실측: 괄호 그룹 결합 조건 안의 rowStatus() 는 한글·영문 모두 수정 행과 일치하지 않음(노트북 제외)
+scwin.btn_filterMix_onclick = function () {
+	dlt_order.undoAll();
+	dlt_control.undoAll();
+	dlt_order.setCellData(0, "단가", 1600);
+	dlt_control.setCellData(0, "price", 1600);
+	scwin.applyFilter("mixKo", ldt_order, "상품명", "(등급 == 'A' || col('등급') == 'B') && (수량 > val('ibx_min') || rowStatus() == 'U')");
+	scwin.applyFilter("mixEn", ldt_control, "product", "(grade == 'A' || col('grade') == 'B') && (qty > val('ibx_min') || rowStatus() == 'U')");
+};
+
+scwin.btn_filterEn_onclick = function () {
+	scwin.applyFilter("en", ldt_control, "product", "(grade == 'A' || grade == 'B') && (qty > 2 || price > 1000)");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1331] 괄호로 묶은 OR 조건 2개를 AND 로 결합한 필터에서 한글 컬럼 ID 를 이름만으로 써도 영문 ID 와 같은 결과&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 필터 버튼 클릭 후 왼쪽(한글 컬럼 ID)·오른쪽(영문 컬럼 ID) 그리드와 리턴 값 확인&lt;br/&gt;[기대] 한글 그룹 조건 4행(노트북·마우스·키보드·헤드셋), 지역 조건 3행(노트북·마우스·헤드셋), col() 형식·영문 대조 4행, 혼용 조건은 한글·영문이 같은 행, 콘솔 ReferenceError 없음"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="한글 컬럼 ID (상품명·등급·지역·수량·단가)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_order" dataList="data:ldt_order" style="width:400px;height:210px;">
+						<w2:header id="" style="">
+							<w2:row id="" style="">
+								<w2:column id="" width="90" inputType="text" value="상품명"></w2:column>
+								<w2:column id="" width="60" inputType="text" value="등급"></w2:column>
+								<w2:column id="" width="70" inputType="text" value="지역"></w2:column>
+								<w2:column id="" width="70" inputType="text" value="수량"></w2:column>
+								<w2:column id="" width="80" inputType="text" value="단가"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="" style="">
+							<w2:row id="" style="">
+								<w2:column id="상품명" width="90" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="등급" width="60" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="지역" width="70" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="수량" width="70" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="단가" width="80" inputType="text" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="영문 컬럼 ID 대조 (product·grade·qty·price)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_control" dataList="data:ldt_control" style="width:330px;height:210px;">
+						<w2:header id="" style="">
+							<w2:row id="" style="">
+								<w2:column id="" width="90" inputType="text" value="product"></w2:column>
+								<w2:column id="" width="60" inputType="text" value="grade"></w2:column>
+								<w2:column id="" width="70" inputType="text" value="qty"></w2:column>
+								<w2:column id="" width="80" inputType="text" value="price"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="" style="">
+							<w2:row id="" style="">
+								<w2:column id="product" width="90" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="grade" width="60" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="qty" width="70" inputType="text" displayMode="label"></w2:column>
+								<w2:column id="price" width="80" inputType="text" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+				<w2:textbox id="" label="혼용 조건 val('ibx_min')" style=""></w2:textbox>
+				<xf:input id="ibx_min" style="width:60px;height:24px;" initValue="3"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_filterKo" label="한글 그룹 조건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filterKo_onclick"></w2:button>
+				<w2:button id="btn_filterKoArea" label="한글 그룹 조건(지역)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filterKoArea_onclick"></w2:button>
+				<w2:button id="btn_filterCol" label="col() 형식" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filterCol_onclick"></w2:button>
+				<w2:button id="btn_filterMix" label="혼용 조건(col·val·rowStatus)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filterMix_onclick"></w2:button>
+				<w2:button id="btn_filterEn" label="영문 대조 조건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_filterEn_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea id="tbx_return" style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

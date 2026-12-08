@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- editor(wAIEditor) 연동 계층 보안 점검: setText 에 넣은 태그 문자열은 텍스트로 표시, 파일 관리자 카테고리명도 텍스트로 표시 / WAEA-919 / 확인 9월정기 1663R -->
+<!-- 첨부: waiEditorSecurity.xml 의 wAIEditor 구성·setText 태그 문자열 호출만 사용(마커 img 는 onerror 페이로드로 변경) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// setText 에 태그 문자열 입력 후 getHTML 출력
+scwin.btn_setText_onclick = function(e) {
+	editor1.setText('<img src="x" onerror="$p.top().scwin.setReturnValue(`XSS 실행`)">');
+	scwin.setReturnValue("getHTML: " + editor1.getHTML());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-919] editor(wAIEditor) setText 에 넣은 태그 문자열과 파일 관리자 카테고리명이 HTML 이 아닌 텍스트로 표시됨&lt;/b&gt;&lt;br/&gt;[확인 방법] ① setText 버튼 클릭(&amp;lt;img src=&quot;x&quot; onerror=&quot;…setReturnValue('XSS 실행')&quot;&amp;gt; 입력) ② 툴바 파일 관리자 버튼 클릭(카테고리명이 태그 문자열인 응답)&lt;br/&gt;[기대] ① 편집 영역에 태그 문자열이 글자 그대로 보이고 이미지가 생기지 않으며 'XSS 실행' 이 출력되지 않음 ② 좌측 카테고리 목록에 태그 문자열이 글자 그대로 보이고 이미지가 생기지 않음"></w2:textbox>
+
+			<w2:editor id="editor1" style="width:900px;height:300px;" menubar="all" language="ko" wAIEditor="true"></w2:editor>
+
+			<w2:button ev:onclick="scwin.btn_setText_onclick" id="btn_setText" label="setText" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;margin-top:8px;"></w2:button>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

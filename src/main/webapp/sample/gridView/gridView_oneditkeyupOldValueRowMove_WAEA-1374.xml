@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView moveKeyEditModeAll="true" 셀 값 수정 후 방향키로 행 이동 시 oneditkeyup oldValue 가 이동한 셀 기준 / WAEA-1374 / 확인 11월정기 1694R -->
+<!-- 첨부: 20261007_gridview_oneditkeyup.xml 의 그리드 구성(1행 빈 값, 2행 abcd) 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1374] gridView 행 이동 시 oneditkeyup oldValue" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[]]></col1></w2:row>
+						<w2:row><col1><![CDATA[abcd]]></col1></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.grd_data_oneditkeyup = function (info) {
+    scwin.setReturnValue("row=" + info.rowIndex + " key=" + info.keyCode + " old=" + info.oldValue + " new=" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1374] 셀 값 수정 후 방향키로 행을 이동하면 oneditkeyup 의 oldValue 가 이동한 셀 값&lt;/b&gt;&lt;br/&gt;[전제] 그리드 moveKeyEditModeAll=&quot;true&quot;, oneditkeyup 발생 시 행·키코드·oldValue·newValue 출력&lt;br/&gt;[확인 방법] 1행 셀 더블클릭 → 123 입력 → ↓ 키 → ↑ 키&lt;br/&gt;[기대] ↓ 키: row=1 old=abcd new=abcd (이전 행 값 12 아님), ↑ 키: row=0 old=123 new=123"></w2:textbox>
+
+			<w2:gridView id="grd_data" dataList="data:dlt_data" style="width:300px;height:90px;" defaultCellHeight="20" moveKeyEditModeAll="true" ev:oneditkeyup="scwin.grd_data_oneditkeyup">
+				<w2:header>
+					<w2:row>
+						<w2:column id="h_col1" width="200" inputType="text" displayMode="label" value="name1"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody>
+					<w2:row>
+						<w2:column id="col1" width="200" inputType="text"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

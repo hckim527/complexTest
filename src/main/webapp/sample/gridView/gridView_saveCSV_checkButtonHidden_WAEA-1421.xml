@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView saveCSV checkButton "0" 이 숨김 Column·columnOrder·saveList·removeColumns·multiRow 에서도 checkbox Column 만 제외 / WAEA-1421 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1421_saveCSV_checkButton_columns.xml 의 그리드 2개(H2·H4 checkbox, multiRow M1·M5 checkbox)와 버튼 조건만 사용, WAEA_1419_followup_checkButton_hidden.xml 의 H1 숨김 절차 반영 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_a" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="c1" name="c1"/>
+						<w2:column dataType="text" id="c2" name="c2"/>
+						<w2:column dataType="text" id="c3" name="c3"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+						<w2:column dataType="text" id="c5" name="c5"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[v1]]></c1><c2><![CDATA[1]]></c2><c3><![CDATA[v3]]></c3><c4><![CDATA[0]]></c4><c5><![CDATA[v5]]></c5></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_m" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="m1" name="m1"/>
+						<w2:column dataType="text" id="m2" name="m2"/>
+						<w2:column dataType="text" id="m3" name="m3"/>
+						<w2:column dataType="text" id="m4" name="m4"/>
+						<w2:column dataType="text" id="m5" name="m5"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><m1><![CDATA[1]]></m1><m2><![CDATA[v2]]></m2><m3><![CDATA[v3]]></m3><m4><![CDATA[v4]]></m4><m5><![CDATA[0]]></m5></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// saveCSV(checkButton "0") 호출 후 파일명을 출력
+scwin.save = function (grid, fileName, options) {
+    options.fileName = fileName;
+    options.checkButton = "0";
+    grid.saveCSV(options);
+    scwin.setReturnValue("saveCSV " + fileName);
+};
+
+scwin.btn_base_onclick = function (e) {
+    scwin.save(grd_a, "cb_base.csv", {});
+};
+
+scwin.btn_order_onclick = function (e) {
+    scwin.save(grd_a, "cb_order.csv", { columnMove: true, columnOrder: "1,0,3,2,4" });
+};
+
+scwin.btn_saveList_onclick = function (e) {
+    scwin.save(grd_a, "cb_saveList.csv", { saveList: ["c2", "c3", "c5"] });
+};
+
+scwin.btn_remove_onclick = function (e) {
+    scwin.save(grd_a, "cb_remove.csv", { removeColumns: "2" });
+};
+
+scwin.btn_hide_onclick = function (e) {
+    grd_a.setColumnVisible("c1", false);
+    scwin.setReturnValue("H1 숨김");
+};
+
+scwin.btn_hidden0_onclick = function (e) {
+    scwin.save(grd_a, "cb_hidden0.csv", {});
+};
+
+scwin.btn_hidden1_onclick = function (e) {
+    scwin.save(grd_a, "cb_hidden1.csv", { hidden: "1" });
+};
+
+scwin.btn_multi_onclick = function (e) {
+    scwin.save(grd_m, "cb_multi.csv", {});
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1421] CSV 다운로드 checkButton &quot;0&quot; 은 숨김 Column·Column 순서·저장 목록·multiRow 와 함께 써도 checkbox Column 만 제외&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 CSV 버튼 클릭 후 다운로드 파일의 헤더·값 확인 (H1 숨김 케이스는 &quot;H1 숨기기&quot; 먼저 클릭)&lt;br/&gt;[기대] 기본 H1;H3;H5, columnOrder 1,0,3,2,4 → H1;H3;H5, saveList c2,c3,c5 → H3;H5, removeColumns &quot;2&quot; → H1;H5, H1 숨김 → H3;H5, H1 숨김 + hidden &quot;1&quot; → H1;H3;H5, multiRow → MH2 / v2 / v4 정상 다운로드"></w2:textbox>
+
+			<w2:textbox id="" label="① H2·H4 checkbox 그리드" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_a" dataList="data:dlt_a" defaultCellHeight="20" scrollByColumn="false" style="width:420px;height:70px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h1" inputType="text" value="H1" width="70" displayMode="label"></w2:column>
+						<w2:column id="h2" inputType="text" value="H2" width="70" displayMode="label"></w2:column>
+						<w2:column id="h3" inputType="text" value="H3" width="70" displayMode="label"></w2:column>
+						<w2:column id="h4" inputType="text" value="H4" width="70" displayMode="label"></w2:column>
+						<w2:column id="h5" inputType="text" value="H5" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="c1" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="checkbox" width="70" trueValue="1" falseValue="0"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="checkbox" width="70" trueValue="1" falseValue="0"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;margin-bottom:8px;">
+				<w2:button ev:onclick="scwin.btn_base_onclick" id="btn_base" label="CSV" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="CSV columnOrder 1,0,3,2,4" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_saveList_onclick" id="btn_saveList" label="CSV saveList c2,c3,c5" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_remove_onclick" id="btn_remove" label="CSV removeColumns &quot;2&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_hide_onclick" id="btn_hide" label="H1 숨기기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hidden0_onclick" id="btn_hidden0" label="CSV (H1 숨김)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hidden1_onclick" id="btn_hidden1" label="CSV (H1 숨김) hidden &quot;1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="" label="② multiRow 그리드 (1행 첫 Column·2행 두 번째 Column 이 checkbox)" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_m" dataList="data:dlt_m" defaultCellHeight="20" scrollByColumn="false" style="width:300px;height:90px;">
+				<w2:header id="header2" style="">
+					<w2:row id="row3" style="">
+						<w2:column id="mh1" inputType="text" value="MH1" width="70" displayMode="label"></w2:column>
+						<w2:column id="mh2" inputType="text" value="MH2" width="70" displayMode="label"></w2:column>
+						<w2:column id="mh3" inputType="text" value="MH3" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2" style="">
+					<w2:row id="row4" style="">
+						<w2:column id="m1" inputType="checkbox" width="70" rowSpan="2" trueValue="1" falseValue="0"></w2:column>
+						<w2:column id="m2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="m3" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+					<w2:row id="row5" style="">
+						<w2:column id="m4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="m5" inputType="checkbox" width="70" trueValue="1" falseValue="0"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_multi_onclick" id="btn_multi" label="CSV multiRow" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

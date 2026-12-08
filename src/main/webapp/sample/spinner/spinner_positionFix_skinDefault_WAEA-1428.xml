@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1428] spinner positionFix=true · skin 미지정 시 입력창·증감 버튼 배치 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1428 (11월정기 1694R): positionFix="true" 에서 skin 을 지정하지 않으면 입력창 미표시·증감 버튼 페이지 기준 배치,
+// spinnerClass="type2" 만 지정하면 입력창이 버튼과 겹치던 현상 수정 확인
+
+// 배치 확인: spinner 별 입력창 표시·증감 버튼이 spinner 안쪽인지·입력창에 설정된 너비·값 출력
+scwin.btn_check_onclick = function (e) {
+    var ids = ["spn_fix", "spn_fixRel", "spn_fixType1", "spn_class2", "spn_type2"];
+    for (var i = 0; i < ids.length; i++) {
+        var comp = $p.getComponentById(ids[i]);
+        var root = comp.render.getBoundingClientRect();
+        var inp = document.getElementById(comp.id + "___input");
+        var inside = true;
+        var btns = [document.getElementById(comp.id + "_upButton"), document.getElementById(comp.id + "_downButton")];
+        for (var j = 0; j < btns.length; j++) {
+            var br = btns[j] ? btns[j].getBoundingClientRect() : null;
+            if (!br || br.width === 0 || br.left < root.left - 1 || br.right > root.right + 1 || br.top < root.top - 1 || br.bottom > root.bottom + 1) {
+                inside = false;
+            }
+        }
+        scwin.setReturnValue(ids[i] + " 입력창=" + (inp && inp.offsetWidth > 0 && inp.offsetHeight > 0 ? "표시" : "없음")
+            + " 버튼=" + (inside ? "안쪽" : "밖") + " 입력창너비=" + (inp ? inp.style.width : "") + " 값=" + comp.getValue());
+    }
+};
+
+// 리턴 값 초기화 (clear)
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+		<style type="text/css"><![CDATA[
+/* complexTest base.css 의 .w2spinner type1 입력창 width:100% !important 가 positionFix 배치(입력창 + 오른쪽 버튼 영역 한 줄)를 덮으므로 되돌림 */
+.w2spinner.w2spinner_pos_fix_alignment.w2_horizon.type1 .w2input {width:calc(100% - 30px) !important;padding:0 8px;}
+]]></style>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1428] positionFix=&quot;true&quot; 에서 skin 을 지정하지 않은 spinner 의 입력창 표시·증감 버튼 배치&lt;/b&gt;&lt;br/&gt;[확인 방법] [배치 확인] 클릭 → 각 spinner 의 ▲▼ 버튼 클릭 → [배치 확인] 클릭&lt;br/&gt;[기대] 모든 spinner 의 입력창이 보이고 ▲▼ 버튼이 spinner 안쪽에 입력창과 겹치지 않게 배치, 버튼 클릭으로 값 증감, 스크립트 오류 없음. skin 미지정은 type1(spinnerClass=&quot;type2&quot; 만 지정하면 type2)과 같은 모양"></w2:textbox>
+
+			<xf:group id="" style="display:flex;flex-direction:column;gap:8px;">
+				<w2:textbox id="" label="① positionFix=true, skin 미지정" style="font-size:13px;"></w2:textbox>
+				<xf:group id="" style="height:40px;"><w2:spinner id="spn_fix" initValue="10" positionFix="true" style="width:150px;height:30px;"></w2:spinner></xf:group>
+				<w2:textbox id="" label="② positionFix=true, skin 미지정, position:relative" style="font-size:13px;"></w2:textbox>
+				<xf:group id="" style="height:40px;"><w2:spinner id="spn_fixRel" initValue="10" positionFix="true" style="position:relative;width:150px;height:30px;"></w2:spinner></xf:group>
+				<w2:textbox id="" label="③ (대조) positionFix=true, skin=type1 명시" style="font-size:13px;"></w2:textbox>
+				<xf:group id="" style="height:40px;"><w2:spinner id="spn_fixType1" initValue="10" positionFix="true" skin="type1" style="width:150px;height:30px;"></w2:spinner></xf:group>
+				<w2:textbox id="" label="④ spinnerClass=type2 만 지정(skin 미지정), position:relative" style="font-size:13px;"></w2:textbox>
+				<xf:group id="" style="height:40px;"><w2:spinner id="spn_class2" initValue="10" spinnerClass="type2" style="position:relative;width:150px;height:30px;"></w2:spinner></xf:group>
+				<w2:textbox id="" label="⑤ (대조) skin=type2 명시, position:relative" style="font-size:13px;"></w2:textbox>
+				<xf:group id="" style="height:40px;"><w2:spinner id="spn_type2" initValue="10" skin="type2" style="position:relative;width:150px;height:30px;"></w2:spinner></xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="배치 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1435(11월정기 1694R): gridViewAsync saveCSV 가 다운로드되지 않고 처리 중 표시가 남던 결함 수정 확인 — 기본·removeColumns "1"·header "0"·숨김 Column 을 같은 데이터의 gridView saveCSV 와 비교, saveCSVFile 하위호환 -->
+	<!-- 첨부: WAEA_1423_followup_gridViewAsync_saveCSV.xml(갱신본)의 grid 구성·데이터만 사용 -->
+	<head meta_screenName="[WAEA-1435] gridViewAsync saveCSV 다운로드" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataListAsync baseNode="list" repeatNode="map" id="dlt_a">
+					<w2:columnInfo>
+						<w2:column id="time" name="시간" dataType="text"></w2:column>
+						<w2:column id="price" name="체결가" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_v">
+					<w2:columnInfo>
+						<w2:column id="time" name="시간" dataType="text"></w2:column>
+						<w2:column id="price" name="체결가" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.rows = [
+    { time: "t1", price: "p1", qty: "q1" },
+    { time: "t2", price: "p2", qty: "q2" },
+    { time: "t3", price: "p3", qty: "q3" }
+];
+
+scwin.onpageload = async function () {
+    dlt_v.setJSON(scwin.rows);
+    await dlt_a.setJSON(scwin.rows);
+    scwin.setReturnValue("준비 완료");
+};
+
+// grid 에 saveCSV 실행 후 호출 내용(grid 이름·옵션) 출력
+scwin.saveCSV = function (grid, opt) {
+    var text = (grid === grd_a ? "gridViewAsync" : "gridView") + " saveCSV " + JSON.stringify(opt);
+    grid.saveCSV(opt);
+    scwin.setReturnValue(text);
+};
+
+scwin.btn_asyncCSV_onclick = function (e) {
+    scwin.saveCSV(grd_a, { fileName: "async.csv" });
+};
+
+scwin.btn_gridCSV_onclick = function (e) {
+    scwin.saveCSV(grd_v, { fileName: "grid.csv" });
+};
+
+scwin.btn_asyncRemove_onclick = function (e) {
+    scwin.saveCSV(grd_a, { fileName: "async_remove.csv", removeColumns: "1" });
+};
+
+scwin.btn_gridRemove_onclick = function (e) {
+    scwin.saveCSV(grd_v, { fileName: "grid_remove.csv", removeColumns: "1" });
+};
+
+scwin.btn_asyncHeader0_onclick = function (e) {
+    scwin.saveCSV(grd_a, { fileName: "async_header0.csv", header: "0" });
+};
+
+scwin.btn_gridHeader0_onclick = function (e) {
+    scwin.saveCSV(grd_v, { fileName: "grid_header0.csv", header: "0" });
+};
+
+scwin.btn_asyncCSVFile_onclick = function (e) {
+    grd_a.saveCSVFile("asyncFile.csv");
+    scwin.setReturnValue("gridViewAsync saveCSVFile asyncFile.csv");
+};
+
+scwin.btn_hide_onclick = function (e) {
+    grd_a.setColumnVisible("price", false);
+    grd_v.setColumnVisible("price", false);
+    scwin.setReturnValue("체결가 숨김");
+};
+
+// 리턴 값 초기화(케이스 사이)
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1435] gridViewAsync saveCSV 호출 시 CSV 가 다운로드되지 않고 처리 중 표시가 남음&lt;/b&gt;&lt;br/&gt;[확인 방법] gridViewAsync 버튼과 gridView (비교) 버튼을 차례로 클릭해 CSV 비교 → saveCSVFile (비교) 클릭 → 체결가 숨기기(두 grid) 후 두 saveCSV() 다시 클릭&lt;br/&gt;[기대] 모든 버튼에서 CSV 가 다운로드되고 처리 중 표시가 사라짐, 두 grid CSV 내용 동일(기본 시간;체결가;수량+3행, removeColumns &quot;1&quot;·숨김 시 시간;수량, header &quot;0&quot; 은 t1;p1;q1 부터), saveCSVFile 은 기존과 같이 t1,p1,q1 …"></w2:textbox>
+
+			<w2:textbox label="gridViewAsync (dataListAsync)" style="height:24px;"></w2:textbox>
+			<w2:gridViewAsync id="grd_a" dataList="data:dlt_a" defaultCellHeight="20" style="width:260px;height:110px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="ah1" inputType="text" value="시간" width="70"></w2:column>
+						<w2:column id="ah2" inputType="text" value="체결가" width="70"></w2:column>
+						<w2:column id="ah3" inputType="text" value="수량" width="70"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="time" inputType="text" width="70"></w2:column>
+						<w2:column id="price" inputType="text" width="70"></w2:column>
+						<w2:column id="qty" inputType="text" width="70"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridViewAsync>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_asyncCSV" label="gridViewAsync saveCSV()" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_asyncCSV_onclick"></w2:button>
+				<w2:button id="btn_asyncRemove" label="saveCSV removeColumns &quot;1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_asyncRemove_onclick"></w2:button>
+				<w2:button id="btn_asyncHeader0" label="async saveCSV header &quot;0&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_asyncHeader0_onclick"></w2:button>
+				<w2:button id="btn_asyncCSVFile" label="saveCSVFile (비교)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_asyncCSVFile_onclick"></w2:button>
+			</xf:group>
+
+			<w2:textbox label="gridView (비교, 같은 데이터)" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:gridView id="grd_v" dataList="data:dlt_v" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" style="width:260px;height:110px;">
+				<w2:header id="header2" style="">
+					<w2:row id="row3" style="">
+						<w2:column id="vh1" inputType="text" value="시간" width="70" displayMode="label"></w2:column>
+						<w2:column id="vh2" inputType="text" value="체결가" width="70" displayMode="label"></w2:column>
+						<w2:column id="vh3" inputType="text" value="수량" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2" style="">
+					<w2:row id="row4" style="">
+						<w2:column id="time" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="price" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="qty" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_gridCSV" label="gridView saveCSV (비교)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_gridCSV_onclick"></w2:button>
+				<w2:button id="btn_gridRemove" label="gridView removeColumns &quot;1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_gridRemove_onclick"></w2:button>
+				<w2:button id="btn_gridHeader0" label="gridView header &quot;0&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_gridHeader0_onclick"></w2:button>
+				<w2:button id="btn_hide" label="체결가 숨기기(두 grid)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_hide_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

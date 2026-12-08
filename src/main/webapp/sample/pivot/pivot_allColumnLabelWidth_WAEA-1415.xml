@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pivot autoFit="allColumn"+noColumnMove="true" 행 레이블 열 폭 변경 시 데이터·합계 열이 고르게 줄고 표가 영역을 넘지 않음 / WAEA-1415 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1415_pivot_allColumn_axisLabelWidth.xml 의 합계 없음 col·both col pivot 구성과 열 폭 측정만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1415] pivot allColumn 레이블 열 폭 변경" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_pivot" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="cat1" name="cat1"/>
+						<w2:column dataType="text" id="cat2" name="cat2"/>
+						<w2:column dataType="number" id="val1" name="val1"/>
+						<w2:column dataType="number" id="val2" name="val2"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><cat1><![CDATA[서울]]></cat1><cat2><![CDATA[제조]]></cat2><val1><![CDATA[10]]></val1><val2><![CDATA[1]]></val2></w2:row>
+						<w2:row><cat1><![CDATA[서울]]></cat1><cat2><![CDATA[서비스]]></cat2><val1><![CDATA[11]]></val1><val2><![CDATA[2]]></val2></w2:row>
+						<w2:row><cat1><![CDATA[서울]]></cat1><cat2><![CDATA[유통]]></cat2><val1><![CDATA[12]]></val1><val2><![CDATA[3]]></val2></w2:row>
+						<w2:row><cat1><![CDATA[부산]]></cat1><cat2><![CDATA[제조]]></cat2><val1><![CDATA[20]]></val1><val2><![CDATA[2]]></val2></w2:row>
+						<w2:row><cat1><![CDATA[부산]]></cat1><cat2><![CDATA[서비스]]></cat2><val1><![CDATA[21]]></val1><val2><![CDATA[3]]></val2></w2:row>
+						<w2:row><cat1><![CDATA[부산]]></cat1><cat2><![CDATA[유통]]></cat2><val1><![CDATA[22]]></val1><val2><![CDATA[4]]></val2></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// pivot 열 폭 측정 : 레이블 열 폭, 데이터·합계 열 폭 목록, 표 폭, 표시 영역 폭, 열 폭 정보 비정상(NaN) 여부
+scwin.measure = function (pid) {
+    var c = $p.getComponentById(pid);
+    var w = function (i) { return parseInt(document.getElementById(c.id + "_col" + i).style.width, 10) || 0; };
+    var opt = c.options, pd = c.pivotData;
+    var sumN = (opt.showGrandTotal && opt.grandTotalDisplayType != "horizontal") ? (pd.valuesAxis == "col" ? pd.valAttrs.length : 1) : 0;
+    var labelW = 0, cols = [], total = 0, bad = false;
+    for (var i = 0; i < c.fixedCellX; i++) { labelW += w(i); }
+    for (var j = 0; j < pd.colKeys.length + sumN; j++) { cols.push(w(c.fixedCellX + j)); total += cols[j]; }
+    for (var k in c.colWidthInfo) { if (k != "length" && (c.colWidthInfo[k] === null || isNaN(c.colWidthInfo[k]))) { bad = true; } }
+    var areaW = Math.floor(document.getElementById(c.id + "_container_content").getBoundingClientRect().width);
+    return pid + " 레이블=" + labelW + " 열=" + cols.join(",") + " 표=" + (labelW + total) + " 영역=" + areaW + " NaN=" + (bad ? "있음" : "없음");
+};
+
+// 두 pivot 의 열 폭 출력
+scwin.btn_measure_onclick = function (e) {
+    scwin.setReturnValue(scwin.measure("pv_off"));
+    scwin.setReturnValue(scwin.measure("pv_both"));
+};
+
+// 리턴 값 초기화(clear)
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1415] autoFit=allColumn pivot 에서 행 레이블(지역) 열 폭을 바꾸면 나머지 열이 고르게 줄고 표가 영역을 넘지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] [열 폭 확인] 클릭 → 각 pivot 의 '지역' 레이블 오른쪽 경계를 마우스로 오른쪽으로 끌어 넓힘 → [열 폭 확인] 클릭&lt;br/&gt;[기대] 넓힌 만큼 데이터 열과 합계 열(금액·건수)이 모두 고르게 줄어듦, 표 폭이 바뀌지 않고 표시 영역 폭을 넘지 않음(가로 스크롤 없음), NaN 없음"></w2:textbox>
+
+			<w2:textbox id="" label="합계 없음(기본값) / 값 열 방향(col), 너비 600px" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:pivot id="pv_off" dataList="dlt_pivot" style="position:relative;width:600px;height:220px;" aggregatorName="Sum" rows="cat1" cols="cat2" vals="val1,val2"
+				valuesAxis="col" renderMode="compact" grandTotalName="합계" autoFit="allColumn" noColumnMove="true">
+				<w2:fieldInfo>
+					<w2:field id="cat1" name="지역" dataType="text"></w2:field>
+					<w2:field id="cat2" name="업종" dataType="text"></w2:field>
+					<w2:field id="val1" name="금액" dataType="number"></w2:field>
+					<w2:field id="val2" name="건수" dataType="number"></w2:field>
+				</w2:fieldInfo>
+			</w2:pivot>
+
+			<w2:textbox id="" label="합계 사용(showGrandTotal, both) / 값 열 방향(col) — 합계 열 2개(금액·건수), 너비 700px" style="font-weight:bold;margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<w2:pivot id="pv_both" dataList="dlt_pivot" style="position:relative;width:700px;height:220px;" aggregatorName="Sum" rows="cat1" cols="cat2" vals="val1,val2"
+				valuesAxis="col" renderMode="compact" grandTotalName="합계" autoFit="allColumn" noColumnMove="true" showGrandTotal="true" grandTotalDisplayType="both">
+				<w2:fieldInfo>
+					<w2:field id="cat1" name="지역" dataType="text"></w2:field>
+					<w2:field id="cat2" name="업종" dataType="text"></w2:field>
+					<w2:field id="val1" name="금액" dataType="number"></w2:field>
+					<w2:field id="val2" name="건수" dataType="number"></w2:field>
+				</w2:fieldInfo>
+			</w2:pivot>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_measure_onclick" id="btn_measure" label="열 폭 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

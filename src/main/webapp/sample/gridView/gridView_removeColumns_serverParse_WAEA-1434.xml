@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1434] removeColumns 공백·문자·범위 초과 항목 서버 해석 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="11월정기 1694R 요건 자동화(WAEA-1434)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_d" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="time" name="시간" dataType="text"></w2:column>
+						<w2:column id="price" name="체결가" dataType="text"></w2:column>
+						<w2:column id="exchange" name="거래소" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataListAsync baseNode="list" repeatNode="map" id="dlt_a">
+					<w2:columnInfo>
+						<w2:column id="time" name="시간" dataType="text"></w2:column>
+						<w2:column id="price" name="체결가" dataType="text"></w2:column>
+						<w2:column id="exchange" name="거래소" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataListAsync>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1434 (11월정기 1694R): 서버 엑셀·CSV 다운로드의 removeColumns 해석 — 공백·문자·음수·범위 초과 항목 무시, 역순·중복 정리
+// 첨부: WAEA_1423_followup_server_removeColumns.xml(갱신본)의 gridViewAsync·dataList·gridView 구성과 버튼 API 만 사용
+// Column: 0 시간 · 1 체결가 · 2 거래소 · 3 수량
+
+scwin.rows = [
+    { time: "t1", price: "p1", exchange: "KRX", qty: "q1" },
+    { time: "t2", price: "p2", exchange: "NXT", qty: "q2" },
+    { time: "t3", price: "p3", exchange: "KRX", qty: "q3" }
+];
+
+scwin.onpageload = async function () {
+    await dlt_a.setJSON(scwin.rows); // dataListAsync 를 먼저 채운 뒤 gridView 표시(스크립트는 gridView 표시 대기)
+    dlt_d.setJSON(scwin.rows);
+    grd_v.setColumnStyle("exchange", "background-color", "#FFFF00");
+    grd_v.setCellStyle(0, "qty", "background-color", "#00FF00");
+};
+
+scwin.download = function (api, fn) {
+    var removeColumns = ibx_removeCols.getValue();
+    scwin.setReturnValue(api + " removeColumns=\"" + removeColumns + "\"");
+    fn(removeColumns);
+};
+
+scwin.btn_asyncCsv_onclick = function (e) {
+    scwin.download("gridViewAsync saveCSVFile", function (rc) {
+        grd_a.saveCSVFile("WAEA_1434_async.csv", ";", "1", "0", "1", "1", "1", "", rc);
+    });
+};
+
+scwin.btn_dlExcel_onclick = function (e) {
+    scwin.download("multipleDataListDownload", function (rc) {
+        WebSquare.util.multipleDataListDownload({
+            common: { fileName: "WAEA_1434_dataList.xlsx" },
+            excelInfo: [{ dataListId: dlt_d.id, sheetName: "sheet1", removeColumns: rc }]
+        });
+    });
+};
+
+scwin.btn_dlFold_onclick = function (e) {
+    scwin.download("multipleDataListDownload foldColumns=\"2\"", function (rc) {
+        WebSquare.util.multipleDataListDownload({
+            common: { fileName: "WAEA_1434_dataList_fold.xlsx" },
+            excelInfo: [{ dataListId: dlt_d.id, sheetName: "sheet1", removeColumns: rc, foldColumns: "2" }]
+        });
+    });
+};
+
+scwin.btn_gridCsv_onclick = function (e) {
+    scwin.download("gridView saveCSV", function (rc) {
+        grd_v.saveCSV({ fileName: "WAEA_1434_grid.csv", removeColumns: rc });
+    });
+};
+
+scwin.btn_gridExcel_onclick = function (e) {
+    scwin.download("gridView advancedExcelDownload", function (rc) {
+        grd_v.advancedExcelDownload({ fileName: "WAEA_1434_grid.xlsx", removeColumns: rc });
+    });
+};
+
+scwin.btn_gridStyle_onclick = function (e) {
+    scwin.download("gridView advancedExcelDownload useStyle", function (rc) {
+        grd_v.advancedExcelDownload({ fileName: "WAEA_1434_grid_style.xlsx", removeColumns: rc, useStyle: "true" });
+    });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1434] removeColumns 에 공백·문자·범위 초과 항목이 있어도 지정한 Column 만 제외됨(gridViewAsync·dataList·gridView 서버 다운로드)&lt;/b&gt;&lt;br/&gt;[확인 방법] removeColumns 입력 → 다운로드 버튼 클릭 → 다운로드 파일의 Column 확인 (Column: 0 시간 · 1 체결가 · 2 거래소 · 3 수량)&lt;br/&gt;[기대] 공백·문자·음수·범위 초과 항목은 무시하고 역순·중복도 지정한 Column 만 제외 (&quot;1, 3&quot; → 시간;거래소 / &quot; ,1&quot;·&quot;1,abc&quot;·&quot;1,1&quot;·&quot;-1,1&quot;·&quot;2147483648,1&quot; → 시간·거래소·수량 / &quot;3,1&quot; → 시간·거래소, foldColumns 2 면 거래소 열 숨김 / 스타일 엑셀은 거래소 열 노랑·1행 수량 셀 초록 유지)"></w2:textbox>
+
+			<w2:textbox id="" label="gridViewAsync" style="font-weight:bold;"></w2:textbox>
+			<w2:gridViewAsync id="grd_a" dataList="data:dlt_a" defaultCellHeight="20" style="width:320px;height:110px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="ah1" inputType="text" value="시간" width="70"></w2:column>
+						<w2:column id="ah2" inputType="text" value="체결가" width="70"></w2:column>
+						<w2:column id="ah3" inputType="text" value="거래소" width="70"></w2:column>
+						<w2:column id="ah4" inputType="text" value="수량" width="70"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="time" inputType="text" width="70"></w2:column>
+						<w2:column id="price" inputType="text" width="70"></w2:column>
+						<w2:column id="exchange" inputType="text" width="70"></w2:column>
+						<w2:column id="qty" inputType="text" width="70"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridViewAsync>
+
+			<w2:textbox id="" label="gridView (dataList dlt_d, 거래소 열 노랑·1행 수량 셀 초록)" style="font-weight:bold;margin-top:8px;"></w2:textbox>
+			<w2:gridView id="grd_v" dataList="data:dlt_d" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:320px;height:110px;">
+				<w2:header id="header2" style="">
+					<w2:row id="row3" style="">
+						<w2:column id="vh1" inputType="text" value="시간" width="70" displayMode="label"></w2:column>
+						<w2:column id="vh2" inputType="text" value="체결가" width="70" displayMode="label"></w2:column>
+						<w2:column id="vh3" inputType="text" value="거래소" width="70" displayMode="label"></w2:column>
+						<w2:column id="vh4" inputType="text" value="수량" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2" style="">
+					<w2:row id="row4" style="">
+						<w2:column id="time" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="price" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="exchange" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="qty" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+				<w2:textbox id="" label="removeColumns" style="width:110px;"></w2:textbox>
+				<xf:input id="ibx_removeCols" style="width:150px;height:30px;"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_asyncCsv_onclick" id="btn_asyncCsv" label="gridViewAsync saveCSVFile" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_dlExcel_onclick" id="btn_dlExcel" label="dataList 엑셀" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_dlFold_onclick" id="btn_dlFold" label="dataList 엑셀 + fold 2" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_gridCsv_onclick" id="btn_gridCsv" label="gridView saveCSV" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_gridExcel_onclick" id="btn_gridExcel" label="gridView 엑셀" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_gridStyle_onclick" id="btn_gridStyle" label="gridView useStyle 엑셀" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

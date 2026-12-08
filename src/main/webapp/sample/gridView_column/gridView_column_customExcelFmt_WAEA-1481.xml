@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView column customExcelFormatter : advancedExcelDownload 시 Excel 실제 셀 값만 마스킹(화면·DataList 원본 유지) / WAEA-1481 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1481.xml 의 마스킹 함수(이름·주민등록번호·사업자등록번호)·excelFormatter 대조 컬럼 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="name" name="이름"/>
+						<w2:column dataType="text" id="ssn" name="주민등록번호"/>
+						<w2:column dataType="text" id="biz" name="사업자등록번호"/>
+						<w2:column dataType="number" id="amount" name="금액"/>
+						<w2:column dataType="text" id="memo" name="비고"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_data.setJSON([
+		{ name: "홍길동", ssn: "900101-1234567", biz: "123-45-67890", amount: 1234.5, memo: "원본" },
+		{ name: "김가나", ssn: "851231-2345678", biz: "987-65-43210", amount: 2000, memo: "비고2" },
+		{ name: "", ssn: "", biz: "", amount: 0, memo: "" }
+	]);
+	scwin.original = JSON.stringify(dlt_data.getAllJSON());
+};
+
+// 이름 : 첫 글자 외 * (Row 0 호출 인자·this 가 그리드인지 출력)
+scwin.maskName = function(data, rowIndex, colIndex, colId) {
+	if (rowIndex === 0) {
+		scwin.setReturnValue("maskName " + [data, rowIndex, colIndex, colId, this === grd_mask].join(","));
+	}
+	var value = data == null ? "" : String(data);
+	return value.length < 2 ? value : value.charAt(0) + new Array(value.length).join("*");
+};
+
+// 주민등록번호 : 뒤 7자리 * 마스킹
+scwin.maskSsn = function(data) {
+	return data ? String(data).replace(/^([0-9]{6}-)[0-9]{7}$/, "$1*******") : "";
+};
+
+// 사업자등록번호 : 가운데·뒤 자리 *
+scwin.maskBiz = function(data) {
+	return data ? String(data).replace(/^([0-9]{3})-[0-9]{2}-[0-9]{5}$/, "$1-**-*****") : "";
+};
+
+// 기존 excelFormatter(colId) : 표시 서식 반환
+scwin.legacyFormat = function(colId) {
+	return "#,##0.00";
+};
+
+scwin.download = function(type) {
+	grd_mask.advancedExcelDownload({ fileName: "WAEA-1481_type" + type + ".xlsx", type: type, showProcess: false });
+};
+
+scwin.btn_type0_onclick = function(e) {
+	scwin.download(0);
+};
+
+scwin.btn_type1_onclick = function(e) {
+	scwin.download(1);
+};
+
+// DataList 원본 유지 여부
+scwin.btn_original_onclick = function(e) {
+	scwin.setReturnValue("DataList 원본 유지 " + (scwin.original === JSON.stringify(dlt_data.getAllJSON())));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1481] gridView column customExcelFormatter 지정 시 Excel 다운로드 파일의 실제 셀 값만 마스킹되고 화면·DataList 원본은 유지되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [type 0 다운로드]·[type 1 다운로드] 후 파일의 셀 값 확인, [DataList 원본 확인]&lt;br/&gt;[기대] 이름 홍**·주민등록번호 900101-*******·사업자등록번호 123-**-***** 텍스트 값, 빈 값은 빈 셀, 금액(excelFormatter)·비고(미지정)는 기존대로, 함수 인자는 (data, rowIndex, colIndex, colId)·this 는 그리드, 화면·DataList 원본 그대로"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="이름·주민등록번호·사업자등록번호 = customExcelFormatter, 금액 = excelFormatter(#,##0.00) 대조, 비고 = 미지정 대조" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_data" defaultCellHeight="30" id="grd_mask" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" style="width:720px;height:140px;">
+				<w2:header id="header"><w2:row id="hrow">
+					<w2:column id="h_name" inputType="text" value="이름" width="120"/>
+					<w2:column id="h_ssn" inputType="text" value="주민등록번호" width="160"/>
+					<w2:column id="h_biz" inputType="text" value="사업자등록번호" width="160"/>
+					<w2:column id="h_amount" inputType="text" value="금액" width="120"/>
+					<w2:column id="h_memo" inputType="text" value="비고" width="120"/>
+				</w2:row></w2:header>
+				<w2:gBody id="body"><w2:row id="brow">
+					<w2:column customExcelFormatter="scwin.maskName" id="name" inputType="text" width="120"/>
+					<w2:column customExcelFormatter="scwin.maskSsn" id="ssn" inputType="text" width="160"/>
+					<w2:column customExcelFormatter="scwin.maskBiz" id="biz" inputType="text" width="160"/>
+					<w2:column dataType="number" excelCellType="number" excelFormatter="scwin.legacyFormat" id="amount" inputType="text" width="120"/>
+					<w2:column id="memo" inputType="text" width="120"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_type0_onclick" id="btn_type0" label="type 0 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_type1_onclick" id="btn_type1" label="type 1 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_original_onclick" id="btn_original" label="DataList 원본 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

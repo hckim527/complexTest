@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1492(11월정기 1694R): EXC 컴포넌트를 같은 id 로 두 번 쓰면 일반 컴포넌트와 같이 id 중복 알림이 뜨고 두 컴포넌트 모두 그려짐 -->
+	<!-- 첨부 WAEA-1492.xml·KB_Edit.xml·KB_Text.xml 은 input/textbox 상속 EXC 축소판(common_link sub1·sub2)으로 대체 -->
+	<head meta_screenName="[WAEA-1492] EXC 컴포넌트 id 중복 알림" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<w2:exc src="/sample/common_link/etc_exc_duplicateId_WAEA-1492_sub1.xml" as="exc1492Input"></w2:exc>
+		<w2:exc src="/sample/common_link/etc_exc_duplicateId_WAEA-1492_sub2.xml" as="exc1492Text"></w2:exc>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.WF_SRC = "/sample/common_link/etc_exc_duplicateId_WAEA-1492_sub3.xml";
+
+scwin.onpageload = function () {
+};
+
+// 같은 DOM id 를 가진 요소 수
+scwin.count = function (id) {
+    return document.querySelectorAll('[id="' + id + '"]').length;
+};
+
+// generator 3회 추가
+scwin.btn_gen_onclick = function (e) {
+    for (var i = 0; i < 3; i++) {
+        gen_exc.insertChild();
+    }
+    var n = document.querySelectorAll('[id^="mf_gen_exc_"][id$="_ipt_gen"]').length;
+    scwin.setReturnValue("generator EXC " + n + "개");
+};
+
+// wframe 같은 화면 3회 다시 로드
+scwin.btn_wframe_onclick = async function (e) {
+    for (var i = 0; i < 3; i++) {
+        await wfm_exc.setSrc(scwin.WF_SRC);
+    }
+    scwin.setReturnValue("wframe EXC " + scwin.count("mf_wfm_exc_ipt_wf") + "개");
+};
+
+// 이미 있는 id(ipt_one)·새 id(ipt_new, 대조)로 EXC 동적 생성
+scwin.btn_dynamic_onclick = function (e) {
+    ["ipt_one", "ipt_new"].forEach(function (id) {
+        try {
+            $p.dynamicCreate(id, "exc1492Input", { style: "width:144px;height:21px;" }, grp_one);
+        } catch (err) {
+            scwin.setReturnValue("동적 생성 오류 " + err.message);
+        }
+    });
+    scwin.setReturnValue("동적 생성 후 ipt_one " + scwin.count("mf_ipt_one") + "개, ipt_new " + scwin.count("mf_ipt_new") + "개");
+};
+
+// 같은 id 컴포넌트 DOM 수 확인
+scwin.btn_check_onclick = function (e) {
+    var tbx = document.querySelectorAll('[id="mf_tbx_dup"]');
+    var labels = [];
+    tbx.forEach(function (el) { labels.push(el.textContent.trim()); });
+    scwin.setReturnValue("EXC textbox " + tbx.length + "개 " + labels.join(","));
+    scwin.setReturnValue("EXC input " + scwin.count("mf_ipt_dup") + "개");
+    scwin.setReturnValue("일반 input " + scwin.count("mf_ipt_normal") + "개");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1492] EXC 컴포넌트를 같은 id 로 쓰면 일반 컴포넌트와 같이 id 중복 알림이 뜨고 둘 다 그려짐&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면 열 때 알림 확인 → 중복 확인 → generator 3회 추가 → wframe 3회 다시 로드 → 같은 id 동적 생성&lt;br/&gt;[기대] 화면 열 때 EXC textbox·EXC input·일반 input 마다 id 중복 알림, 같은 id 컴포넌트 2개씩 표시(xxx,yyy), generator·wframe 반복 생성은 알림 없음, 이미 있는 id 동적 생성은 생성되지 않음(1개 유지)·새 id 는 생성·알림 없음"></w2:textbox>
+
+			<w2:textbox label="EXC textbox 같은 id(tbx_dup) 2개" style="height:24px;"></w2:textbox>
+			<xf:group style="display:flex;gap:8px;">
+				<w2:exc1492Text id="tbx_dup" label="xxx" style="width:150px;height:23px;border:1px solid #C4CDD5;"></w2:exc1492Text>
+				<w2:exc1492Text id="tbx_dup" label="yyy" style="width:150px;height:23px;border:1px solid #C4CDD5;"></w2:exc1492Text>
+			</xf:group>
+			<w2:textbox label="EXC input 같은 id(ipt_dup) 2개" style="height:24px;margin-top:8px;"></w2:textbox>
+			<xf:group style="display:flex;gap:8px;">
+				<w2:exc1492Input id="ipt_dup" style="width:144px;height:21px;"></w2:exc1492Input>
+				<w2:exc1492Input id="ipt_dup" style="width:144px;height:21px;"></w2:exc1492Input>
+			</xf:group>
+			<w2:textbox label="대조: 일반 input 같은 id(ipt_normal) 2개" style="height:24px;margin-top:8px;"></w2:textbox>
+			<xf:group style="display:flex;gap:8px;">
+				<xf:input id="ipt_normal" style="width:144px;height:21px;"></xf:input>
+				<xf:input id="ipt_normal" style="width:144px;height:21px;"></xf:input>
+			</xf:group>
+			<w2:textbox label="EXC input 1개(ipt_one, 같은 id 동적 생성 대상, 새 id ipt_new 는 대조)" style="height:24px;margin-top:8px;"></w2:textbox>
+			<xf:group id="grp_one" style="display:flex;gap:8px;">
+				<w2:exc1492Input id="ipt_one" style="width:144px;height:21px;"></w2:exc1492Input>
+			</xf:group>
+			<w2:textbox label="generator 반복부 EXC" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:generator id="gen_exc" style="display:flex;gap:8px;min-height:21px;">
+				<w2:exc1492Input id="ipt_gen" style="width:144px;height:21px;"></w2:exc1492Input>
+			</w2:generator>
+			<w2:textbox label="wframe 안 EXC" style="height:24px;margin-top:8px;"></w2:textbox>
+			<w2:wframe id="wfm_exc" src="/sample/common_link/etc_exc_duplicateId_WAEA-1492_sub3.xml" style="width:400px;height:30px;"></w2:wframe>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_check" label="중복 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_check_onclick"></w2:button>
+				<w2:button id="btn_gen" label="generator 3회 추가" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_gen_onclick"></w2:button>
+				<w2:button id="btn_wframe" label="wframe 3회 다시 로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_wframe_onclick"></w2:button>
+				<w2:button id="btn_dynamic" label="같은 id 동적 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_dynamic_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

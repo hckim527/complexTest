@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- editor editorResourcePath 선행 슬래시 2개 이상·슬래시만 입력 시 정규화(선행 슬래시 모두 제거, 빈 값이면 기본 버전 경로) / WESD-1964 / 확인 9월정기 1663R -->
+<!-- 리소스는 페이지당 1회만 로딩되므로 버튼 1개 = 페이지 1회(다른 경로 확인은 새로 고침 후) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// editorResourcePath 를 지정해 editor 생성
+scwin.createEditor = function(resourcePath) {
+	scwin.resourcePath = resourcePath;
+	$p.dynamicCreate("edt_dyn", "editor", { id: "edt_dyn", editorResourcePath: resourcePath, style: "width:600px;height:200px;", "ev:onload": "scwin.edt_dyn_onload" }, grp_editor);
+};
+
+// 에디터 로딩 완료: 지정 경로와 실제 리소스 로딩 경로 출력
+scwin.edt_dyn_onload = function() {
+	scwin.setReturnValue("경로=" + scwin.resourcePath + " 로딩 경로=" + window.CKEDITOR_BASEPATH);
+};
+
+scwin.btn_slash2_onclick = function(e) {
+	scwin.createEditor("//externalJS/editor5.44");
+};
+
+scwin.btn_slash3_onclick = function(e) {
+	scwin.createEditor("///externalJS/editor5.44");
+};
+
+scwin.btn_slashOnly_onclick = function(e) {
+	scwin.createEditor("//");
+};
+
+scwin.btn_slash1_onclick = function(e) {
+	scwin.createEditor("/externalJS/editor5.44");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1964] editorResourcePath 앞에 슬래시가 2개 이상이거나 슬래시만 있어도 에디터 리소스를 올바른 경로에서 불러옴&lt;/b&gt;&lt;br/&gt;[전제] 버튼 1개 클릭 = 페이지 1회(다른 버튼은 새로 고침 후 클릭)&lt;br/&gt;[확인 방법] 버튼 클릭 → 에디터 표시 후 리턴 값의 로딩 경로 확인&lt;br/&gt;[기대] 에디터 표시, //·/// 는 앞 슬래시가 모두 빠진 /websquare/_websquare_/externalJS/editor5.44/ (/ 1개와 동일), // 만 입력 시 기본 경로(externalJS/editor5.44/)"></w2:textbox>
+
+			<xf:group id="grp_editor" style="width:600px;min-height:200px;margin-bottom:8px;"></xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_slash2_onclick" id="btn_slash2" label="//externalJS/editor5.44 로 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_slash3_onclick" id="btn_slash3" label="///externalJS/editor5.44 로 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_slashOnly_onclick" id="btn_slashOnly" label="// 로 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_slash1_onclick" id="btn_slash1" label="/externalJS/editor5.44 로 생성(대조)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView typeGetter 로 그린 autoComplete 의 options.visibleRowNum 이 목록창 행 수에 적용 / WAEA-1262 / 확인 10월정기 1672R -->
+<!-- 첨부: 20260914_gridView_typeGetter.xml 의 typeGetter autoComplete(options.visibleRowNum="3") 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[a]]></col1><col2><![CDATA[a]]></col2></w2:row>
+						<w2:row><col1><![CDATA[b]]></col1><col2><![CDATA[b]]></col2></w2:row>
+						<w2:row><col1><![CDATA[c]]></col1><col2><![CDATA[c]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dataList2" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="label" name="label"/>
+						<w2:column dataType="text" id="value" name="value"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[1]]></label><value><![CDATA[a]]></value></w2:row>
+						<w2:row><label><![CDATA[2]]></label><value><![CDATA[b]]></value></w2:row>
+						<w2:row><label><![CDATA[3]]></label><value><![CDATA[c]]></value></w2:row>
+						<w2:row><label><![CDATA[4]]></label><value><![CDATA[d]]></value></w2:row>
+						<w2:row><label><![CDATA[5]]></label><value><![CDATA[e]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// name1 열 = autoComplete, options.visibleRowNum "3"
+scwin.myTypeGetter = function(info) {
+	return { id: "autoComplete" + info.rowIndex + "_" + info.colIndex, inputType: "autoComplete", options: { visibleRowNum: "3" }, itemSet: { nodeset: "data:dataList2", label: "label", value: "value" } };
+};
+
+// name2 열 = autoComplete, visibleRowNum 미지정(기본 5)
+scwin.myTypeGetter2 = function(info) {
+	return { id: "autoComplete" + info.rowIndex + "_" + info.colIndex, inputType: "autoComplete", itemSet: { nodeset: "data:dataList2", label: "label", value: "value" } };
+};
+
+// 열려 있는 목록창에 한 번에 보이는 아이템 행 수 출력(목록이 열린 상태에서 호출)
+scwin.checkListRows = function() {
+	var list = null;
+	var tables = document.querySelectorAll("[id$='_itemTable']");
+	for (var i = 0; i < tables.length; i++) {
+		if (tables[i].offsetHeight > 0) {
+			list = tables[i];
+		}
+	}
+	if (list == null) {
+		scwin.setReturnValue("목록 없음");
+		return;
+	}
+	var box = list.getBoundingClientRect();
+	var tds = list.querySelectorAll("td[id^='" + list.id + "_']");
+	var cnt = 0;
+	var total = 0;
+	for (var j = 0; j < tds.length; j++) {
+		if (!/_itemTable_[0-9]+$/.test(tds[j].id)) {
+			continue;
+		}
+		total++;
+		var r = tds[j].getBoundingClientRect();
+		if (r.height > 0 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1) {
+			cnt++;
+		}
+	}
+	scwin.setReturnValue("목록 표시 행:" + cnt + " 전체:" + total);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1262] typeGetter 로 그린 autoComplete 의 options.visibleRowNum 이 목록창 행 수에 적용되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] name1(visibleRowNum 3) 셀, name2(미지정) 셀을 각각 더블클릭 후 화살표 버튼을 눌러 목록창 열기 (아이템 5개)&lt;br/&gt;[기대] name1 목록창은 3행만 보이고 세로 스크롤, name2 목록창은 기본 5행 모두 보임"></w2:textbox>
+
+			<w2:gridView checkAllType="false" dataList="data:dataList1" id="gridView1" rowNumVisible="true" style="width:500px;height:150px;" visibleRowNum="3">
+				<w2:header id="header1">
+					<w2:row id="hrow1">
+						<w2:column id="hcol1" inputType="text" value="name1(visibleRowNum 3)" width="200"></w2:column>
+						<w2:column id="hcol2" inputType="text" value="name2(미지정)" width="200"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="brow1">
+						<w2:column id="col1" inputType="custom" typeGetter="scwin.myTypeGetter" width="200"></w2:column>
+						<w2:column id="col2" inputType="custom" typeGetter="scwin.myTypeGetter2" width="200"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_bottom" style="margin-top:160px;">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

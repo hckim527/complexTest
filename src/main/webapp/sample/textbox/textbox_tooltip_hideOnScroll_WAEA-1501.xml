@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1501] 모바일(터치) tooltip 표시 후 화면·내부 영역 스크롤 시 tooltip 숨김 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1501 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1501(11월정기 1694R): 툴팁 표시·숨김 이벤트를 리턴 값에 기록
+scwin.tooltip_onshow = function () {
+    scwin.setReturnValue("show " + this.getID());
+};
+
+scwin.tooltip_onhide = function () {
+    scwin.setReturnValue("hide " + this.getID());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1501] 모바일(터치)에서 tooltip 을 띄운 채 화면·내부 영역을 스크롤하면 tooltip 이 사라짐&lt;/b&gt;&lt;br/&gt;[전제] 터치 기기(모바일 모드)&lt;br/&gt;[확인 방법] 텍스트박스 탭 → tooltip 표시 → 화면 스크롤 / 내부 스크롤 영역 스크롤 → 다시 탭 / 마우스 올림·벗어남&lt;br/&gt;[기대] 스크롤하면 tooltip 숨김, 다시 탭하면 다시 표시, 마우스 올림·벗어남 표시·숨김 유지"></w2:textbox>
+
+			<w2:textbox id="tbx_tip1" label="텍스트박스 1" tooltip="첫 번째 tooltip: 주문번호 안내" style="display:block;width:200px;height:30px;margin-bottom:12px;background-color:#dbeafe;"
+				ev:ontooltipshow="scwin.tooltip_onshow" ev:ontooltiphide="scwin.tooltip_onhide"></w2:textbox>
+			<w2:textbox id="tbx_tip2" label="텍스트박스 2" tooltip="두 번째 tooltip: 배송지 변경 안내" style="display:block;width:200px;height:30px;margin-bottom:12px;background-color:#dbeafe;"
+				ev:ontooltipshow="scwin.tooltip_onshow" ev:ontooltiphide="scwin.tooltip_onhide"></w2:textbox>
+			<w2:textbox id="" label="▼ 내부 스크롤 영역" style="display:block;height:20px;"></w2:textbox>
+			<xf:group id="grp_inner" style="width:300px;height:120px;overflow:auto;border:1px solid #C4CDD5;">
+				<w2:textbox id="tbx_tip3" label="텍스트박스 3" tooltip="세 번째 tooltip: 결제 금액 안내" style="display:block;width:200px;height:30px;margin:8px;background-color:#dbeafe;"
+					ev:ontooltipshow="scwin.tooltip_onshow" ev:ontooltiphide="scwin.tooltip_onhide"></w2:textbox>
+				<xf:group id="" style="height:400px;"></xf:group>
+			</xf:group>
+			<w2:textbox id="" label="▼ 화면 스크롤을 위한 여백 영역" style="display:block;height:20px;margin-top:12px;"></w2:textbox>
+			<xf:group id="grp_spacer" style="height:1200px;"></xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

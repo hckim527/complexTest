@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView moveKeyEditModeAll=true 일 때 listModeOnFocus=hide select 셀 편집 중 좌우 방향키를 누르면 옆 셀이 편집 상태로 이동 / WAEA-1153 / 확인 9월정기 1663R -->
+<!-- 첨부 20260821_gridview_select.xml 의 컬럼 구성(text·select(listModeOnFocus=hide)·text)을 바탕으로 편집 시작 셀 출력(onbeforeedit)과 listModeOnFocus 미지정 대조 그리드 구성 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="colA" name="text1" dataType="text"/>
+						<w2:column id="col1" name="select" dataType="text"/>
+						<w2:column id="colB" name="text2" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><colA>a</colA><col1>1</col1><colB>b</colB></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_code" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"/>
+						<w2:column id="label" name="label" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><value>1</value><label>가</label></w2:row>
+						<w2:row><value>2</value><label>나</label></w2:row>
+						<w2:row><value>3</value><label>다</label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 편집 시작 셀 출력: <그리드> edit <행>,<컬럼ID>
+scwin.grd_hide_onbeforeedit = function(row, col) {
+	scwin.setReturnValue("hide edit " + row + "," + grd_hide.getColumnID(col));
+};
+
+scwin.grd_none_onbeforeedit = function(row, col) {
+	scwin.setReturnValue("none edit " + row + "," + grd_none.getColumnID(col));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1153] gridView 편집 상태 방향키 이동(moveKeyEditModeAll) 시 목록 숨김(listModeOnFocus=hide) select 셀에서도 좌우 방향키로 옆 셀 편집 상태로 이동해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 select 셀을 더블클릭 후 → 키, 다시 select 셀을 더블클릭 후 ← 키&lt;br/&gt;[기대] 두 그리드 모두 select 셀 다음 오른쪽(text2)·왼쪽(text1) 셀이 편집 상태로 바뀜(edit 0,colB / edit 0,colA 출력)"></w2:textbox>
+
+			<w2:textbox id="" label="listModeOnFocus=hide" style="height:23px;"></w2:textbox>
+			<w2:gridView id="grd_hide" dataList="data:dlt_data" style="width:320px;height:80px;" checkAllType="false" moveKeyEditModeAll="true" ev:onbeforeedit="scwin.grd_hide_onbeforeedit">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hcolA" inputType="text" value="text1" width="100"/>
+						<w2:column id="hcol1" inputType="text" value="select" width="100"/>
+						<w2:column id="hcolB" inputType="text" value="text2" width="100"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="colA" inputType="text" width="100"/>
+						<w2:column id="col1" inputType="select" width="100" listModeOnFocus="hide">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_code">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="colB" inputType="text" width="100"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="listModeOnFocus 미지정(대조)" style="height:23px;margin-top:8px;"></w2:textbox>
+			<w2:gridView id="grd_none" dataList="data:dlt_data" style="width:320px;height:80px;" checkAllType="false" moveKeyEditModeAll="true" ev:onbeforeedit="scwin.grd_none_onbeforeedit">
+				<w2:header id="header2">
+					<w2:row id="hRow2">
+						<w2:column id="hcolA2" inputType="text" value="text1" width="100"/>
+						<w2:column id="hcol12" inputType="text" value="select" width="100"/>
+						<w2:column id="hcolB2" inputType="text" value="text2" width="100"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2">
+					<w2:row id="bRow2">
+						<w2:column id="colA" inputType="text" width="100"/>
+						<w2:column id="col1" inputType="select" width="100">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_code">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="colB" inputType="text" width="100"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

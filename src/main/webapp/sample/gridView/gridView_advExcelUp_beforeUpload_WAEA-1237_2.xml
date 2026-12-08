@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload(기본 HTML 업로드 창) config 공통 함수(dataList onbeforeexcelupload) → 화면 개별 이벤트 순서·가공 결과 전달·취소 / WAEA-1237 / 확인 10월정기 1672R -->
+<!-- 공통 함수 등록은 TSCP 스크립트가 config.js 응답을 바꿔 적용(/WebSquare/dataList/onbeforeexcelupload/@value = gcm_beforeExcelUpload). 첨부 zip 의 input.xlsx(3건: 1000·ABC·2000)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" ev:onbeforeexcelupload="scwin.dataList1_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="code" name="code" dataType="text"></w2:column>
+						<w2:column id="amount" name="amount" dataType="text"></w2:column>
+						<w2:column id="note" name="note" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2">
+					<w2:columnInfo>
+						<w2:column id="code" name="code" dataType="text"></w2:column>
+						<w2:column id="amount" name="amount" dataType="text"></w2:column>
+						<w2:column id="note" name="note" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.initRows = [{ code: "init1", amount: "1", note: "n1" }, { code: "init2", amount: "2", note: "n2" }, { code: "init3", amount: "3", note: "n3" }];
+scwin.cmnMode = "filter";  // filter | cancel
+scwin.mode = "none";       // 개별 이벤트: chain | none | cancel
+scwin.dataList = dataList1;
+
+// config 에 등록하는 공통 함수(전역): "common|dataList id|입력 행 수", 금액이 숫자가 아닌 행 제외
+scwin.defineCommon = function() {
+	window.gcm_beforeExcelUpload = function(info) {
+		scwin.setReturnValue("common|" + info.dataListId + "|" + info.data.length);
+		if (scwin.cmnMode == "cancel") {
+			return false;
+		}
+		var grid = $p.getComponentById(info.gridId);
+		return { data: info.data.filter(function(row) {
+			return grid.getDataType("amount") != "number" || isFinite(Number(row.amount));
+		}) };
+	};
+};
+
+scwin.onpageload = function() {
+	scwin.defineCommon();
+	dataList1.setJSON(scwin.initRows);
+	dataList2.setJSON(scwin.initRows);
+};
+
+// 개별 이벤트: "before|입력 행 수|첫 행 code"
+scwin.dataList1_onbeforeexcelupload = function(info) {
+	scwin.setReturnValue("before|" + info.data.length + "|" + info.data[0].code);
+	if (scwin.mode == "chain") { // 공통 결과에 code 앞 "OK-" 추가
+		return { data: info.data.map(function(row) { return { code: "OK-" + row.code, amount: row.amount, note: row.note }; }) };
+	}
+	if (scwin.mode == "cancel") {
+		return false;
+	}
+};
+
+// 업로드 완료: "end|Row 수"
+scwin.gridView_onfilereadend = function(value) {
+	scwin.setReturnValue("end|" + scwin.dataList.getRowCount());
+};
+
+scwin.upload = function(grid, cmnMode, mode) {
+	scwin.cmnMode = cmnMode;
+	scwin.mode = mode;
+	scwin.dataList = grid == gridView2 ? dataList2 : dataList1;
+	grid.advancedExcelUpload({ type: "0", headerExist: "0" });
+};
+
+scwin.btn_common_onclick = function(e) { scwin.upload(gridView2, "filter", "none"); };
+scwin.btn_chain_onclick = function(e) { scwin.upload(gridView1, "filter", "chain"); };
+scwin.btn_none_onclick = function(e) { scwin.upload(gridView1, "filter", "none"); };
+scwin.btn_cancel_onclick = function(e) { scwin.upload(gridView1, "filter", "cancel"); };
+scwin.btn_cmnCancel_onclick = function(e) { scwin.upload(gridView1, "cancel", "chain"); };
+scwin.btn_noCommon_onclick = function(e) { // 등록한 공통 함수 이름이 없는 상태
+	window.gcm_beforeExcelUpload = undefined;
+	scwin.upload(gridView1, "filter", "chain");
+};
+
+// Row 확인: "rows|Row 수|첫 Row code/상태|마지막 Row code/상태"
+scwin.btn_rows_onclick = function(e) {
+	var dl = scwin.dataList;
+	var last = dl.getRowCount() - 1;
+	scwin.setReturnValue("rows|" + dl.getRowCount() + "|" + dl.getCellData(0, "code") + "/" + dl.getRowStatus(0) + "|" + dl.getCellData(last, "code") + "/" + dl.getRowStatus(last));
+};
+
+// 리턴 값 초기화(초기 3 Row·공통 함수 복원)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.defineCommon();
+	dataList1.setJSON(scwin.initRows);
+	dataList2.setJSON(scwin.initRows);
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1237] config 공통 함수 → 화면 개별 onbeforeexcelupload 순서로 실행되고 최종 결과만 dataList 에 반영되어야 함&lt;/b&gt;&lt;br/&gt;[전제] config 공통 함수 등록(금액이 숫자가 아닌 행 제외), 초기 3 Row(init1~3), 업로드 파일 3건(1000·ABC·2000)&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 파일 선택 → 전송 → [Row 확인]&lt;br/&gt;[기대] 개별 이벤트 없는 목록: 공통만 실행·2 Row / 공통→개별(2행 받음)·가공 2 Row / 개별 반환 생략: 공통 결과 2 Row / 개별 false·공통 false·공통 함수 없음: 기존 3 Row 유지(공통 false·함수 없음은 개별 미실행)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="개별 이벤트 지정 목록" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView1" dataList="data:dataList1" style="width:320px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="h_code1" inputType="text" width="80" value="코드"></w2:column>
+								<w2:column id="h_amount1" inputType="text" width="100" value="금액(number)"></w2:column>
+								<w2:column id="h_note1" inputType="text" width="120" value="설명"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="code" inputType="text" width="80"></w2:column>
+								<w2:column id="amount" inputType="text" width="100" dataType="number"></w2:column>
+								<w2:column id="note" inputType="text" width="120"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="개별 이벤트 없는 목록(공통 함수만)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView2" dataList="data:dataList2" style="width:320px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="h_code2" inputType="text" width="80" value="코드"></w2:column>
+								<w2:column id="h_amount2" inputType="text" width="100" value="금액(number)"></w2:column>
+								<w2:column id="h_note2" inputType="text" width="120" value="설명"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="code" inputType="text" width="80"></w2:column>
+								<w2:column id="amount" inputType="text" width="100" dataType="number"></w2:column>
+								<w2:column id="note" inputType="text" width="120"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_common" label="업로드(공통만)" ev:onclick="scwin.btn_common_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_chain" label="업로드(공통→개별 가공)" ev:onclick="scwin.btn_chain_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_none" label="업로드(개별 반환 생략)" ev:onclick="scwin.btn_none_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_cancel" label="업로드(개별 false)" ev:onclick="scwin.btn_cancel_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_cmnCancel" label="업로드(공통 false)" ev:onclick="scwin.btn_cmnCancel_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_noCommon" label="업로드(공통 함수 없음)" ev:onclick="scwin.btn_noCommon_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_rows" label="Row 확인" ev:onclick="scwin.btn_rows_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

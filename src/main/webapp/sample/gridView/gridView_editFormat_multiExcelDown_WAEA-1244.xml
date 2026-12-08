@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView editFormat 컬럼이 있는 그리드를 WebSquare.util.multipleExcelDownload 로 다운로드 시 스크립트 오류 없이 표시값(editFormat 적용)으로 다운로드 / WAEA-1244 / 확인 10월정기 1672R -->
+<!-- 첨부: 20260910_gridview_multidown.xml 의 그리드 구성(10컬럼 editFormat #-#, 25행, 높이 153px)·다운로드 옵션(removeColumns [1,2]) 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dataList1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+						<w2:column dataType="text" id="col3" name="name3"/>
+						<w2:column dataType="text" id="col4" name="name4"/>
+						<w2:column dataType="text" id="col5" name="name5"/>
+						<w2:column dataType="text" id="col6" name="name6"/>
+						<w2:column dataType="text" id="col7" name="name7"/>
+						<w2:column dataType="text" id="col8" name="name8"/>
+						<w2:column dataType="text" id="col9" name="name9"/>
+						<w2:column dataType="text" id="col10" name="name10"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	// 25행: name1 = 행 번호 2자리(00~24), name2~name10 = 행 끝자리 + 컬럼 번호(0~9)
+	var rows = [];
+	for (var i = 0; i < 25; i++) {
+		var row = { col1: (i < 10 ? "0" : "") + i };
+		for (var k = 2; k <= 10; k++) {
+			row["col" + k] = String(i % 10) + String(k - 1);
+		}
+		rows.push(row);
+	}
+	dataList1.setJSON(rows);
+};
+
+// 첨부 샘플과 같은 옵션(removeColumns [1,2]) + 두 번째 시트(editFormatGetCellDisplayData=true 그리드)
+scwin.btn_download_onclick = function(e) {
+	var options = {
+		common: { fileName: "WAEA_1244.xlsx", showProcess: false },
+		excelInfo: [
+			{ gridId: "gridView1", sheetName: "sheet0", removeColumns: [1, 2] },
+			{ gridId: "gridView2", sheetName: "sheet1", removeColumns: [1, 2] }
+		]
+	};
+	scwin.setReturnValue("multipleExcelDownload " + options.common.fileName);
+	WebSquare.util.multipleExcelDownload(options);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1244] editFormat 컬럼이 있는 그리드를 multipleExcelDownload 로 다운로드할 때 오류 없이 표시값으로 다운로드되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면 로딩 직후 / 그리드1 을 마지막 행까지 스크롤한 뒤 각각 [엑셀 다운로드] 클릭 후 엑셀 파일 확인&lt;br/&gt;[기대] 스크립트 오류 없이 파일이 다운로드되고, 두 시트 모두 name2·name3 이 빠진 8컬럼 25행이 화면과 같은 #-# 형식(예: 0-0, 0-3 … 2-4, 4-9)"></w2:textbox>
+
+			<w2:textbox id="lbl_grid1" label="그리드1(sheet0) = 첨부 구성: 10컬럼 inputType text + editFormat #-#, 25행" style="font-size:12px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dataList1" id="gridView1" style="width:749px;height:153px;">
+				<w2:caption id="caption1" style="" value="this is a grid caption."></w2:caption>
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="column10" inputType="text" style="" value="name1" width="70"></w2:column>
+						<w2:column id="column9" inputType="text" style="" value="name2" width="70"></w2:column>
+						<w2:column id="column8" inputType="text" style="" value="name3" width="70"></w2:column>
+						<w2:column id="column7" inputType="text" style="" value="name4" width="70"></w2:column>
+						<w2:column id="column6" inputType="text" style="" value="name5" width="70"></w2:column>
+						<w2:column id="column5" inputType="text" style="" value="name6" width="70"></w2:column>
+						<w2:column id="column4" inputType="text" style="" value="name7" width="70"></w2:column>
+						<w2:column id="column3" inputType="text" style="" value="name8" width="70"></w2:column>
+						<w2:column id="column2" inputType="text" style="" value="name9" width="70"></w2:column>
+						<w2:column id="column1" inputType="text" style="" value="name10" width="70"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column editFormat="#-#" id="col1" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col2" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col3" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col4" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col5" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col6" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col7" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col8" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col9" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col10" inputType="text" style="" value="" width="70"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_grid2" label="그리드2(sheet1) = 그리드1 과 같은 구성 + editFormatGetCellDisplayData=true" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dataList1" editFormatGetCellDisplayData="true" id="gridView2" style="width:749px;height:153px;">
+				<w2:header id="header2" style="">
+					<w2:row id="row3" style="">
+						<w2:column id="h2col1" inputType="text" style="" value="name1" width="70"></w2:column>
+						<w2:column id="h2col2" inputType="text" style="" value="name2" width="70"></w2:column>
+						<w2:column id="h2col3" inputType="text" style="" value="name3" width="70"></w2:column>
+						<w2:column id="h2col4" inputType="text" style="" value="name4" width="70"></w2:column>
+						<w2:column id="h2col5" inputType="text" style="" value="name5" width="70"></w2:column>
+						<w2:column id="h2col6" inputType="text" style="" value="name6" width="70"></w2:column>
+						<w2:column id="h2col7" inputType="text" style="" value="name7" width="70"></w2:column>
+						<w2:column id="h2col8" inputType="text" style="" value="name8" width="70"></w2:column>
+						<w2:column id="h2col9" inputType="text" style="" value="name9" width="70"></w2:column>
+						<w2:column id="h2col10" inputType="text" style="" value="name10" width="70"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2" style="">
+					<w2:row id="row4" style="">
+						<w2:column editFormat="#-#" id="col1" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col2" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col3" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col4" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col5" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col6" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col7" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col8" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col9" inputType="text" style="" value="" width="70"></w2:column>
+						<w2:column editFormat="#-#" id="col10" inputType="text" style="" value="" width="70"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<w2:button ev:onclick="scwin.btn_download_onclick" id="btn_download" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;margin-top:8px;"></w2:button>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

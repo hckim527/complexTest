@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- spinner setProperty("readOnly") 직접 호출 시 readOnly 옵션·내부 입력창 동기화 / WAEA-1429 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1429_QA_spinner_setProperty_readOnly.xml 의 A(readOnly 미지정)·B(inputReadOnly=true)·C(readOnly=true) 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.state = function(comp, label) {
+	var inp = document.getElementById(comp.id + "___input");
+	scwin.setReturnValue(label + " ro=" + comp.getReadOnly() + " input=" + inp.readOnly + " value=" + comp.getValue());
+};
+
+scwin.sp = function(comp, value, label) {
+	comp.setProperty("readOnly", value);
+	scwin.state(comp, label);
+};
+
+scwin.btn_a_spT_onclick = function(e) { scwin.sp(spn_a, true, "A setProperty(true)"); };
+scwin.btn_a_spF_onclick = function(e) { scwin.sp(spn_a, false, "A setProperty(false)"); };
+scwin.btn_a_spTs_onclick = function(e) { scwin.sp(spn_a, "true", "A setProperty('true')"); };
+scwin.btn_a_spFs_onclick = function(e) { scwin.sp(spn_a, "false", "A setProperty('false')"); };
+scwin.btn_a_roT_onclick = function(e) { spn_a.setReadOnly(true); scwin.state(spn_a, "A setReadOnly(true)"); };
+scwin.btn_a_roF_onclick = function(e) { spn_a.setReadOnly(false); scwin.state(spn_a, "A setReadOnly(false)"); };
+scwin.btn_b_spT_onclick = function(e) { scwin.sp(spn_b, true, "B setProperty(true)"); };
+scwin.btn_b_spF_onclick = function(e) { scwin.sp(spn_b, false, "B setProperty(false)"); };
+scwin.btn_c_spF_onclick = function(e) { scwin.sp(spn_c, false, "C setProperty(false)"); };
+scwin.btn_c_spT_onclick = function(e) { scwin.sp(spn_c, true, "C setProperty(true)"); };
+
+scwin.btn_state_onclick = function(e) {
+	scwin.state(spn_a, "A");
+	scwin.state(spn_b, "B");
+	scwin.state(spn_c, "C");
+};
+
+scwin.spn_onviewchange = function(info) {
+	scwin.setReturnValue(this.id + " onviewchange " + info.oldValue + "->" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1429] spinner setProperty(readOnly) 직접 호출 시 읽기 전용 상태와 입력창이 함께 바뀜&lt;/b&gt;&lt;br/&gt;[확인 방법] A: setProperty(true) 후 입력창 숫자 입력·▲ 클릭 → setProperty(false) 후 ▲ 클릭, setReadOnly 혼용·문자열 'true'/'false'. B: setProperty(true) → ▲ → setProperty(false) → 입력창 입력·▲. C: setProperty(false) → 입력 → setProperty(true) → 입력. 각 단계 뒤 [상태 확인]&lt;br/&gt;[기대] true 면 getReadOnly·입력창 readOnly 가 true 이고 입력·▲ 로 값이 바뀌지 않음, false 면 모두 해제되어 값 변경, B 는 해제 후에도 입력창만 읽기 전용(▲ 는 동작)"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="A (readOnly 미지정)" style="width:160px;"></w2:textbox>
+				<w2:spinner id="spn_a" initValue="10" style="width:150px;height:30px;" ev:onviewchange="scwin.spn_onviewchange"></w2:spinner>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_a_spT" label="A setProperty(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_spT_onclick"></w2:button>
+				<w2:button id="btn_a_spF" label="A setProperty(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_spF_onclick"></w2:button>
+				<w2:button id="btn_a_spTs" label="A setProperty('true')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_spTs_onclick"></w2:button>
+				<w2:button id="btn_a_spFs" label="A setProperty('false')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_spFs_onclick"></w2:button>
+				<w2:button id="btn_a_roT" label="A setReadOnly(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_roT_onclick"></w2:button>
+				<w2:button id="btn_a_roF" label="A setReadOnly(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_a_roF_onclick"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-top:16px;">
+				<w2:textbox id="" label="B (inputReadOnly=true)" style="width:160px;"></w2:textbox>
+				<w2:spinner id="spn_b" initValue="10" inputReadOnly="true" style="width:150px;height:30px;" ev:onviewchange="scwin.spn_onviewchange"></w2:spinner>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_b_spT" label="B setProperty(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_b_spT_onclick"></w2:button>
+				<w2:button id="btn_b_spF" label="B setProperty(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_b_spF_onclick"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-top:16px;">
+				<w2:textbox id="" label="C (readOnly=true)" style="width:160px;"></w2:textbox>
+				<w2:spinner id="spn_c" initValue="10" readOnly="true" style="width:150px;height:30px;" ev:onviewchange="scwin.spn_onviewchange"></w2:spinner>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_c_spF" label="C setProperty(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_c_spF_onclick"></w2:button>
+				<w2:button id="btn_c_spT" label="C setProperty(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_c_spT_onclick"></w2:button>
+				<w2:button id="btn_state" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_state_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

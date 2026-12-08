@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pageList displayButtonType="autoDisable" 로 비활성화된 이동 버튼은 클릭·Enter 시 onclick·onchange·페이지 이동이 없어야 함(renderType list·table·accessibility·pagination), 최초 로딩·setCount 재호출·전체 1페이지에도 비활성 적용 / WAEA-1409 / 확인 11월정기 1694R -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.setCount(25);
+};
+
+scwin.list = function() {
+	return [pgl_list, pgl_table, pgl_acc, pgl_pg, pgl_disp];
+};
+
+scwin.setCount = function(cnt) {
+	scwin.list().forEach(function(pgl) { pgl.setCount(cnt); });
+};
+
+// 이동 버튼 클릭(사용자 조작) 시 pageList id·index
+scwin.pgl_onclick = function(index) {
+	scwin.setReturnValue("onclick " + this.org_id + " " + index);
+};
+
+// 페이지 이동(사용자 조작) 시 pageList id·현재/이전 페이지·그 시점의 disabled 이동 버튼
+scwin.pgl_onchange = function(current, before) {
+	scwin.setReturnValue("onchange " + this.org_id + " " + current + "/" + before + " dis=" + scwin.getButtonState(this).dis.join(","));
+};
+
+// disabled 가 지정된 이동 버튼, aria-disabled="true" 가 지정된 이동 버튼(list 는 a·button, table 은 td)
+scwin.getButtonState = function(pgl) {
+	var state = { dis: [], aria: [] };
+	["prevPage", "prev", "next", "nextPage"].forEach(function(name) {
+		var btn = document.getElementById(pgl.id + "_" + name + "_btn");
+		if (!btn) return;
+		var target = btn.querySelector("a, button") || btn;
+		if (btn.hasAttribute("disabled")) state.dis.push(name);
+		if (target.getAttribute("aria-disabled") === "true") state.aria.push(name);
+	});
+	return state;
+};
+
+// pageList 별 선택 페이지, disabled·aria-disabled 이동 버튼
+scwin.btn_check_onclick = function(e) {
+	scwin.list().forEach(function(pgl) {
+		var state = scwin.getButtonState(pgl);
+		scwin.setReturnValue(pgl.org_id + " sel=" + pgl.getSelectedIndex() + " dis=" + state.dis.join(",") + " aria=" + state.aria.join(","));
+	});
+};
+
+scwin.btn_setCount25_onclick = function(e) {
+	scwin.setCount(25);
+};
+
+scwin.btn_setCount1_onclick = function(e) {
+	scwin.setCount(1);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1409] pageList displayButtonType=autoDisable 로 비활성화된 이동 버튼은 클릭·Enter 해도 onclick 이 발생하지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [상태 확인] → 1페이지에서 첫페이지·이전 버튼 클릭·Enter → 마지막 버튼(pagination 은 25 번)으로 이동 후 다음·마지막 버튼 클릭·Enter → [setCount(25) 재호출]·[setCount(1)] 후 [상태 확인]&lt;br/&gt;[기대] autoDisable pageList 는 비활성 버튼 클릭·Enter 시 onclick·onchange 없음·페이지 유지, 최초 로딩·setCount 재호출 후 첫페이지·이전 비활성, setCount(1) 이면 4버튼 모두 비활성 / display(기본값) pageList 는 경계에서도 onclick 발생"></w2:textbox>
+
+			<xf:group id="grp_pgls" style="display:flex;flex-direction:column;gap:8px;">
+				<w2:textbox id="lbl_list" label="pgl_list : autoDisable, renderType=list" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="4" displayButtonType="autoDisable" displayFormat="#" ev:onchange="scwin.pgl_onchange" ev:onclick="scwin.pgl_onclick" id="pgl_list" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_table" label="pgl_table : autoDisable, renderType=table" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="4" displayButtonType="autoDisable" displayFormat="#" ev:onchange="scwin.pgl_onchange" ev:onclick="scwin.pgl_onclick" id="pgl_table" pageSize="5" renderType="table" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_acc" label="pgl_acc : autoDisable, renderType=list, accessibility=true" style="font-size:12px;"></w2:textbox>
+				<w2:pageList accessibility="true" buttonShowType="4" displayButtonType="autoDisable" displayFormat="#" ev:onchange="scwin.pgl_onchange" ev:onclick="scwin.pgl_onclick" id="pgl_acc" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_pg" label="pgl_pg : autoDisable, renderType=pagination" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="4" displayButtonType="autoDisable" displayFormat="#" ev:onchange="scwin.pgl_onchange" ev:onclick="scwin.pgl_onclick" id="pgl_pg" pageSize="5" renderType="pagination" style="width:400px;"></w2:pageList>
+				<w2:textbox id="lbl_disp" label="pgl_disp : display(기본값, 대조), renderType=list" style="font-size:12px;"></w2:textbox>
+				<w2:pageList buttonShowType="4" displayFormat="#" ev:onchange="scwin.pgl_onchange" ev:onclick="scwin.pgl_onclick" id="pgl_disp" pageSize="5" renderType="list" style="width:400px;"></w2:pageList>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setCount25_onclick" id="btn_setCount25" label="setCount(25) 재호출" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setCount1_onclick" id="btn_setCount1" label="setCount(1)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

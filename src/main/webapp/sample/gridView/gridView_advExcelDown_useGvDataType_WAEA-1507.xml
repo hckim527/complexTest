@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload / multipleExcelDownload 의 useGridViewDataType 옵션: Body Column Excel 셀 형식 기준(생략·"false"=DataList dataType, "true"=gridView Column dataType, config 전역 설정) / WAEA-1507 / 확인 11월정기 1694R -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="product" name="상품"/>
+						<w2:column id="amt" name="금액"/>
+						<w2:column dataType="number" id="code" name="코드"/>
+						<w2:column id="amtCT" name="금액(excelCellType)"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><amt><![CDATA[1250000]]></amt><code><![CDATA[1234]]></code><amtCT><![CDATA[1250000]]></amtCT></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><amt><![CDATA[380000]]></amt><code><![CDATA[5678]]></code><amtCT><![CDATA[380000]]></amtCT></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// advancedExcelDownload 실행(opt 가 undefined 면 useGridViewDataType 생략)
+scwin.download = function(label, opt) {
+	var o = { fileName: "WAEA-1507_" + label + ".xlsx", showProcess: "false" };
+	if (opt !== undefined) {
+		o.useGridViewDataType = opt;
+	}
+	scwin.setReturnValue("다운로드 " + o.fileName);
+	grd_order.advancedExcelDownload(o);
+};
+
+scwin.btn_omit_onclick = function(e) {
+	scwin.download("omit");
+};
+
+scwin.btn_trueStr_onclick = function(e) {
+	scwin.download("trueStr", "true");
+};
+
+scwin.btn_trueBool_onclick = function(e) {
+	scwin.download("trueBool", true);
+};
+
+scwin.btn_falseStr_onclick = function(e) {
+	scwin.download("falseStr", "false");
+};
+
+scwin.btn_falseBool_onclick = function(e) {
+	scwin.download("falseBool", false);
+};
+
+scwin.btn_multi_onclick = function(e) {
+	scwin.setReturnValue("다운로드 WAEA-1507_multi.xlsx");
+	WebSquare.util.multipleExcelDownload({
+		common: { fileName: "WAEA-1507_multi.xlsx", showProcess: "false", useGridViewDataType: "true" },
+		excelInfo: [ { gridId: "grd_order", sheetName: "order" } ]
+	});
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1507] 엑셀 다운로드 useGridViewDataType 옵션으로 셀 형식 기준(DataList / 그리드 컬럼 dataType)을 고를 수 있어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 다운로드 버튼으로 받은 파일의 금액·코드·금액(excelCellType)·코드x2 열 셀 형식 확인&lt;br/&gt;[기대] 생략·&quot;false&quot;·false = DataList 기준(금액 문자 &quot;1,250,000&quot;, 코드 숫자), &quot;true&quot;·true·multipleExcelDownload &quot;true&quot; = 그리드 컬럼 기준(금액 숫자 1250000, 코드 문자 &quot;1234&quot;), 금액(excelCellType=number) 항상 숫자, 코드x2(그리드 전용) 항상 숫자. config 전역 &quot;true&quot; 이면 생략도 그리드 컬럼 기준, 옵션 &quot;false&quot; 가 config 보다 우선"></w2:textbox>
+
+			<w2:textbox id="lbl_cols" label="금액 = DataList dataType 없음 + 그리드 number / 코드 = DataList number + 그리드 text / 금액(excelCellType) = 금액 + excelCellType=number / 코드x2 = DataList 에 없는 그리드 전용 expression number" style="font-size:12px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_order" id="grd_order" style="width:620px;height:90px;">
+				<w2:header id="header1" style="">
+					<w2:row id="hrow1" style="">
+						<w2:column id="h_product" inputType="text" style="" value="상품" width="100"></w2:column>
+						<w2:column id="h_amt" inputType="text" style="" value="금액" width="120"></w2:column>
+						<w2:column id="h_code" inputType="text" style="" value="코드" width="100"></w2:column>
+						<w2:column id="h_amtCT" inputType="text" style="" value="금액(excelCellType)" width="160"></w2:column>
+						<w2:column id="h_dbl" inputType="text" style="" value="코드x2" width="100"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="brow1" style="">
+						<w2:column id="product" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" id="amt" inputType="text" style="" width="120"></w2:column>
+						<w2:column dataType="text" id="code" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" excelCellType="number" id="amtCT" inputType="text" style="" width="160"></w2:column>
+						<w2:column dataType="number" expression="Number(display('code')) * 2" id="dbl" inputType="expression" style="" width="100"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button ev:onclick="scwin.btn_omit_onclick" id="btn_omit" label="다운로드(옵션 생략)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_trueStr_onclick" id="btn_trueStr" label="다운로드(&quot;true&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_trueBool_onclick" id="btn_trueBool" label="다운로드(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_falseStr_onclick" id="btn_falseStr" label="다운로드(&quot;false&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_falseBool_onclick" id="btn_falseBool" label="다운로드(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_multi_onclick" id="btn_multi" label="multipleExcelDownload(&quot;true&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

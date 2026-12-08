@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1255 insertColumn/removeColumn 후 컬럼별 ignoreStatus 유지 (10월정기 1672R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<!-- dataList ignoreStatus=true, col1 미설정(dataList 값), col2 명시 false, col3 명시 true. 버튼마다 다른 dataList 사용 -->
+				<w2:dataList id="dl_insert" baseNode="list" repeatNode="map" ignoreStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text" ignoreStatus="false"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text" ignoreStatus="true"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dl_remove" baseNode="list" repeatNode="map" ignoreStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text" ignoreStatus="false"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text" ignoreStatus="true"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList id="dl_multi" baseNode="list" repeatNode="map" ignoreStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text" ignoreStatus="false"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text" ignoreStatus="true"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1255 (10월정기 1672R): 첨부 WESE_1280_dataList_ignoreStatus_contract.xml 의 dl_true 구성과 K(insertColumn)·L(removeColumn) 시나리오만 사용, 연속 삭제·삽입 후 삭제는 댓글 확인 결과 기준으로 추가 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+// "컬럼 rowN=행 상태" 목록 + ignoreStatus 배열
+scwin.result = function (dl, title, edits) {
+    var arr = [title];
+    for (var i = 0; i < edits.length; i++) {
+        dl.setCellData(edits[i][0], edits[i][1], "EDIT");
+        arr.push(edits[i][1] + " row" + edits[i][0] + "=" + dl.getRowStatus(edits[i][0]));
+    }
+    arr.push("ignoreStatus=" + JSON.stringify(dl.getIgnoreStatus()));
+    scwin.setReturnValue(arr.join(" | "));
+};
+
+// col4(미설정)·col5(명시 false) 추가 후 각각 편집
+scwin.btn_insert_onclick = function () {
+    dl_insert.insertColumn("col4", { "name": "name4", "dataType": "text" });
+    dl_insert.insertColumn("col5", { "name": "name5", "dataType": "text", "ignoreStatus": false });
+    scwin.result(dl_insert, "insertColumn", [[0, "col4"], [1, "col5"]]);
+};
+
+// col1 삭제 후 col2(명시 false)·col3(명시 true) 편집
+scwin.btn_remove_onclick = function () {
+    dl_remove.removeColumn("col1");
+    scwin.result(dl_remove, "removeColumn", [[0, "col2"], [1, "col3"]]);
+};
+
+// col1·col2 연속 삭제 → col4(명시 false)·col5(미설정) 추가 → col3 삭제 후 col4·col5 편집
+scwin.btn_multi_onclick = function () {
+    dl_multi.removeColumn("col1");
+    dl_multi.removeColumn("col2");
+    dl_multi.insertColumn("col4", { "name": "name4", "dataType": "text", "ignoreStatus": false });
+    dl_multi.insertColumn("col5", { "name": "name5", "dataType": "text" });
+    dl_multi.removeColumn("col3");
+    scwin.result(dl_multi, "연속 삭제·삽입 후 삭제", [[0, "col4"], [1, "col5"]]);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1255] dataList 컬럼 추가·삭제 후에도 컬럼별 ignoreStatus 설정대로 행 상태 판정&lt;/b&gt;&lt;br/&gt;[전제] dataList ignoreStatus=true, col1 미설정·col2 false·col3 true, 버튼마다 별도 dataList&lt;br/&gt;[확인 방법] 각 버튼 클릭(컬럼 추가·삭제 후 지정 컬럼 값 변경) → 리턴 값 확인&lt;br/&gt;[기대] false 컬럼 변경 시 U, true·미설정 컬럼 변경 시 R, ignoreStatus 배열이 남은 컬럼 순서와 일치"></w2:textbox>
+
+			<w2:textbox id="" label="컬럼 추가: col4(미설정)·col5(false) / 컬럼 삭제: col1 삭제 / 연속: col1·col2 삭제 → col4(false)·col5(미설정) 추가 → col3 삭제" style="margin-bottom:8px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btn_insert" label="컬럼 추가 후 값 변경" ev:onclick="scwin.btn_insert_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_remove" label="컬럼 삭제 후 값 변경" ev:onclick="scwin.btn_remove_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_multi" label="연속 삭제·삽입 후 삭제" ev:onclick="scwin.btn_multi_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

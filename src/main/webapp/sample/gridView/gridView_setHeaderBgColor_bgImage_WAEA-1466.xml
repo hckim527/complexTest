@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1466] setHeaderBackgroundColor 지정 색상이 배경 이미지에 가려지지 않음 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="11월정기 1694R 요건 자동화(WAEA-1466)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_data" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column id="col0" name="col0" dataType="text"></w2:column>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col0><![CDATA[A]]></col0>
+							<col1><![CDATA[B]]></col1>
+							<col2><![CDATA[C]]></col2>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<style type="text/css"><![CDATA[
+/* 엔진 기본 헤더 배경(그라데이션 + #dfdfdf) 재현: base.css 가 단색으로 덮으므로 샘플에서 다시 지정 */
+.waea1466_grid.w2grid th.gridHeaderTDDefault_background { background: linear-gradient(rgb(252, 251, 252), rgb(239, 239, 239)) rgb(223, 223, 223); }
+.waea1466_custom { background: none !important; background-color: #00ccff !important; }
+]]></style>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1466 (11월정기 1694R): setHeaderBackgroundColor 로 지정한 색상이 헤더 기본 배경 이미지(그라데이션)에 가려지지 않음, 빈 값/null 이면 기본 배경 복원
+// 첨부: WAEA_1466_gridView_headerBackgroundColor.xml 의 grid 구성·ID/index 적용·빈 값/null 복원·사용자 클래스·이미지 변경·그리드 재생성만 사용
+scwin.onpageload = function () {
+    scwin.initGrid = grd_data.getGridStyle();
+    scwin.printHeader("초기");
+    scwin.initImage = window.getComputedStyle(grd_data.getHeaderLayer("header1")).backgroundImage;
+};
+
+// header1(Column 1) 의 getter·화면 배경색·배경 이미지(default=초기 기본 배경과 같음) 출력
+scwin.printHeader = function (action) {
+    var style = window.getComputedStyle(grd_data.getHeaderLayer("header1"));
+    var img = style.backgroundImage;
+    if (img !== "none" && img === scwin.initImage) img = "default";
+    scwin.setReturnValue(action + " get=" + grd_data.getHeaderBackgroundColor("header1") + " bg=" + style.backgroundColor + " img=" + img);
+};
+
+scwin.btn_applyId_onclick = function (e) {
+    grd_data.setHeaderBackgroundColor("header1", ibx_color.getValue());
+    scwin.printHeader("ID 적용(" + ibx_color.getValue() + ")");
+};
+
+scwin.btn_applyIndex_onclick = function (e) {
+    grd_data.setHeaderBackgroundColor(1, ibx_color.getValue());
+    scwin.printHeader("index 적용(" + ibx_color.getValue() + ")");
+};
+
+scwin.btn_clearEmpty_onclick = function (e) {
+    grd_data.setHeaderBackgroundColor("header1", "");
+    scwin.printHeader("빈 값 복원");
+};
+
+scwin.btn_clearNull_onclick = function (e) {
+    grd_data.setHeaderBackgroundColor("header1", null);
+    scwin.printHeader("null 복원");
+};
+
+scwin.btn_changeImage_onclick = function (e) {
+    grd_data.getHeaderLayer("header1").style.setProperty("background-image", "linear-gradient(rgb(255, 255, 0), rgb(0, 255, 255))");
+    scwin.printHeader("이미지 변경");
+};
+
+scwin.btn_addClass_onclick = function (e) {
+    grd_data.setHeaderClass("header1", "waea1466_custom");
+    scwin.printHeader("사용자 클래스");
+};
+
+scwin.btn_removeClass_onclick = function (e) {
+    grd_data.removeHeaderClass("header1", "waea1466_custom");
+    scwin.printHeader("클래스 제거");
+};
+
+scwin.btn_recreate_onclick = function (e) {
+    grd_data.setGridStyle(scwin.initGrid);
+    scwin.printHeader("그리드 재생성");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1466] setHeaderBackgroundColor 로 지정한 헤더 색상이 기본 배경 이미지에 가려지지 않음&lt;/b&gt;&lt;br/&gt;[전제] 헤더에 기본 배경(그라데이션 + 회색) 적용&lt;br/&gt;[확인 방법] 색상 입력 → [ID 적용] / [index 적용] 클릭 → Column 1 헤더 색 확인, [빈 값 복원] / [null 복원] 클릭 → 기본 배경 확인&lt;br/&gt;[기대] 지정 색상이 Column 1 헤더에 그대로 표시(배경 이미지 없음), 빈 값·null 이면 기본 배경 복원, 색상 적용 뒤 바꾼 배경 이미지는 복원 시 유지"></w2:textbox>
+
+			<w2:gridView id="grd_data" class="waea1466_grid" dataList="data:dlt_data" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:500px;height:100px;">
+				<w2:header id="gridHeader" style="">
+					<w2:row id="headerRow" style="">
+						<w2:column id="header0" inputType="text" value="Column 0" width="150" style="height:40px;"></w2:column>
+						<w2:column id="header1" inputType="text" value="Column 1" width="150" style="height:40px;"></w2:column>
+						<w2:column id="header2" inputType="text" value="Column 2" width="150" style="height:40px;"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gridBody" style="">
+					<w2:row id="bodyRow" style="">
+						<w2:column id="col0" inputType="text" width="150"></w2:column>
+						<w2:column id="col1" inputType="text" width="150"></w2:column>
+						<w2:column id="col2" inputType="text" width="150"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+				<w2:textbox id="" label="색상" style="width:40px;"></w2:textbox>
+				<xf:input id="ibx_color" style="width:150px;height:30px;"></xf:input>
+				<w2:button ev:onclick="scwin.btn_applyId_onclick" id="btn_applyId" label="ID 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_applyIndex_onclick" id="btn_applyIndex" label="index 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_clearEmpty_onclick" id="btn_clearEmpty" label="빈 값 복원" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_clearNull_onclick" id="btn_clearNull" label="null 복원" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_changeImage_onclick" id="btn_changeImage" label="이미지 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_addClass_onclick" id="btn_addClass" label="사용자 클래스" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_removeClass_onclick" id="btn_removeClass" label="클래스 제거" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_recreate_onclick" id="btn_recreate" label="그리드 재생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1423(11월정기 1694R): realtimeView advancedExcelDownload removeColumns 의 공백·문자·범위 초과 항목은 무시하고 지정한 Column 만 제외 -->
+	<!-- 첨부 WAEA_1423_realtimeView_removeColumns_combos.xml 기반. 병합(mergeCell) 조합은 별개 결함(D301)이라 제외. -->
+	<head meta_screenName="[WAEA-1423] realtimeView advancedExcelDownload removeColumns 무효 항목 무시" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dataList1" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="time" name="시간" dataType="text"></w2:column>
+						<w2:column id="price" name="체결가" dataType="text"></w2:column>
+						<w2:column id="exchange" name="거래소" dataType="text"></w2:column>
+						<w2:column id="qty" name="수량" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    dataList1.setJSON([
+        { time: "t1", price: "p1", exchange: "KRX", qty: "q1" },
+        { time: "t2", price: "p2", exchange: "NXT", qty: "q2" },
+        { time: "t3", price: "p3", exchange: "KRX", qty: "q3" }
+    ]);
+};
+
+// removeColumns 지정 다운로드(추가 옵션 extra), 리턴 값 = 전달한 removeColumns
+scwin.download = function (removeColumns, extra) {
+    var options = { fileName: "rv_removeColumns.xlsx", removeColumns: removeColumns };
+    for (var key in extra) {
+        options[key] = extra[key];
+    }
+    realtimeView1.advancedExcelDownload(options);
+    scwin.setReturnValue("removeColumns=[" + removeColumns + "]");
+};
+
+scwin.btn_space_onclick = function (e) {
+    scwin.download(" ,1");
+};
+
+scwin.btn_text_onclick = function (e) {
+    scwin.download("abc,1");
+};
+
+scwin.btn_middle_onclick = function (e) {
+    scwin.download("0, ,2");
+};
+
+scwin.btn_range_onclick = function (e) {
+    scwin.download("2147483648,1");
+};
+
+scwin.btn_zero_onclick = function (e) {
+    scwin.download("01,1");
+};
+
+scwin.btn_number_onclick = function (e) {
+    scwin.download(1);
+};
+
+scwin.btn_normal_onclick = function (e) {
+    scwin.download("1,3");
+};
+
+// 거래소 숨김 상태에서 다운로드 후 다시 표시
+scwin.btn_hidden_onclick = function (e) {
+    realtimeView1.setColumnVisible("exchange", false);
+    scwin.download(" ,1");
+    realtimeView1.setColumnVisible("exchange", true);
+};
+
+scwin.btn_order_onclick = function (e) {
+    scwin.download(" ,1", { columnMove: true, columnOrder: "1,0,2,3" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1423] realtimeView 엑셀 다운로드 removeColumns 에 공백·문자 항목이 있어도 지정한 열만 제외&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 버튼 클릭 후 내려받은 엑셀의 헤더(열) 확인&lt;br/&gt;[기대] &quot; ,1&quot;·&quot;abc,1&quot;·&quot;2147483648,1&quot;·&quot;01,1&quot;·숫자 1 → 시간·거래소·수량, &quot;0, ,2&quot; → 체결가·수량, &quot;1,3&quot; → 시간·거래소, 거래소 숨김 + &quot; ,1&quot; → 시간·수량, 열 순서 &quot;1,0,2,3&quot; + &quot; ,1&quot; → 시간·거래소·수량 (첫 열 제외·빈 시트 없음)"></w2:textbox>
+
+			<xf:group style="position:relative;width:520px;height:130px;">
+				<w2:realtimeView id="realtimeView1" style="width:100%;height:100%;" dataList="dataList1" defaultHeaderCellHeight="26" defaultCellHeight="26"
+					visibleRowNum="4" autoFit="lastColumn">
+					<w2:header id="header1">
+						<w2:row id="hrow1">
+							<w2:column width="100" id="hc_time" value="시간"></w2:column>
+							<w2:column width="120" id="hc_price" value="체결가"></w2:column>
+							<w2:column width="100" id="hc_exchange" value="거래소"></w2:column>
+							<w2:column width="100" id="hc_qty" value="수량"></w2:column>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody1">
+						<w2:row id="brow1">
+							<w2:column width="100" id="time" value="" dataType="text"></w2:column>
+							<w2:column width="120" id="price" value="" dataType="text"></w2:column>
+							<w2:column width="100" id="exchange" value="" dataType="text"></w2:column>
+							<w2:column width="100" id="qty" value="" dataType="text"></w2:column>
+						</w2:row>
+					</w2:gBody>
+				</w2:realtimeView>
+			</xf:group>
+			<xf:group style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+				<w2:button id="btn_space" label="공백 &quot; ,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_space_onclick"></w2:button>
+				<w2:button id="btn_text" label="문자 &quot;abc,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_text_onclick"></w2:button>
+				<w2:button id="btn_middle" label="중간 공백 &quot;0, ,2&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_middle_onclick"></w2:button>
+				<w2:button id="btn_range" label="범위 초과 &quot;2147483648,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_range_onclick"></w2:button>
+				<w2:button id="btn_zero" label="선행 0 &quot;01,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_zero_onclick"></w2:button>
+				<w2:button id="btn_number" label="숫자 1" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_number_onclick"></w2:button>
+				<w2:button id="btn_normal" label="정상 &quot;1,3&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_normal_onclick"></w2:button>
+				<w2:button id="btn_hidden" label="거래소 숨김 + &quot; ,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_hidden_onclick"></w2:button>
+				<w2:button id="btn_order" label="열 순서 &quot;1,0,2,3&quot; + &quot; ,1&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_order_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection></w2:workflowCollection>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1353 (11월정기 1694R): config date minYear=1·maxYear=9999 에서 WebSquare.date.dateAdd·dateDiff·dateTimeAdd 와 부모·자식 화면 $p.dateAdd·$p.dateDiff 의 0001~0999년 계산 지원. 달력 컴포넌트의 1000년 미만 지원은 댓글로 범위 제외 → 일반 연도 달력 선택만 회귀 확인 -->
+		<!-- 첨부: verify_WAEA-1353_ext.xml 의 계산 케이스 일부와 댓글 고객사 테스트 가이드 호출만 사용 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    ica_date.setValue("20261201");
+    scwin.setReturnValue("config date minYear=" + WebSquare.core.getConfiguration("/WebSquare/date/minYear/@value") + ",maxYear=" + WebSquare.core.getConfiguration("/WebSquare/date/maxYear/@value"));
+};
+
+scwin.out = function (name, value) {
+    scwin.setReturnValue(name + "=" + value);
+};
+
+// 저연도(0001~0999) 계산 — 월말·2월 말·연도 넘김 경계 포함
+scwin.btn_low_onclick = function (e) {
+    var D = WebSquare.date;
+    scwin.out("dateAdd(00010101,1)", D.dateAdd("00010101", 1));
+    scwin.out("dateAdd(00991231,1)", D.dateAdd("00991231", 1));
+    scwin.out("dateAdd(00010131,1)", D.dateAdd("00010131", 1));
+    scwin.out("dateAdd(00010228,1)", D.dateAdd("00010228", 1));
+    scwin.out("dateAdd(00040228,1)", D.dateAdd("00040228", 1));
+    scwin.out("dateAdd(09991231,1)", D.dateAdd("09991231", 1));
+    scwin.out("dateDiff(00991231,01000101)", D.dateDiff("00991231", "01000101"));
+    scwin.out("dateTimeAdd(0001010123,2,hour)", D.dateTimeAdd("0001010123", 2, "hour"));
+    scwin.out("$p.dateAdd(00991231,1)", $p.dateAdd("00991231", 1));
+    scwin.out("$p.dateDiff(00991231,01000101)", $p.dateDiff("00991231", "01000101"));
+    scwin.out("$p.dateAdd(000112,1,month)", $p.dateAdd("000112", 1, "month"));
+    scwin.out("getMaxMinYear", JSON.stringify(D.getMaxMinYear()));
+};
+
+// 일반 연도 계산(회귀)
+scwin.btn_normal_onclick = function (e) {
+    var D = WebSquare.date;
+    scwin.out("dateAdd(20240228,1)", D.dateAdd("20240228", 1));
+    scwin.out("dateAdd(20261231,1)", D.dateAdd("20261231", 1));
+    scwin.out("dateDiff(20260101,20261231)", D.dateDiff("20260101", "20261231"));
+    scwin.out("dateTimeAdd(202612312359,1,minute)", D.dateTimeAdd("202612312359", 1, "minute"));
+    scwin.out("$p.dateAdd(202601,1,month)", $p.dateAdd("202601", 1, "month"));
+};
+
+// 자식 화면(wframe) $p 로 저연도 계산
+scwin.btn_sub_onclick = function (e) {
+    wfm_sub.getWindow().scwin.calc();
+};
+
+scwin.ica_date_onviewchange = function (info) {
+    scwin.setReturnValue("onviewchange " + ica_date.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1353] 날짜 계산 함수 0001~0999년 지원(config date minYear=1·maxYear=9999)&lt;/b&gt;&lt;br/&gt;[전제] config 의 date minYear·maxYear 를 바꿔 페이지를 다시 연다(달력 컴포넌트의 1000년 미만 지원은 범위 제외)&lt;br/&gt;[확인 방법] 저연도 계산·자식 화면 계산·일반 연도 계산 버튼 클릭, 달력 아이콘으로 2026-12-15·2026-12-31 선택&lt;br/&gt;[기대] minYear=1·maxYear=9999 = dateAdd(00010101,1)=00010102·dateAdd(00991231,1)=01000101·dateDiff(00991231,01000101)=1·dateTimeAdd(0001010123,2,hour)=0001010201, 부모·자식 화면 $p 동일 / 미설정 = 저연도 계산 시 '연도는 1901부터 2099사이' 알림 / 일반 연도 계산·달력 선택은 설정과 관계없이 동일"></w2:textbox>
+
+			<xf:group style="display:flex;gap:8px;align-items:center;">
+				<w2:textbox id="lbl_ica" label="달력(초기값 2026-12-01)" style="height:23px;"></w2:textbox>
+				<w2:inputCalendar id="ica_date" calendarValueType="yearMonthDate" renderType="component" style="width:150px;height:23px;" ev:onviewchange="scwin.ica_date_onviewchange"></w2:inputCalendar>
+				<w2:wframe id="wfm_sub" scope="true" src="/sample/common_link/date_lowYearCalc_WAEA-1353_sub.xml" style="width:200px;height:30px;"></w2:wframe>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_low" label="저연도 계산" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_low_onclick"></w2:button>
+				<w2:button id="btn_sub" label="자식 화면 계산" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_sub_onclick"></w2:button>
+				<w2:button id="btn_normal" label="일반 연도 계산" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_normal_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

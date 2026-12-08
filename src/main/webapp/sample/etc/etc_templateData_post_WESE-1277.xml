@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WESE-1277(9월정기 1663R): 기본 템플릿(websquare.wq) 고정 토큰 치환 자체 구현 전환 — JSON/XML POST 값이 화면 수신값과 같음(한글·따옴표·역슬래시, 숫자 7·false·null 보존, 미치환 placeholder 없음) -->
+	<!-- 첨부: WESE1277_templateData.xml 의 기본 템플릿 POST(JSON·XML) 부분만 사용. ShortURL(*.w5)은 web.xml 매핑 필요로 제외 -->
+	<head meta_screenName="[WESE-1277] 기본 템플릿 JSON/XML POST 수신값 일치" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.JSON_DATA = '{"value":"한글 \\"quote\\" C:\\\\temp\\\\file","count":7,"enabled":false,"empty":null}';
+scwin.XML_DATA = '<data><value>한글 "quote" C:\\temp\\file</value><count>7</count></data>';
+
+scwin.onpageload = function () {
+    txa_json.setValue(scwin.JSON_DATA);
+    txa_xml.setValue(scwin.XML_DATA);
+
+    var ext = window.WebSquareExternal || {};
+    var xml = ext.xmlInstance;
+    var json = ext.jsonInstance;
+    // 응답 HTML 의 인라인 스크립트에 남은 $토큰$ 확인
+    var inline = Array.prototype.map.call(document.scripts, function (s) { return s.src ? "" : s.text; }).join("\n");
+    var placeholder = /\$[a-z_]+\$/i.test(inline) ? "있음" : "없음";
+
+    if (xml) {
+        var doc = (typeof xml === "string") ? new DOMParser().parseFromString(xml, "text/xml") : xml;
+        var sent = new DOMParser().parseFromString(scwin.XML_DATA, "text/xml");
+        var ser = new XMLSerializer();
+        scwin.setReturnValue("type:xmlInstance");
+        scwin.setReturnValue("value:" + doc.getElementsByTagName("value")[0].textContent);
+        scwin.setReturnValue("count:" + doc.getElementsByTagName("count")[0].textContent);
+        scwin.setReturnValue("same:" + (ser.serializeToString(doc) === ser.serializeToString(sent)));
+        scwin.setReturnValue("placeholder:" + placeholder);
+    } else if (json) {
+        var obj = (typeof json === "string") ? JSON.parse(json) : json;
+        scwin.setReturnValue("type:jsonInstance");
+        scwin.setReturnValue("value:" + obj.value);
+        scwin.setReturnValue("count:" + obj.count + "|" + typeof obj.count);
+        scwin.setReturnValue("enabled:" + obj.enabled + "|" + typeof obj.enabled);
+        scwin.setReturnValue("empty:" + obj.empty + "|" + ("empty" in obj));
+        scwin.setReturnValue("same:" + (JSON.stringify(obj) === JSON.stringify(JSON.parse(scwin.JSON_DATA))));
+        scwin.setReturnValue("placeholder:" + placeholder);
+    } else {
+        scwin.setReturnValue("type:없음");
+    }
+};
+
+// 기본 템플릿(websquare.wq)에 form POST — 본문 맨 앞이 targetInstance
+scwin.post = function (value) {
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = "websquare.wq?w2xPath=/sample/etc/etc_templateData_post_WESE-1277.xml";
+    form.acceptCharset = "UTF-8";
+    [["targetInstance", ""], ["instance", value]].forEach(function (f) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = f[0];
+        input.value = f[1];
+        form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+};
+
+scwin.btn_postJson_onclick = function (e) {
+    scwin.post(txa_json.getValue());
+};
+
+scwin.btn_postXml_onclick = function (e) {
+    scwin.post(txa_xml.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1277] 기본 템플릿에 JSON/XML 을 POST 하면 화면이 받은 값이 보낸 값과 같음&lt;/b&gt;&lt;br/&gt;[전제] 250 확인 대기 — 로컬 Studio 미리보기 서버는 websquare.wq 미응답&lt;br/&gt;[확인 방법] 기본 템플릿 POST (JSON) 또는 (XML) 클릭 → 다시 열린 화면의 리턴 값 확인&lt;br/&gt;[기대] 한글·큰따옴표·역슬래시(C:\temp\file) 유지, JSON 숫자 7·false·null 보존, same:true, placeholder:없음, 스크립트 오류 없음"></w2:textbox>
+
+			<w2:textbox id="" label="보낼 JSON" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<xf:textarea id="txa_json" style="width:700px;height:50px;font-family:monospace;"></xf:textarea>
+			<w2:textbox id="" label="보낼 XML" style="font-weight:bold;margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<xf:textarea id="txa_xml" style="width:700px;height:50px;font-family:monospace;"></xf:textarea>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button ev:onclick="scwin.btn_postJson_onclick" id="btn_postJson" label="기본 템플릿 POST (JSON)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_postXml_onclick" id="btn_postXml" label="기본 템플릿 POST (XML)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

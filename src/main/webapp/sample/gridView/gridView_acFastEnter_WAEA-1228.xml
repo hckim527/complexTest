@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView autoComplete 셀에서 첫 글자 입력 후 Enter 를 빠르게 연속 입력해도 모든 행에 값이 세팅되어야 함(+initGrid 후 재입력) / WAEA-1228 / 확인 9월정기 1663R -->
+<!-- 고객 조건: DataList 100 Row 중 filter 23 Row 를 목록으로 사용, keyMoveEditMode·moveKeyEditMode=true, editModeEvent=onclick(첨부 init 샘플 조건), noResult=first(Enter 시 검색 첫 항목 선택) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="no" dataType="text"/>
+						<w2:column id="col2" name="item" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_code" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"/>
+						<w2:column id="label" name="label" dataType="text"/>
+						<w2:column id="grp" name="grp" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:linkedDataList id="ldt_code" bind="dlt_code">
+					<w2:condition type="filter"><![CDATA[grp == 'Y']]></w2:condition>
+				</w2:linkedDataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.NAMES = ["진찰료", "입원료", "투약료", "주사료", "마취료", "처치료", "수술료", "검사료", "영상료", "방사선료", "치료재료대", "재활료",
+	"정신요법료", "혈액료", "CT료", "MRI료", "PET료", "초음파료", "식대", "보철료", "교정료", "선별료", "기타료"];
+
+// 코드 100 Row(앞 77 Row 는 filter 제외 grp=N, 같은 첫 글자로 시작) + 목록 23 Row(grp=Y, 첫 글자 A~W), 그리드 20 Row
+scwin.onpageload = function() {
+	var codes = [];
+	for (var i = 0; i < 77; i++) {
+		codes.push({ value: "X" + (i + 1), label: String.fromCharCode(65 + (i % 23)) + "0제외" + (i + 1), grp: "N" });
+	}
+	for (var j = 0; j < 23; j++) {
+		codes.push({ value: "C" + (j + 1), label: String.fromCharCode(65 + j) + scwin.NAMES[j], grp: "Y" });
+	}
+	dlt_code.setJSON(codes);
+	dlt_data.setJSON(scwin.emptyRows());
+};
+
+scwin.emptyRows = function() {
+	var rows = [];
+	for (var i = 0; i < 20; i++) {
+		rows.push({ col1: String(i + 1), col2: "" });
+	}
+	return rows;
+};
+
+// 전체 행 데이터값·표시값 한 줄씩
+scwin.btn_check_onclick = function(e) {
+	var values = [], labels = [];
+	for (var r = 0; r < dlt_data.getRowCount(); r++) {
+		values.push(dlt_data.getCellData(r, "col2"));
+		labels.push(grd1.getCellDisplayData(r, "col2"));
+	}
+	scwin.setReturnValue("value=" + values.join(","));
+	scwin.setReturnValue("label=" + labels.join(","));
+};
+
+// initGrid 후 빈 데이터로 다시 세팅
+scwin.btn_init_onclick = function(e) {
+	grd1.initGrid();
+	dlt_data.setJSON(scwin.emptyRows());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1228] gridView autoComplete 셀에서 첫 글자 입력 후 Enter 를 빠르게 연속 입력해도 모든 행에 값이 세팅되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 목록 = 코드 100 Row 중 filter 된 23 Row(A진찰료~W기타료), 앞쪽 제외 Row(A0제외1 등)는 목록에 없음, Enter 시 검색된 첫 항목 선택&lt;br/&gt;[확인 방법] 1행 item 셀 클릭 후 행마다 첫 글자(A, B, C …) 입력 → 바로 Enter 를 20행까지 빠르게 반복하고 [셀 값 확인], [initGrid 후 초기화] 후 같은 방법으로 다시 입력해 [셀 값 확인]&lt;br/&gt;[기대] 20행 모두 입력한 글자로 시작하는 목록 항목이 세팅됨(value=C1,C2 … / label=A진찰료,B입원료 …), 빈 행·제외 Row 값 없음"></w2:textbox>
+
+			<w2:gridView id="grd1" dataList="data:dlt_data" style="width:320px;height:260px;" keyMoveEditMode="true" moveKeyEditMode="true" editModeEvent="onclick">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hcol1" inputType="text" value="no" width="60"/>
+						<w2:column id="hcol2" inputType="text" value="item" width="200"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="col1" inputType="text" width="60" readOnly="true"/>
+						<w2:column id="col2" inputType="autoComplete" width="200" textAlign="left" noResult="first">
+							<w2:choices>
+								<w2:itemset nodeset="data:ldt_code">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="셀 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_init_onclick" id="btn_init" label="initGrid 후 초기화" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView checkboxRadioOnActiveCellClick: true 면 checkbox/radio 셀 여백 클릭 시 값 유지·oncellclick 만 발생, input 직접 클릭은 onviewchange→oncellclick / WAEA-1191 / 확인 9월정기 1663R -->
+<!-- 첨부: WAEA_1191_gridView_checkbox_onActiveCellClick.xml 의 그리드별 옵션 조합만 사용, 이벤트·값 출력 간소화 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data1" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="name" name="name" dataType="text"/>
+						<w2:column id="chk" name="chk" dataType="text"/>
+						<w2:column id="rdo" name="rdo" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_data2" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="name" name="name" dataType="text"/>
+						<w2:column id="chk" name="chk" dataType="text"/>
+						<w2:column id="rdo" name="rdo" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_data3" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="name" name="name" dataType="text"/>
+						<w2:column id="chk" name="chk" dataType="text"/>
+						<w2:column id="rdo" name="rdo" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var data = [
+		{ name: "row0", chk: "0", rdo: "0" },
+		{ name: "row1", chk: "0", rdo: "0" },
+		{ name: "row2", chk: "0", rdo: "0" }
+	];
+	dlt_data1.setJSON(data);
+	dlt_data2.setJSON(data);
+	dlt_data3.setJSON(data);
+	grd1.setCellDisabled(1, "chk", true);
+	grd1.setCellReadOnly(2, "chk", true);
+};
+
+// 출력: <그리드> cellclick <row>,<col>=<현재값> / <그리드> viewchange <row>,<col> <이전값>><새값>
+scwin.printCellClick = function(name, grid, rowIndex, colId) {
+	scwin.setReturnValue(name + " cellclick " + rowIndex + "," + colId + "=" + grid.getCellData(rowIndex, colId));
+};
+
+scwin.printViewChange = function(name, info) {
+	scwin.setReturnValue(name + " viewchange " + info.rowIndex + "," + info.colId + " " + info.oldValue + ">" + info.newValue);
+};
+
+scwin.grd1_oncellclick = function(rowIndex, columnIndex, columnId) {
+	scwin.printCellClick("grd1", grd1, rowIndex, columnId);
+};
+
+scwin.grd1_onviewchange = function(info) {
+	scwin.printViewChange("grd1", info);
+};
+
+scwin.grd2_oncellclick = function(rowIndex, columnIndex, columnId) {
+	scwin.printCellClick("grd2", grd2, rowIndex, columnId);
+};
+
+scwin.grd2_onviewchange = function(info) {
+	scwin.printViewChange("grd2", info);
+};
+
+scwin.grd3_oncellclick = function(rowIndex, columnIndex, columnId) {
+	scwin.printCellClick("grd3", grd3, rowIndex, columnId);
+};
+
+scwin.grd3_onviewchange = function(info) {
+	scwin.printViewChange("grd3", info);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1191] gridView checkboxRadioOnActiveCellClick=true 면 checkbox/radio 셀 여백 클릭 시 값은 그대로 두고 oncellclick 만 발생&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 checkbox·radio 셀의 여백(체크박스 바깥)과 체크박스를 클릭&lt;br/&gt;[기대] grd1 여백=oncellclick 1회·값 유지, 체크박스=onviewchange→oncellclick·값 변경, row1(disabled)·row2(readOnly) 여백=이벤트 없음 / grd2(기본) 여백=이벤트 없음 / grd3(checkOnCellClick=true) 여백=값 변경+이벤트"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd1 : checkboxRadioOnActiveCellClick=true, checkboxRadioOnCellClick=false (row1 chk disabled, row2 chk readOnly)" style="height:56px;width:300px;"></w2:textbox>
+					<w2:gridView id="grd1" dataList="data:dlt_data1" style="width:300px;height:170px;" checkboxRadioOnActiveCellClick="true" checkboxRadioOnCellClick="false" scrollByColumn="false"
+						ev:oncellclick="scwin.grd1_oncellclick" ev:onviewchange="scwin.grd1_onviewchange">
+						<w2:header id="header1">
+							<w2:row id="hRow1">
+								<w2:column id="h1name" inputType="text" value="name" width="80" displayMode="label"/>
+								<w2:column id="h1chk" inputType="text" value="chk" width="100" displayMode="label"/>
+								<w2:column id="h1rdo" inputType="text" value="rdo" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="bRow1">
+								<w2:column id="name" inputType="text" width="80" displayMode="label" readOnly="true"/>
+								<w2:column id="chk" inputType="checkbox" width="100" displayMode="label"/>
+								<w2:column id="rdo" inputType="radio" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd2 : checkboxRadioOnActiveCellClick 미설정(기본 false)" style="height:56px;width:300px;"></w2:textbox>
+					<w2:gridView id="grd2" dataList="data:dlt_data2" style="width:300px;height:170px;" scrollByColumn="false"
+						ev:oncellclick="scwin.grd2_oncellclick" ev:onviewchange="scwin.grd2_onviewchange">
+						<w2:header id="header2">
+							<w2:row id="hRow2">
+								<w2:column id="h2name" inputType="text" value="name" width="80" displayMode="label"/>
+								<w2:column id="h2chk" inputType="text" value="chk" width="100" displayMode="label"/>
+								<w2:column id="h2rdo" inputType="text" value="rdo" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="bRow2">
+								<w2:column id="name" inputType="text" width="80" displayMode="label" readOnly="true"/>
+								<w2:column id="chk" inputType="checkbox" width="100" displayMode="label"/>
+								<w2:column id="rdo" inputType="radio" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd3 : checkboxRadioOnActiveCellClick=true + checkOnCellClick=true" style="height:56px;width:300px;"></w2:textbox>
+					<w2:gridView id="grd3" dataList="data:dlt_data3" style="width:300px;height:170px;" checkboxRadioOnActiveCellClick="true" checkOnCellClick="true" scrollByColumn="false"
+						ev:oncellclick="scwin.grd3_oncellclick" ev:onviewchange="scwin.grd3_onviewchange">
+						<w2:header id="header3">
+							<w2:row id="hRow3">
+								<w2:column id="h3name" inputType="text" value="name" width="80" displayMode="label"/>
+								<w2:column id="h3chk" inputType="text" value="chk" width="100" displayMode="label"/>
+								<w2:column id="h3rdo" inputType="text" value="rdo" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody3">
+							<w2:row id="bRow3">
+								<w2:column id="name" inputType="text" width="80" displayMode="label" readOnly="true"/>
+								<w2:column id="chk" inputType="checkbox" width="100" displayMode="label"/>
+								<w2:column id="rdo" inputType="radio" width="100" displayMode="label"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

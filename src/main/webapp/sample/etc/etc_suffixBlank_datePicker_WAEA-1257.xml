@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1257(10월정기 1672R): datePicker yearSuffix / dateSuffix 를 "$blank" 로 선언하면 접미사 없이 표시 (미선언=언어팩, 일반 문자열=선언값 유지) -->
+	<!-- 첨부: WAEA_1257_QA_datePicker_blankSuffix.xml 의 세 datePicker 구성 사용. datePicker 그룹 없음 → etc -->
+	<head meta_screenName="[WAEA-1257] datePicker yearSuffix / dateSuffix $blank" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 연도·일 열의 첫 항목 ~ 마지막 항목 표시 문자열
+scwin.colText = function (comp, colType) {
+    var arr = comp.childControlList[comp.colTypeObj[colType]].itemArr;
+    return arr[0].label + "~" + arr[arr.length - 1].label;
+};
+
+// 접미사 확인: 세 datePicker 의 연도·일 열 표시 문자열 출력
+scwin.btn_check_onclick = function (e) {
+    var list = [dp_blank, dp_custom, dp_default];
+    for (var i = 0; i < list.length; i++) {
+        scwin.setReturnValue(list[i].id + " 연도=" + scwin.colText(list[i], "year") + " 일=" + scwin.colText(list[i], "date"));
+    }
+};
+
+// 세 datePicker 에 같은 값 설정
+scwin.setAll = function (value) {
+    dp_blank.setValue(value);
+    dp_custom.setValue(value);
+    dp_default.setValue(value);
+};
+
+scwin.btn_setFeb_onclick = function (e) {
+    scwin.setAll("20260215");
+};
+
+scwin.btn_setMar_onclick = function (e) {
+    scwin.setAll("20260315");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1257] datePicker 에 yearSuffix / dateSuffix 를 &quot;$blank&quot; 로 선언하면 접미사 없이 표시&lt;/b&gt;&lt;br/&gt;[확인 방법] [접미사 확인] 클릭, [2월 15일로 설정]→[3월 15일로 설정] 클릭 후 다시 [접미사 확인]&lt;br/&gt;[기대] ① $blank 는 연도 1978·일 1 처럼 숫자만, ② Y/D 선언값 유지, ③ 미선언은 언어팩(년/일). 2월→3월 변경 후 늘어난 29~31일도 같은 형식"></w2:textbox>
+
+			<xf:group id="grp_target" style="display:flex;gap:12px;">
+				<xf:group id="grp_dp1" style="">
+					<w2:textbox escape="false" id="" label="① yearSuffix=&quot;$blank&quot; dateSuffix=&quot;$blank&quot;" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_blank" calendarValueType="yearMonthDate" yearSuffix="$blank" dateSuffix="$blank" style="width:300px;height:190px;position:relative;"></w2:datePicker>
+				</xf:group>
+				<xf:group id="grp_dp2" style="">
+					<w2:textbox escape="false" id="" label="② yearSuffix=&quot;Y&quot; dateSuffix=&quot;D&quot;" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_custom" calendarValueType="yearMonthDate" yearSuffix="Y" dateSuffix="D" style="width:300px;height:190px;position:relative;"></w2:datePicker>
+				</xf:group>
+				<xf:group id="grp_dp3" style="">
+					<w2:textbox escape="false" id="" label="③ 미선언(언어팩)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:datePicker id="dp_default" calendarValueType="yearMonthDate" style="width:300px;height:190px;position:relative;"></w2:datePicker>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="접미사 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setFeb_onclick" id="btn_setFeb" label="2월 15일로 설정" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setMar_onclick" id="btn_setMar" label="3월 15일로 설정" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

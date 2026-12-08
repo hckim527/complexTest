@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload loadingMode SAX + chunkNum 업로드 시 onfilereadend 가 전체 업로드 완료 후 1회만 발생, 대문자 확장자(.XLS) 업로드 후 업로드 창 닫힘 / WESE-1260 / 확인 9월정기 1663R -->
+<!-- 첨부 jodal_gridview_advancedexcelupload_onfilereadend.xml(SAX chunkNum 1000·POI 대조, wframe) 구성을 3 컬럼으로 간소화, 1100 Row 파일은 같은 행수로 새로 만듦 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="이름" dataType="text"></w2:column>
+						<w2:column id="col2" name="부서" dataType="text"></w2:column>
+						<w2:column id="col3" name="번호" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.readEndCount = 0;
+
+scwin.btn_sax_onclick = function(e) {
+	gridView1.advancedExcelUpload({ wframe: true, headerExist: "1", loadingMode: "SAX", chunkNum: 1000 });
+};
+
+scwin.btn_poi_onclick = function(e) {
+	gridView1.advancedExcelUpload({ wframe: true, headerExist: "1", loadingMode: "POI" });
+};
+
+scwin.btn_saxXHR_onclick = function(e) {
+	gridView1.advancedExcelUpload({ wframe: true, useXHR: true, headerExist: "1", loadingMode: "SAX", chunkNum: 1000 });
+};
+
+scwin.btn_saxPopup_onclick = function(e) {
+	gridView1.advancedExcelUpload({ headerExist: "1", loadingMode: "SAX", chunkNum: 1000 });
+};
+
+// 업로드 완료: "발생 횟수|Row 수|마지막 Row 이름"
+scwin.gridView1_onfilereadend = function(value) {
+	scwin.readEndCount++;
+	var cnt = dataList1.getRowCount();
+	scwin.setReturnValue(scwin.readEndCount + "|" + cnt + "|" + (cnt > 0 ? dataList1.getCellData(cnt - 1, "col1") : ""));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.readEndCount = 0;
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1260] SAX + chunkNum 1000 으로 1100 Row 엑셀 업로드 시 onfilereadend 가 업로드 완료 후 1번만 발생해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 1100 Row xlsx(또는 대문자 확장자 .XLS) 선택 → 전송&lt;br/&gt;[기대] 리턴 값이 '1|1100|name1100' 한 줄(발생 1번·1100 Row 전체), 업로드 창 닫힘 / .XLS 는 '1|3|name3' 후 업로드 창 닫힘"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="120" value="이름"></w2:column>
+						<w2:column id="column2" inputType="text" width="120" value="부서"></w2:column>
+						<w2:column id="column3" inputType="text" width="120" value="번호"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="120"></w2:column>
+						<w2:column id="col2" inputType="text" width="120"></w2:column>
+						<w2:column id="col3" inputType="text" width="120"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_sax" label="SAX chunkNum 1000(wframe)" ev:onclick="scwin.btn_sax_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_poi" label="POI(wframe)" ev:onclick="scwin.btn_poi_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxXHR" label="SAX chunkNum 1000(wframe, useXHR)" ev:onclick="scwin.btn_saxXHR_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_saxPopup" label="SAX chunkNum 1000(팝업 창)" ev:onclick="scwin.btn_saxPopup_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

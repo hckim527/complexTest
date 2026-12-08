@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 부모 dataList 필터 상태에서 linkedDataList 의 getRowXML 행·XML rowStatus·getRangeData 값이 정상 반환 (WESE-1297 후속) / WAEA-1272 / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_linkedDataList_residual_rowStatus_rowXML_rangeData.xml 의 dataList·linkedDataList 구성과 필터 조건만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="gdl_org" rowNumData="true">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="cat1" name="category1"></w2:column>
+						<w2:column dataType="text" id="cat2" name="category2"></w2:column>
+						<w2:column dataType="text" id="label" name="display"></w2:column>
+						<w2:column dataType="text" id="value" name="code"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><cat1><![CDATA[A]]></cat1><cat2><![CDATA[A1]]></cat2><label><![CDATA[A-A1-1]]></label><value><![CDATA[AA11]]></value></w2:row>
+						<w2:row><cat1><![CDATA[A]]></cat1><cat2><![CDATA[A1]]></cat2><label><![CDATA[A-A1-2]]></label><value><![CDATA[AA12]]></value></w2:row>
+						<w2:row><cat1><![CDATA[A]]></cat1><cat2><![CDATA[A2]]></cat2><label><![CDATA[A-A2-1]]></label><value><![CDATA[AA21]]></value></w2:row>
+						<w2:row><cat1><![CDATA[A]]></cat1><cat2><![CDATA[A2]]></cat2><label><![CDATA[A-A2-2]]></label><value><![CDATA[AA22]]></value></w2:row>
+						<w2:row><cat1><![CDATA[B]]></cat1><cat2><![CDATA[B1]]></cat2><label><![CDATA[B-B1-1]]></label><value><![CDATA[BB11]]></value></w2:row>
+						<w2:row><cat1><![CDATA[B]]></cat1><cat2><![CDATA[B1]]></cat2><label><![CDATA[B-B1-2]]></label><value><![CDATA[BB12]]></value></w2:row>
+						<w2:row><cat1><![CDATA[B]]></cat1><cat2><![CDATA[B2]]></cat2><label><![CDATA[B-B2-1]]></label><value><![CDATA[BB21]]></value></w2:row>
+						<w2:row><cat1><![CDATA[B]]></cat1><cat2><![CDATA[B2]]></cat2><label><![CDATA[B-B2-2]]></label><value><![CDATA[BB22]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:linkedDataList id="target1" bind="gdl_org">
+					<w2:condition type="filter"><![CDATA[cat1==ref("data:gdl_org.cat1")]]></w2:condition>
+				</w2:linkedDataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 수정 초기화 후 부모 필터(AA11·AA21·BB11·BB21) 적용, 표시 3번째 행(cat1=B)으로 이동 → linkedDataList = 원본 Row 4·6
+// useFilter=false 이면 필터 없이 원본 Row 4(cat1=B)로 이동 → linkedDataList = 원본 Row 4~7
+scwin.applySetup = function (useFilter) {
+	gdl_org.undoAll();
+	gdl_org.clearFilter();
+	if (useFilter) {
+		["AA11", "AA21", "BB11", "BB21"].forEach(function (key, i) {
+			gdl_org.setColumnFilter({ type: "row", colIndex: "value", key: key, condition: i == 0 ? "and" : "or" });
+		});
+		gdl_org.setRowPosition(2);
+	} else {
+		gdl_org.setRowPosition(4);
+	}
+};
+
+// XML → "index/value/rowStatus/statusValue" 목록
+scwin.xmlRows = function (xml) {
+	return Array.prototype.map.call(xml.getElementsByTagName("map"), function (map) {
+		var status = map.getElementsByTagName("rowStatus")[0];
+		return map.getAttribute("index") + "/" + map.getElementsByTagName("value")[0].textContent + "/" + status.textContent + "/" + status.getAttribute("statusValue");
+	}).join(",");
+};
+
+scwin.realRows = function () {
+	var arr = [];
+	for (var i = 0; i < target1.getRowCount(); i++) {
+		arr.push(target1.getRealRowIndex(i));
+	}
+	return arr.join(",");
+};
+
+scwin.btn_setup_onclick = function () {
+	scwin.applySetup(true);
+	scwin.setReturnValue("setup:display=" + gdl_org.getDataLength() + "|total=" + gdl_org.getTotalRow() + "|real=" + scwin.realRows());
+};
+
+scwin.btn_getRowXML_onclick = function () {
+	scwin.applySetup(true);
+	scwin.setReturnValue("getRowXML:" + scwin.xmlRows(target1.getRowXML(0)) + "," + scwin.xmlRows(target1.getRowXML(1))
+		+ "|getRowJSON:" + target1.getRowJSON(0).value + "," + target1.getRowJSON(1).value);
+};
+
+scwin.btn_getUpdatedXML_onclick = function () {
+	scwin.applySetup(true);
+	gdl_org.setCellData(2, "label", "MODIFIED");
+	scwin.setReturnValue("getUpdatedXML:" + scwin.xmlRows(target1.getUpdatedXML())
+		+ "|getAllXML:" + scwin.xmlRows(target1.getAllXML())
+		+ "|getUpdatedJSON:" + target1.getUpdatedJSON().map(function (r) { return r.value + "/" + r.rowStatus; }).join(","));
+	scwin.setReturnValue("org getUpdatedXML:" + scwin.xmlRows(gdl_org.getUpdatedXML()));
+};
+
+scwin.btn_getRangeData_onclick = function () {
+	scwin.applySetup(true);
+	scwin.setReturnValue("getRangeData:" + target1.getRangeData(0, 1).join(",")
+		+ "|getRangeJSON:" + target1.getRangeJSON(0, 1).map(function (r) { return [r.cat1, r.cat2, r.label, r.value].join(","); }).join(","));
+};
+
+scwin.btn_noFilter_onclick = function () {
+	scwin.applySetup(false);
+	gdl_org.setCellData(4, "label", "MODIFIED");
+	scwin.setReturnValue("noFilter:real=" + scwin.realRows()
+		+ "|getRowXML:" + scwin.xmlRows(target1.getRowXML(1))
+		+ "|getUpdatedXML:" + scwin.xmlRows(target1.getUpdatedXML())
+		+ "|getRangeData:" + target1.getRangeData(1, 2).join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1272] 원본 dataList 필터 상태에서 linkedDataList 의 getRowXML·getUpdatedXML·getAllXML·getRangeData 가 올바른 행·상태를 반환&lt;/b&gt;&lt;br/&gt;[전제] 원본 8행에 value AA11·AA21·BB11·BB21 필터 후 3번째 표시 행(cat1=B) 선택 → 링크 데이터는 원본 5·7번째 행(BB11·BB21)&lt;br/&gt;[확인 방법] 각 버튼 클릭(getUpdatedXML 은 BB11 행 label 수정 후 조회, 필터 미적용은 원본 필터 없이 같은 조회)&lt;br/&gt;[기대] getRowXML 두 행이 서로 다른 행(BB11·BB21)이고 getRowJSON 과 일치, XML rowStatus=U·statusValue=1, getRangeData 가 getRangeJSON 과 같은 두 행 값, 필터 미적용 시에도 정상 값"></w2:textbox>
+			<w2:gridView id="grd_linked" dataList="data:target1" style="width:400px;height:120px;" rowStatusVisible="true">
+				<w2:caption id="" value="target1 (링크)" style=""></w2:caption>
+				<w2:header id="" style="">
+					<w2:row id="" style="">
+						<w2:column id="" width="70" inputType="text" value="cat1"></w2:column>
+						<w2:column id="" width="70" inputType="text" value="cat2"></w2:column>
+						<w2:column id="" width="100" inputType="text" value="label"></w2:column>
+						<w2:column id="" width="90" inputType="text" value="value"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="" style="">
+					<w2:row id="" style="">
+						<w2:column id="cat1" width="70" inputType="text" displayMode="label"></w2:column>
+						<w2:column id="cat2" width="70" inputType="text" displayMode="label"></w2:column>
+						<w2:column id="label" width="100" inputType="text" displayMode="label"></w2:column>
+						<w2:column id="value" width="90" inputType="text" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_setup" label="필터 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setup_onclick"></w2:button>
+				<w2:button id="btn_getRowXML" label="getRowXML" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getRowXML_onclick"></w2:button>
+				<w2:button id="btn_getUpdatedXML" label="getUpdatedXML" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getUpdatedXML_onclick"></w2:button>
+				<w2:button id="btn_getRangeData" label="getRangeData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getRangeData_onclick"></w2:button>
+				<w2:button id="btn_noFilter" label="필터 미적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_noFilter_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea id="tbx_return" style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

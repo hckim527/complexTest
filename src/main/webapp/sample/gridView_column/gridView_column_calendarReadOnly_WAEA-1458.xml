@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView calendar Column(embeddedInput·senseReader) readOnly + noDisabledOnReadOnly="true" 시 readOnly 스타일 표시 / WAEA-1458 / 확인 11월정기 1694R -->
+<!-- 첨부: verify_WAEA-1458.xml 의 calendar Column 구성, WAEA_1458_gridView_calendar_readOnly.xml 의 senseReader 그리드·셀 readOnly 해제 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_emb" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="date" id="calNo" name="calNo"/><w2:column dataType="date" id="calDef" name="calDef"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_sr" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="date" id="cal" name="cal"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_emb.setJSON([{ calNo: "20261101", calDef: "20261101" }, { calNo: "20261102", calDef: "20261102" }, { calNo: "20261103", calDef: "20261103" }]);
+	grd_emb.setCellDisabled(2, "calNo", true);
+	dlt_sr.setJSON([{ cal: "20261101" }]);
+};
+
+scwin.grd_oncellclick = function(rowIndex, colIndex, colId) {
+	scwin.setReturnValue(this.getID() + " oncellclick " + rowIndex + " " + colId);
+};
+
+// Row 0 calNo 셀 readOnly 해제
+scwin.btn_editable_onclick = function(e) {
+	grd_emb.setCellReadOnly(0, "calNo", false);
+};
+
+// Row 0 calNo 값 출력
+scwin.btn_value_onclick = function(e) {
+	scwin.setReturnValue("calNo " + dlt_emb.getCellData(0, "calNo"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1458] gridView calendar Column 에 readOnly + noDisabledOnReadOnly=true 지정 시 입력창이 비활성이 아닌 readOnly 로 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] calNo 셀 입력창·달력 버튼 클릭 후 숫자 입력 → [값 확인], [Row 0 calNo readOnly 해제] 후 달력 버튼 클릭·날짜 선택 → [값 확인]&lt;br/&gt;[기대] calNo·senseReader 그리드 입력창은 readOnly(달력 안 열림·값 그대로·oncellclick 발생), calDef(미지정)·Row 2 calNo(셀 비활성)는 비활성, 해제 후 날짜 선택 가능"></w2:textbox>
+
+			<w2:textbox id="lbl_emb" label="embeddedInput 그리드 : calNo = readOnly + noDisabledOnReadOnly, calDef = readOnly 만 (대조), Row 2 calNo = 셀 비활성" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_emb" defaultCellHeight="30" ev:oncellclick="scwin.grd_oncellclick" id="grd_emb" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" style="width:420px;height:130px;">
+				<w2:header id="h1"><w2:row id="h1r"><w2:column id="hCalNo" inputType="text" value="calNo" width="200"/><w2:column id="hCalDef" inputType="text" value="calDef" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b1"><w2:row id="b1r">
+					<w2:column dataType="date" embeddedInput="true" id="calNo" inputType="calendar" noDisabledOnReadOnly="true" readOnly="true" width="200"/>
+					<w2:column dataType="date" embeddedInput="true" id="calDef" inputType="calendar" readOnly="true" width="200"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="lbl_sr" label="senseReader 그리드 : cal = readOnly + noDisabledOnReadOnly (embeddedInput 미지정)" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_sr" defaultCellHeight="30" ev:oncellclick="scwin.grd_oncellclick" id="grd_sr" rowNumVisible="false" rowStatusVisible="false" scrollByColumn="false" senseReader="true" style="width:220px;height:70px;">
+				<w2:header id="h2"><w2:row id="h2r"><w2:column id="hCal" inputType="text" value="cal" width="200"/></w2:row></w2:header>
+				<w2:gBody id="b2"><w2:row id="b2r"><w2:column dataType="date" id="cal" inputType="calendar" noDisabledOnReadOnly="true" readOnly="true" width="200"/></w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_editable_onclick" id="btn_editable" label="Row 0 calNo readOnly 해제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_value_onclick" id="btn_value" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

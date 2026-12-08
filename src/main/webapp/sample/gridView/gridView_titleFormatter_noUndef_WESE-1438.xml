@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView titleFormatter 가 data 인자를 그대로 써도 조회 직후·셀 클릭·Tab·Shift+Tab·setHeaderValue 후 title 에 undefined 가 없어야 함, titleAuto 빈 값=헤더명만·숫자 0=헤더명 0 / WESE-1438(WESE-1387 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1438_QA_gridView_titleFormatter_undefined.xml 의 titleFormatter 함수·accessibility 그리드 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_acc" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="city" name="도시"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_emb" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="text" id="chk" name="선택"/><w2:column dataType="text" id="sel" name="구분"/><w2:column dataType="date" id="dt" name="일자"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_auto" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="name" name="이름"/><w2:column dataType="number" id="qty" name="수량"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 요건 조건: titleFormatter 가 data 인자를 그대로 사용(행 열 값)
+scwin.fmt = function(rowIndex, colIndex, data) {
+	return rowIndex + " " + colIndex + " " + data;
+};
+
+// 셀 title: 셀 안 title 가진 요소(입력창) 우선, 없으면 td (행별 셀 순서대로 | 구분)
+scwin.titles = function(grid) {
+	var out = [];
+	for (var r = 0; r < grid.getRowCount(); r++) {
+		for (var c = 0; c < grid.getTotalCol(); c++) {
+			var td = document.getElementById(grid.id + "_cell_" + r + "_" + c);
+			var el = td ? (td.querySelector("[title]") || td) : null;
+			out.push(el ? (el.getAttribute("title") || "") : "(없음)");
+		}
+	}
+	return out.join("|");
+};
+
+scwin.btn_load_onclick = function(e) {
+	dlt_acc.setJSON([{ name: "a1", city: "b1" }, { name: "a2", city: "b2" }, { name: "a3", city: "b3" }]);
+	dlt_emb.setJSON([{ name: "c1", chk: "1", sel: "A", dt: "20261001" }, { name: "c2", chk: "0", sel: "B", dt: "20261002" }]);
+	dlt_auto.setJSON([{ name: "", qty: 0 }, { name: "d2", qty: 5 }]);
+};
+
+scwin.btn_header_onclick = function(e) {
+	grd_acc.setHeaderValue("h_acc_name", "성명");
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("G1 " + scwin.titles(grd_acc));
+	scwin.setReturnValue("G2 " + scwin.titles(grd_emb));
+	scwin.setReturnValue("G3 " + scwin.titles(grd_auto));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1438] titleFormatter 가 셀 값(data)을 그대로 써도 조회·셀 포커스 후 툴팁(title)에 undefined 가 표시되지 않아야 함&lt;/b&gt;&lt;br/&gt;[전제] G1·G2 titleFormatter = 행 + ' ' + 열 + ' ' + 값&lt;br/&gt;[확인 방법] [조회] → [title 확인] → G1 셀 클릭·Tab·Shift+Tab, G2 셀 클릭·Tab 이동 → [title 확인] → [setHeaderValue] → [title 확인]&lt;br/&gt;[기대] G1·G2 툴팁 '행 열 값' 유지(undefined 없음), G3(titleAuto) 빈 값은 헤더명만·숫자 0 은 '수량 0'"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 accessibility + titleFormatter" style="font-size:12px;"></w2:textbox>
+					<w2:gridView accessibility="true" dataList="data:dlt_acc" id="grd_acc" rowStatusVisible="false" style="width:260px;height:110px;" titleFormatter="scwin.fmt">
+						<w2:caption id="cap_acc" value="titleFormatter accessibility gridView"></w2:caption>
+						<w2:header id="hd_acc"><w2:row id="hd_acc_r"><w2:column id="h_acc_name" inputType="text" value="이름" width="120"/><w2:column id="h_acc_city" inputType="text" value="도시" width="120"/></w2:row></w2:header>
+						<w2:gBody id="bd_acc"><w2:row id="bd_acc_r"><w2:column id="name" inputType="text" width="120"/><w2:column id="city" inputType="text" width="120"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 embeddedInput(text·checkbox·select·calendar) + titleFormatter" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_emb" id="grd_emb" rowStatusVisible="false" style="width:460px;height:110px;" titleFormatter="scwin.fmt">
+						<w2:header id="hd_emb"><w2:row id="hd_emb_r"><w2:column id="h_emb_name" inputType="text" value="이름" width="100"/><w2:column id="h_emb_chk" inputType="text" value="선택" width="60"/><w2:column id="h_emb_sel" inputType="text" value="구분" width="120"/><w2:column id="h_emb_dt" inputType="text" value="일자" width="140"/></w2:row></w2:header>
+						<w2:gBody id="bd_emb">
+							<w2:row id="bd_emb_r">
+								<w2:column embeddedInput="true" id="name" inputType="text" width="100"/>
+								<w2:column embeddedInput="true" falseValue="0" id="chk" inputType="checkbox" trueValue="1" width="60"/>
+								<w2:column embeddedInput="true" id="sel" inputType="select" width="120">
+									<w2:choices><w2:item><w2:label><![CDATA[가]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item><w2:item><w2:label><![CDATA[나]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item></w2:choices>
+								</w2:column>
+								<w2:column embeddedInput="true" id="dt" inputType="calendar" width="140"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="G3 titleAuto + embeddedInput (빈 값·숫자 0)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_auto" id="grd_auto" rowStatusVisible="false" style="width:260px;height:110px;" titleAuto="true">
+						<w2:header id="hd_auto"><w2:row id="hd_auto_r"><w2:column id="h_auto_name" inputType="text" value="이름" width="120"/><w2:column id="h_auto_qty" inputType="text" value="수량" width="120"/></w2:row></w2:header>
+						<w2:gBody id="bd_auto"><w2:row id="bd_auto_r"><w2:column embeddedInput="true" id="name" inputType="text" width="120"/><w2:column dataType="number" embeddedInput="true" id="qty" inputType="text" width="120"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_load_onclick" id="btn_load" label="조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="title 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_header_onclick" id="btn_header" label="setHeaderValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

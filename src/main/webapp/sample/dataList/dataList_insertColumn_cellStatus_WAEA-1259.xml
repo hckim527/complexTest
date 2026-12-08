@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1259 insertColumn/removeColumn 후 셀 상태 위치 유지 (10월정기 1672R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<!-- 그리드 표시용 -->
+				<w2:dataList id="dl_cs" baseNode="list" repeatNode="map" useCellStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<!-- 정렬·필터 조합용 -->
+				<w2:dataList id="dl_sort" baseNode="list" repeatNode="map" useCellStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+						<w2:row><col1>r3c1</col1><col2>r3c2</col2><col3>r3c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<!-- 연속 추가·행 추가/삭제 조합용 -->
+				<w2:dataList id="dl_multi" baseNode="list" repeatNode="map" useCellStatus="true">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+						<w2:column id="col3" name="name3" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>r1c1</col1><col2>r1c2</col2><col3>r1c3</col3></w2:row>
+						<w2:row><col1>r2c1</col1><col2>r2c2</col2><col3>r2c3</col3></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1259 (10월정기 1672R): 첨부 WESE_1280_dataList_ignoreStatus_contract.xml 의 dl_cs·gv_cs 구성과 N(cellStatus insert/remove) 시나리오만 사용, 정렬·필터·연속 추가·행 추가/삭제는 댓글 확인 결과 기준으로 추가. 셀 편집은 그리드 실제 입력 -->
+
+		<script type="text/javascript" lazy="false"><![CDATA[
+// "rowN[컬럼=셀 상태 ...]" (행 구분용으로 col3 값 앞에 표시)
+scwin.snap = function (dl, title, cols) {
+    var arr = [title];
+    for (var r = 0; r < dl.getRowCount(); r++) {
+        var row = [];
+        for (var c = 0; c < cols.length; c++) {
+            row.push(cols[c] + "=" + dl.getCellStatus(r, cols[c]));
+        }
+        arr.push(dl.getCellData(r, "col3") + "[" + row.join(" ") + "]");
+    }
+    scwin.setReturnValue(arr.join(" | "));
+};
+
+// 그리드 데이터: row1 col3 셀 상태 C
+scwin.btn_status_onclick = function () {
+    dl_cs.modifyCellStatus(1, "col3", "C");
+    scwin.snap(dl_cs, "상태 지정", ["col1", "col2", "col3"]);
+};
+
+scwin.btn_insert_onclick = function () {
+    dl_cs.insertColumn("c0", { "name": "n0", "dataType": "text", "colIndex": 0, "defaultValue": "Z" });
+    scwin.snap(dl_cs, "맨 앞 추가", ["c0", "col1", "col2", "col3"]);
+};
+
+scwin.btn_refresh_onclick = function () {
+    gv_cs.refresh();
+};
+
+scwin.btn_remove_onclick = function () {
+    dl_cs.removeColumn("c0");
+    dl_cs.removeColumn("col1");
+    scwin.snap(dl_cs, "c0·col1 삭제", ["col2", "col3"]);
+};
+
+// col1 내림차순 정렬 + col3 필터(r1·r3) 상태에서 셀 상태 지정 → 맨 앞 추가 → col1 삭제
+scwin.btn_sort_onclick = function () {
+    dl_sort.sort("col1", 1);
+    dl_sort.setColumnFilter({ "type": "regExp", "colIndex": "col3", "key": /r[13]c3/, "condition": "and" });
+    dl_sort.setCellData(0, "col2", "EDIT");
+    dl_sort.modifyCellStatus(1, "col3", "C");
+    scwin.snap(dl_sort, "정렬·필터 상태 지정", ["col1", "col2", "col3"]);
+    dl_sort.insertColumn("c0", { "name": "n0", "dataType": "text", "colIndex": 0 });
+    dl_sort.removeColumn("col1");
+    scwin.snap(dl_sort, "정렬·필터 추가·삭제", ["c0", "col2", "col3"]);
+};
+
+// 셀 상태 지정 → 맨 앞·가운데 연속 추가 → 맨 앞 행 추가 후 삭제 → col1 삭제
+scwin.btn_multi_onclick = function () {
+    dl_multi.setCellData(0, "col2", "EDIT");
+    dl_multi.modifyCellStatus(1, "col3", "C");
+    dl_multi.insertColumn("c0", { "name": "n0", "dataType": "text", "colIndex": 0 });
+    dl_multi.insertColumn("c9", { "name": "n9", "dataType": "text", "colIndex": 2 });
+    dl_multi.insertRow(0);
+    scwin.snap(dl_multi, "연속 추가·행 추가", ["c0", "col1", "c9", "col2", "col3"]);
+    dl_multi.removeRow(0);
+    dl_multi.removeColumn("col1");
+    scwin.snap(dl_multi, "행 삭제·col1 삭제", ["c0", "c9", "col2", "col3"]);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1259] dataList 컬럼 추가·삭제 후에도 셀 상태가 원래 컬럼에 유지&lt;/b&gt;&lt;br/&gt;[확인 방법] 그리드 1행 name2 값 수정(U) → 상태 지정(2행 name3=C) → 맨 앞 컬럼 추가 → 화면 갱신(아이콘 확인) → c0·col1 삭제, 정렬·필터 / 연속 추가 버튼 클릭 → 리턴 값 확인&lt;br/&gt;[기대] 추가·삭제 후에도 1행 col2=U, 2행 col3=C 유지(추가 컬럼과 col1 은 R), 갱신 후 아이콘도 name2 1행·name3 2행에 표시"></w2:textbox>
+
+			<w2:textbox id="" label="dataList useCellStatus=true / gridView cellStatusVisible=true" style="margin-bottom:8px;"></w2:textbox>
+			<w2:gridView id="gv_cs" style="width:420px;height:120px;" dataList="data:dl_cs" cellStatusVisible="true" rowStatusVisible="true">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column width="120" inputType="text" id="h_col1" value="name1"></w2:column>
+						<w2:column width="120" inputType="text" id="h_col2" value="name2"></w2:column>
+						<w2:column width="120" inputType="text" id="h_col3" value="name3"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column width="120" inputType="text" id="col1"></w2:column>
+						<w2:column width="120" inputType="text" id="col2"></w2:column>
+						<w2:column width="120" inputType="text" id="col3"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_status" label="상태 지정" ev:onclick="scwin.btn_status_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_insert" label="맨 앞 컬럼 추가" ev:onclick="scwin.btn_insert_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_refresh" label="화면 갱신" ev:onclick="scwin.btn_refresh_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_remove" label="c0·col1 삭제" ev:onclick="scwin.btn_remove_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<w2:textbox id="" label="그리드 없는 dataList: 정렬(col1 내림차순)·필터(col3 r1·r3) / 연속 추가(맨 앞·가운데)·행 추가 후 삭제" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btn_sort" label="정렬·필터 상태 추가·삭제" ev:onclick="scwin.btn_sort_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_multi" label="연속 추가·행 추가/삭제" ev:onclick="scwin.btn_multi_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

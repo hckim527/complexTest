@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1454(11월정기 1694R): pageFrame.setSrc()·msaLoad() 가 로딩 성공 true / 실패(404·빈 src) false 반환, 반환 시점에 새 화면 공개 함수 매핑 완료 -->
+	<head meta_screenName="[WAEA-1454] pageFrame setSrc 반환값" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.PATH = "/sample/common_link/etc_pageFrame_setSrc_returnValue_WAEA-1454_";
+scwin.SUB1 = scwin.PATH + "sub1.xml";
+scwin.SUB2 = scwin.PATH + "sub2.xml";
+scwin.NONE = scwin.PATH + "none.xml"; // 없는 화면(404)
+scwin.loadCount = 0; // onpageframeload 발생 횟수
+
+scwin.pfm_sub_onpageframeload = function () {
+    scwin.loadCount++;
+};
+
+// 현재 pageFrame 에 매핑된 하위 화면 공개 함수 결과
+scwin.mapped = function () {
+    if (typeof pfm_sub.getName1 === "function") return pfm_sub.getName1();
+    if (typeof pfm_sub.getName2 === "function") return pfm_sub.getName2();
+    return "없음";
+};
+
+scwin.btn_ok_onclick = async function (e) {
+    var r = await pfm_sub.setSrc(scwin.SUB1);
+    scwin.setReturnValue("정상 화면=" + r + " / 매핑=" + scwin.mapped());
+};
+
+scwin.btn_none_onclick = async function (e) {
+    var r = await pfm_sub.setSrc(scwin.NONE);
+    scwin.setReturnValue("없는 화면=" + r + " / 매핑=" + scwin.mapped() + " / onpageframeload " + scwin.loadCount + "회");
+};
+
+scwin.btn_empty_onclick = async function (e) {
+    var r = await pfm_sub.setSrc("");
+    scwin.setReturnValue("빈 src=" + r + " / 매핑=" + scwin.mapped());
+};
+
+scwin.btn_serial_onclick = async function (e) {
+    var rs = await Promise.all([pfm_sub.setSrc(scwin.NONE), pfm_sub.setSrc(scwin.SUB2)]);
+    scwin.setReturnValue("연속 호출=" + rs.join(",") + " / 매핑=" + scwin.mapped());
+};
+
+scwin.btn_msa_onclick = async function (e) {
+    var r1 = await pfm_sub.msaLoad(scwin.SUB1);
+    var r2 = await pfm_sub.msaLoad(scwin.NONE);
+    scwin.setReturnValue("msaLoad 정상=" + r1 + " / 없는 화면=" + r2 + " / 매핑=" + scwin.mapped());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1454] pageFrame 화면 변경(setSrc) 결과가 성공 true / 실패 false 로 반환됨&lt;/b&gt;&lt;br/&gt;[확인 방법] 정상 화면 → 없는 화면 → 빈 src → 연속 호출 → msaLoad 를 차례로 클릭&lt;br/&gt;[기대] 정상 화면 true·SUB1 표시, 없는 화면 false·SUB1 유지, 빈 src false, 연속 호출(없는 화면→SUB2) 둘 다 마지막 결과 true·SUB2 표시, msaLoad 정상 true / 없는 화면 false"></w2:textbox>
+
+			<w2:textbox label="pageFrame (하위 화면 SUB1·SUB2, 없는 화면은 404)" style="height:24px;"></w2:textbox>
+			<w2:pageFrame id="pfm_sub" style="width:400px;height:40px;border:1px solid #cccccc;" ev:onpageframeload="scwin.pfm_sub_onpageframeload"></w2:pageFrame>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_ok" label="정상 화면" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_ok_onclick"></w2:button>
+				<w2:button id="btn_none" label="없는 화면" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_none_onclick"></w2:button>
+				<w2:button id="btn_empty" label="빈 src" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_empty_onclick"></w2:button>
+				<w2:button id="btn_serial" label="연속 호출" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_serial_onclick"></w2:button>
+				<w2:button id="btn_msa" label="msaLoad" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_msa_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView senseReader="true" 그리드에서 checkbox 자체 클릭(보통·길게 누름)·noDisabledOnReadOnly readOnly checkbox/radio 클릭 시 onbeforerowpositionchange 1회(WAEA-1026 후속) / WAEA-1339 / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1393_gridView_checkbox_radio_onbeforerowpositionchange.xml 의 그리드 A·E 구성(senseReader, 체크/이름/선택 컬럼)만 사용, ERROR 입력 대신 '행 이동 취소' 체크로 행 이동을 막음 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_g1" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g1_onbeforerowpositionchange" ev:onrowpositionchange="scwin.dlt_g1_onrowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g2" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g2_onbeforerowpositionchange" ev:onrowpositionchange="scwin.dlt_g2_onrowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [{ col1: "0", col2: "row 1", col3: "0" }, { col1: "0", col2: "row 2", col3: "0" }, { col1: "0", col2: "row 3", col3: "0" }, { col1: "0", col2: "row 4", col3: "0" }];
+	dlt_g1.setJSON(rows);
+	dlt_g2.setJSON(rows);
+};
+
+// "행 이동 취소" 체크 시 선택된 행이 있으면 false 반환(처음 선택 null 은 허용)
+scwin.before = function(g, info) {
+	var veto = chk_veto.getValue() === "Y" && typeof info.oldRowIndex === "number" && info.oldRowIndex >= 0;
+	scwin.setReturnValue(g + " before " + info.oldRowIndex + ">" + info.newRowIndex + (veto ? " 취소" : ""));
+	if (veto) {
+		return false;
+	}
+};
+
+scwin.after = function(g, info) {
+	scwin.setReturnValue(g + " 이동 " + info.newRowIndex);
+};
+
+scwin.dlt_g1_onbeforerowpositionchange = function(info) { return scwin.before("G1", info); };
+scwin.dlt_g2_onbeforerowpositionchange = function(info) { return scwin.before("G2", info); };
+scwin.dlt_g1_onrowpositionchange = function(info) { scwin.after("G1", info); };
+scwin.dlt_g2_onrowpositionchange = function(info) { scwin.after("G2", info); };
+
+// 행 위치(getRowPosition)·2행 체크 값·3행 선택 값
+scwin.btn_state_onclick = function(e) {
+	scwin.setReturnValue("행 G1:" + dlt_g1.getRowPosition() + " G2:" + dlt_g2.getRowPosition());
+	scwin.setReturnValue("G1 2행체크:" + dlt_g1.getCellData(1, "col1") + " G2 2행체크:" + dlt_g2.getCellData(1, "col1") + " G2 3행선택:" + dlt_g2.getCellData(2, "col3"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1339] senseReader 그리드에서 checkbox 자체 클릭·읽기전용 checkbox/radio 클릭 시 onbeforerowpositionchange 1회 호출&lt;/b&gt;&lt;br/&gt;[확인 방법] 1행 '이름' 셀 클릭 → G1 2행 체크박스(네모) 자체를 보통 속도/1초 이상 눌렀다 떼기, G2 2행 '체크' 글자·체크박스·Shift+글자, 3행 '선택' 글자 클릭 → [상태 확인] ('행 이동 취소' 체크/해제 각각)&lt;br/&gt;[기대] 클릭 1회당 before 1회, 취소 시 1행 유지·허용 시 클릭한 행 이동, G2 읽기전용 값 변경 없음"></w2:textbox>
+
+			<xf:select appearance="full" id="chk_veto" renderType="checkboxgroup" ref="" style="margin-bottom:8px;">
+				<xf:choices>
+					<xf:item><xf:label><![CDATA[행 이동 취소(onbeforerowpositionchange false 반환)]]></xf:label><xf:value><![CDATA[Y]]></xf:value></xf:item>
+				</xf:choices>
+			</xf:select>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 senseReader checkbox·radio" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g1" id="grd_g1" senseReader="true" useShiftKey="true" style="width:340px;height:160px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1c1" inputType="text" value="체크" width="100"/><w2:column id="h1c2" inputType="text" value="이름" width="100"/><w2:column id="h1c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 senseReader 읽기전용(noDisabledOnReadOnly) checkbox·radio" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g2" id="grd_g2" senseReader="true" useShiftKey="true" style="width:340px;height:160px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2c1" inputType="text" value="체크" width="100"/><w2:column id="h2c2" inputType="text" value="이름" width="100"/><w2:column id="h2c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" readOnly="true" noDisabledOnReadOnly="true" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" readOnly="true" noDisabledOnReadOnly="true" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView fastEditMode=true 일 때 autoComplete·select 셀 목록에서 방향키로 선택 후 Enter 시 값 반영과 함께 다음 행 편집 모드로 이동 / WAEA-1243 / 확인 10월정기 1672R -->
+<!-- 첨부 20260910_gridview_autoComplete.xml 의 autoComplete 컬럼 구성(emptyItem·listModeOnFocus=hide·selectFirstOnEndEdit, 치료대상 1~4)과 댓글 설정(keyMoveEditMode·enterKeyMove=editDown)을 바탕으로 구성 -->
+<!-- oneditend 는 값 4(치료대상 4) 일 때 false 반환(댓글: 같은 입력으로 콜백 중복 호출 없음) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_fast" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row/>
+						<w2:row/>
+						<w2:row/>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_normal" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col1" name="name1"/>
+						<w2:column dataType="text" id="col2" name="name2"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row/>
+						<w2:row/>
+						<w2:row/>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_combo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="label" name="label"/>
+						<w2:column dataType="text" id="value" name="value"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[치료대상 1]]></label><value><![CDATA[1]]></value></w2:row>
+						<w2:row><label><![CDATA[치료대상 2]]></label><value><![CDATA[2]]></value></w2:row>
+						<w2:row><label><![CDATA[치료대상 3]]></label><value><![CDATA[3]]></value></w2:row>
+						<w2:row><label><![CDATA[치료대상 4]]></label><value><![CDATA[4]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// 편집 시작 셀 출력: edit <그리드(fast/normal)> <행>,<컬럼ID>
+scwin.grd_onbeforeedit = function(row, col) {
+	scwin.setReturnValue("edit " + this.getID().replace(/^.*grd_/, "") + " " + row + "," + this.getColumnID(col));
+};
+
+// 편집 완료 출력: editend <그리드> <행>,<컬럼ID>,<값> — 값 4 는 false 반환(편집 완료 거부)
+scwin.grd_oneditend = function(row, col, value) {
+	scwin.setReturnValue("editend " + this.getID().replace(/^.*grd_/, "") + " " + row + "," + this.getColumnID(col) + "," + value);
+	if (value === "4") {
+		return false;
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1243] fastEditMode 그리드의 autoComplete·select 셀 목록에서 방향키로 항목 선택 후 Enter 시 값 반영과 함께 바로 다음 행 같은 컬럼 편집 모드로 이동해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 왼쪽 그리드 name1 1행 더블클릭 → 치 입력 → ↓ 3번(치료대상 3) → Enter, name2 1행 더블클릭 → ↓ 2번 → Enter, name1 3행에서 치료대상 4 선택 후 Enter(oneditend false 반환), 대조로 오른쪽 그리드 1행 같은 조작&lt;br/&gt;[기대] 왼쪽은 치료대상 3 반영 후 2행 같은 컬럼 편집 시작(edit fast 1,…), 치료대상 4 는 editend 한 번만 출력되고 이동 없음, 오른쪽은 값만 반영되고 다음 행 편집 시작 없음"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="fastEditMode=true" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_fast" dataList="data:dlt_fast" style="width:300px;height:180px;" checkAllType="false" fastEditMode="true"
+						moveKeyEditModeAll="false" keyMoveEditMode="true" enterKeyMove="editDown" ev:onbeforeedit="scwin.grd_onbeforeedit" ev:oneditend="scwin.grd_oneditend">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="h_col1" inputType="text" value="name1(autoComplete)" width="145"></w2:column>
+								<w2:column id="h_col2" inputType="text" value="name2(select)" width="145"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="col1" inputType="autoComplete" width="145" emptyItem="true" listModeOnFocus="hide" selectFirstOnEndEdit="true">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_combo">
+											<w2:label ref="label"></w2:label>
+											<w2:value ref="value"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+								<w2:column id="col2" inputType="select" width="145">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_combo">
+											<w2:label ref="label"></w2:label>
+											<w2:value ref="value"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="fastEditMode 미지정(대조)" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_normal" dataList="data:dlt_normal" style="width:300px;height:180px;" checkAllType="false"
+						moveKeyEditModeAll="false" keyMoveEditMode="true" enterKeyMove="editDown" ev:onbeforeedit="scwin.grd_onbeforeedit" ev:oneditend="scwin.grd_oneditend">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="h_col1" inputType="text" value="name1(autoComplete)" width="145"></w2:column>
+								<w2:column id="h_col2" inputType="text" value="name2(select)" width="145"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col1" inputType="autoComplete" width="145" emptyItem="true" listModeOnFocus="hide" selectFirstOnEndEdit="true">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_combo">
+											<w2:label ref="label"></w2:label>
+											<w2:value ref="value"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+								<w2:column id="col2" inputType="select" width="145">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_combo">
+											<w2:label ref="label"></w2:label>
+											<w2:value ref="value"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

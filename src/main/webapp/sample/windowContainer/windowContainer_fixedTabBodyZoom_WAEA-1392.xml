@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1392(11월정기 1694R): body CSS zoom 화면에서 fixedNameLayerNoMove="true" 고정 탭이 탭 바 왼쪽 고정 영역(왼쪽 스크롤 버튼 바로 오른쪽)에 표시되고 좌우 스크롤 후에도 유지, 탭 고정 시 순서 이동 애니메이션이 이동 전 위치에서 시작 -->
+	<!-- 첨부: WAEA_1059_windowContainer_fixedNameLayerNoMove_manual.xml 의 A 영역 windowContainer 설정·[A 창 20개(고정 1)]·[A 창 6개(고정 0)] 생성만 사용, zoom 1.25·창5 핀 클릭은 댓글 QA 확인 방법 기준 -->
+	<head meta_screenName="windowContainer body zoom 고정 탭 위치 (WAEA-1392)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.btn_zoom_onclick = function(e) {
+    document.body.style.zoom = "1.25";
+};
+
+scwin.btn_unzoom_onclick = function(e) {
+    document.body.style.zoom = "";
+};
+
+// 핀 버튼 클릭 시 탭 이동 애니메이션 시작 위치 기록: 클릭 전 탭 왼쪽 끝과 클릭 직후(애니메이션 시작) 왼쪽 끝 차이(px)
+scwin.onpageload = function() {
+    var bar = document.getElementById(wc_fix.id + "_name");
+    var tab = null, before = 0;
+    document.addEventListener("click", function(e) {
+        tab = null;
+        var node = e.target;
+        while (node && node.parentNode !== bar) { node = node.parentNode; }
+        if (node && String(e.target.className).indexOf("firstButtonFromLeft") > -1) {
+            tab = node;
+            before = tab.getBoundingClientRect().left;
+        }
+    }, true);
+    document.addEventListener("click", function(e) {
+        if (tab) {
+            scwin.setReturnValue("pin=" + tab.innerText.trim() + " index=" + Array.prototype.indexOf.call(bar.children, tab)
+                + " start=" + Math.round(tab.getBoundingClientRect().left - before));
+            tab = null;
+        }
+    }, false);
+};
+
+// 창 count 개 생성(앞 fixCount 개 고정)
+scwin.makeWindows = function(count, fixCount) {
+    for (var i = 1; i <= count; i++) {
+        wc_fix.createWindow("창" + i + (i <= fixCount ? " [고정]" : ""), null, "/sample/common_link/windowContainer_fixedTabBodyZoom_WAEA-1392_sub.xml",
+            "창" + i, "win" + i, "newWindow", "", "", "", { fixed: i <= fixCount });
+    }
+};
+
+scwin.btn_make_onclick = function(e) {
+    scwin.makeWindows(20, 1);
+};
+
+scwin.btn_make6_onclick = function(e) {
+    scwin.makeWindows(6, 0);
+};
+
+// 첫 탭 이름 / 왼쪽 스크롤 버튼 오른쪽 끝과 첫 탭 왼쪽 끝 차이(px) / 첫 탭이 컨테이너 안에 있는지
+scwin.btn_pos_onclick = function(e) {
+    var tab = document.getElementById(wc_fix.id + "_name").children[0];
+    var t = tab.getBoundingClientRect();
+    var b = document.getElementById(wc_fix.id + "_left").getBoundingClientRect();
+    var w = document.getElementById(wc_fix.id).getBoundingClientRect();
+    scwin.setReturnValue("zoom=" + (document.body.style.zoom || "1") + " tab=" + tab.innerText.trim()
+        + " gap=" + Math.round(t.left - b.right) + " in=" + (t.left >= w.left && t.right <= w.right ? "Y" : "N"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1392] body zoom 1.25 화면에서 고정 탭이 탭 바 왼쪽 고정 영역에 표시&lt;/b&gt;&lt;br/&gt;[확인 방법] [body zoom 1.25] → [창 20개(고정 1) 생성] → [고정 탭 위치 출력] → 탭 바 오른쪽·왼쪽 스크롤 버튼 클릭 후 [고정 탭 위치 출력] / 새로고침 → [body zoom 1.25] → [창 6개(고정 0) 생성] → 창5 탭의 고정(핀) 아이콘 클릭 (zoom 미적용도 같은 순서)&lt;br/&gt;[기대] 창1 [고정] 탭이 왼쪽 스크롤 버튼 바로 오른쪽(gap=0)·컨테이너 안(in=Y)에 표시되고 스크롤 후에도 유지 / 창5 탭이 맨 앞으로 이동하고 이동 애니메이션은 클릭 전 위치에서 시작(start=0)"></w2:textbox>
+
+			<w2:textbox id="" label="fixedNameLayerNoMove=&quot;true&quot; + nameLayerMove=&quot;true&quot; + useFixButton=&quot;true&quot;" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_fix" windowMaxNum="30" nameLayerMove="true" fixedNameLayerNoMove="true" useFixButton="true" useCloseButton="true" defaultWidth="260px" defaultHeight="120px" frameMode="wframe"
+				style="position:relative;width:900px;height:200px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_zoom_onclick" id="btn_zoom" label="body zoom 1.25" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_unzoom_onclick" id="btn_unzoom" label="body zoom 해제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_make_onclick" id="btn_make" label="창 20개(고정 1) 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_make6_onclick" id="btn_make6" label="창 6개(고정 0) 생성" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_pos_onclick" id="btn_pos" label="고정 탭 위치 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

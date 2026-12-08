@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView focusFlow="linear" readOnly 셀 선택 후 다른 행 textImage(viewTypeIconImage calendar·autoComplete) 셀 클릭 시 rowPosition 이 클릭 행으로 먼저 바뀐 뒤 편집 / WAEA-1295 / 확인 10월정기 1672R -->
+<!-- 첨부:  20260917_gridview_textImage.xml·WAEA-1295-sample.zip 의 그리드 구성(focusFlow·keyMoveEditMode·moveKeyEditModeAll·visibleRowNum, col1 textImage icon onclick, col2 readOnly)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" ev:onrowpositionchange="scwin.dlt_text_onrowpositionchange" id="dlt_text" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="col1"/><w2:column dataType="text" id="col2" name="col2"/></w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[1]]></col1><col2><![CDATA[1]]></col2></w2:row>
+						<w2:row><col1><![CDATA[2]]></col1><col2><![CDATA[2]]></col2></w2:row>
+						<w2:row><col1><![CDATA[3]]></col1><col2><![CDATA[3]]></col2></w2:row>
+						<w2:row><col1><![CDATA[4]]></col1><col2><![CDATA[4]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" ev:onrowpositionchange="scwin.dlt_cal_onrowpositionchange" id="dlt_cal" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="date" id="col1" name="col1"/><w2:column dataType="text" id="col2" name="col2"/></w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[20261001]]></col1><col2><![CDATA[1]]></col2></w2:row>
+						<w2:row><col1><![CDATA[20261002]]></col1><col2><![CDATA[2]]></col2></w2:row>
+						<w2:row><col1><![CDATA[20261003]]></col1><col2><![CDATA[3]]></col2></w2:row>
+						<w2:row><col1><![CDATA[20261004]]></col1><col2><![CDATA[4]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" ev:onrowpositionchange="scwin.dlt_ac_onrowpositionchange" id="dlt_ac" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="col1"/><w2:column dataType="text" id="col2" name="col2"/></w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[A]]></col1><col2><![CDATA[1]]></col2></w2:row>
+						<w2:row><col1><![CDATA[B]]></col1><col2><![CDATA[2]]></col2></w2:row>
+						<w2:row><col1><![CDATA[C]]></col1><col2><![CDATA[3]]></col2></w2:row>
+						<w2:row><col1><![CDATA[D]]></col1><col2><![CDATA[4]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" ev:onrowpositionchange="scwin.dlt_none_onrowpositionchange" id="dlt_none" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="col1"/><w2:column dataType="text" id="col2" name="col2"/></w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1><![CDATA[1]]></col1><col2><![CDATA[1]]></col2></w2:row>
+						<w2:row><col1><![CDATA[2]]></col1><col2><![CDATA[2]]></col2></w2:row>
+						<w2:row><col1><![CDATA[3]]></col1><col2><![CDATA[3]]></col2></w2:row>
+						<w2:row><col1><![CDATA[4]]></col1><col2><![CDATA[4]]></col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 현재 행 변경 (readOnly 셀 클릭·col1 클릭 시)
+scwin.dlt_text_onrowpositionchange = function(info) {
+	scwin.setReturnValue("G1 행 변경 rowPosition=" + dlt_text.getRowPosition());
+};
+
+scwin.dlt_cal_onrowpositionchange = function(info) {
+	scwin.setReturnValue("G2 행 변경 rowPosition=" + dlt_cal.getRowPosition());
+};
+
+scwin.dlt_ac_onrowpositionchange = function(info) {
+	scwin.setReturnValue("G3 행 변경 rowPosition=" + dlt_ac.getRowPosition());
+};
+
+scwin.dlt_none_onrowpositionchange = function(info) {
+	scwin.setReturnValue("G4 행 변경 rowPosition=" + dlt_none.getRowPosition());
+};
+
+// 편집 진입 시점의 편집 행과 dataList rowPosition (rowPosition 이 먼저 바뀌었는지)
+scwin.onbeforeedit = function(name, dlt, row) {
+	scwin.setReturnValue(name + " 편집 행=" + row + " rowPosition=" + dlt.getRowPosition());
+};
+
+scwin.grd_text_onbeforeedit = function(row, col) {
+	scwin.onbeforeedit("G1", dlt_text, row);
+};
+
+scwin.grd_cal_onbeforeedit = function(row, col) {
+	scwin.onbeforeedit("G2", dlt_cal, row);
+};
+
+scwin.grd_ac_onbeforeedit = function(row, col) {
+	scwin.onbeforeedit("G3", dlt_ac, row);
+};
+
+scwin.grd_none_onbeforeedit = function(row, col) {
+	scwin.onbeforeedit("G4", dlt_none, row);
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("rowPosition G1=" + dlt_text.getRowPosition() + " G2=" + dlt_cal.getRowPosition() + " G3=" + dlt_ac.getRowPosition() + " G4=" + dlt_none.getRowPosition());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1295] focusFlow=linear 그리드에서 읽기 전용 셀 선택 후 다른 행의 텍스트+아이콘 셀을 클릭하면 클릭한 행으로 현재 행이 바뀐 뒤 편집&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드에서 3행 col2(읽기 전용) 클릭 → 1행 col1 글자 클릭 → [rowPosition 확인]&lt;br/&gt;[기대] 3행 클릭 시 rowPosition=2 → 1행 col1 클릭 시 rowPosition=0 으로 먼저 바뀐 뒤 편집 행=0 rowPosition=0 (G1~G4 같음), [rowPosition 확인] 결과 0"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 linear + textImage" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_text" ev:onbeforeedit="scwin.grd_text_onbeforeedit" focusFlow="linear" id="grd_text" keyMoveEditMode="true" moveKeyEditModeAll="false" style="width:220px;height:150px;" visibleRowNum="all">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1c1" inputType="text" value="col1" width="100"/><w2:column id="h1c2" inputType="text" value="col2" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column editModeEvent="onclick" id="col1" inputType="textImage" viewType="icon" width="100"/><w2:column id="col2" inputType="text" readOnly="true" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 linear + calendar(아이콘 이미지)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_cal" ev:onbeforeedit="scwin.grd_cal_onbeforeedit" focusFlow="linear" id="grd_cal" keyMoveEditMode="true" moveKeyEditModeAll="false" style="width:260px;height:150px;" visibleRowNum="all">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2c1" inputType="text" value="col1" width="140"/><w2:column id="h2c2" inputType="text" value="col2" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column calendarValueType="yearMonthDate" dataType="date" displayFormat="yyyy-MM-dd" editModeEvent="onclick" id="col1" inputType="calendar" viewType="icon" viewTypeIconImage="true" width="140"/><w2:column id="col2" inputType="text" readOnly="true" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="G3 linear + autoComplete(아이콘 이미지)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_ac" ev:onbeforeedit="scwin.grd_ac_onbeforeedit" focusFlow="linear" id="grd_ac" keyMoveEditMode="true" moveKeyEditModeAll="false" style="width:220px;height:150px;" visibleRowNum="all">
+						<w2:header id="h3"><w2:row id="h3r"><w2:column id="h3c1" inputType="text" value="col1" width="100"/><w2:column id="h3c2" inputType="text" value="col2" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b3"><w2:row id="b3r">
+							<w2:column editModeEvent="onclick" id="col1" inputType="autoComplete" viewType="icon" viewTypeIconImage="true" width="100">
+								<w2:choices>
+									<w2:item><w2:label><![CDATA[A]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item>
+									<w2:item><w2:label><![CDATA[B]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item>
+									<w2:item><w2:label><![CDATA[C]]></w2:label><w2:value><![CDATA[C]]></w2:value></w2:item>
+									<w2:item><w2:label><![CDATA[D]]></w2:label><w2:value><![CDATA[D]]></w2:value></w2:item>
+								</w2:choices>
+							</w2:column>
+							<w2:column id="col2" inputType="text" readOnly="true" width="100"/>
+						</w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="G4 focusFlow 미지정 + textImage (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_none" ev:onbeforeedit="scwin.grd_none_onbeforeedit" id="grd_none" keyMoveEditMode="true" moveKeyEditModeAll="false" style="width:220px;height:150px;" visibleRowNum="all">
+						<w2:header id="h4"><w2:row id="h4r"><w2:column id="h4c1" inputType="text" value="col1" width="100"/><w2:column id="h4c2" inputType="text" value="col2" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b4"><w2:row id="b4r"><w2:column editModeEvent="onclick" id="col1" inputType="textImage" viewType="icon" width="100"/><w2:column id="col2" inputType="text" readOnly="true" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="rowPosition 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

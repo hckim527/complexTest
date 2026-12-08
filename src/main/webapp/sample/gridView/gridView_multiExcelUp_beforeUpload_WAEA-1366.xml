@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- $p.multipleExcelUpload(기본 HTML 업로드 창) 결과도 dataList onbeforeexcelupload·config 공통 함수를 대상별로 거쳐 반영 / WAEA-1366 (WAEA-1237 후속) / 10월정기 1672R -->
+<!-- 첨부 WAEA_1366_util_multipleExcelUpload_onbeforeexcelupload.xml 의 popup=html·noEvent 조건(m1/m2·append·status·common)을 버튼으로 간소화, 엑셀은 첨부 2시트 파일 사용 -->
+<!-- 공통 함수 등록은 TSCP 스크립트가 config.js 응답을 바꿔 적용(/WebSquare/dataList/onbeforeexcelupload/@value = WAEA1366_commonBefore) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" ev:onbeforeexcelupload="scwin.dataList1_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList2" ev:onbeforeexcelupload="scwin.dataList2_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList3">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList4">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.initRows = [{ col1: "init1", col2: "1" }, { col1: "init2", col2: "2" }, { col1: "init3", col2: "3" }];
+scwin.modes = ["none", "none"];        // 개별 이벤트 동작: none | process | reject | throw
+scwin.commonModes = ["none", "none"];  // 공통 함수 동작(config 등록 시만 호출)
+scwin.lists = [];
+scwin.calls = [];
+scwin.readEnd = [0, 0];
+
+scwin.onpageload = function() {
+	scwin.btn_clear_onclick();
+};
+
+// 가공: 5 로 끝나는 행 제외, 값 끝에 "!" 추가
+scwin.applyMode = function(mode, info) {
+	if (mode == "process") {
+		var out = [];
+		for (var i = 0; i < info.data.length; i++) {
+			if (!/5$/.test(String(info.data[i].col1))) {
+				out.push({ col1: info.data[i].col1, col2: info.data[i].col2 + "!" });
+			}
+		}
+		return { data: out };
+	}
+	if (mode == "reject") {
+		return false;
+	}
+	if (mode == "throw") {
+		throw new Error("WAEA-1366 error");
+	}
+};
+
+// 호출 기록: 공통 c<대상>:<받은 행 수>, 개별 e<대상>:<받은 행 수>:<chunkInfo.enabled>
+scwin.before = function(index, info) {
+	scwin.calls.push("e" + (index + 1) + ":" + info.data.length + ":" + info.chunkInfo.enabled);
+	return scwin.applyMode(scwin.modes[index], info);
+};
+scwin.dataList1_onbeforeexcelupload = function(info) { return scwin.before(0, info); };
+scwin.dataList2_onbeforeexcelupload = function(info) { return scwin.before(1, info); };
+
+// config 공통 함수
+window.WAEA1366_commonBefore = function(info) {
+	var index = info.dataListId == scwin.lists[0].id ? 0 : 1;
+	scwin.calls.push("c" + (index + 1) + ":" + info.data.length);
+	return scwin.applyMode(scwin.commonModes[index], info);
+};
+
+scwin.gridView_onfilereadend1 = function() { scwin.readEnd[0]++; };
+scwin.gridView_onfilereadend2 = function() { scwin.readEnd[1]++; };
+
+// grids: 대상 gridView ID, m: 개별 이벤트 동작, c: 공통 함수 동작
+scwin.upload = function(grids, lists, m, c, append, status) {
+	scwin.lists = lists;
+	scwin.modes = m;
+	scwin.commonModes = c;
+	var info = [];
+	for (var i = 0; i < 2; i++) {
+		info.push({ gridId: grids[i], sheetNo: String(i), type: "0", startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1, headerExist: "0", append: append, status: status });
+	}
+	$p.multipleExcelUpload({ common: { processMsg: "", loadingMode: "POI", callbackFunction: "scwin.multiCallback" }, excelInfo: info });
+};
+
+scwin.btn_case1_onclick = function(e) { scwin.upload(["gridView1", "gridView2"], [dataList1, dataList2], ["process", "throw"], ["none", "none"], "0", "R"); };
+scwin.btn_case2_onclick = function(e) { scwin.upload(["gridView1", "gridView2"], [dataList1, dataList2], ["reject", "process"], ["none", "none"], "0", "R"); };
+scwin.btn_case3_onclick = function(e) { scwin.upload(["gridView1", "gridView2"], [dataList1, dataList2], ["process", "none"], ["none", "none"], "1", "C"); };
+scwin.btn_case4_onclick = function(e) { scwin.upload(["gridView3", "gridView4"], [dataList3, dataList4], ["none", "none"], ["process", "process"], "1", "C"); };
+scwin.btn_case5_onclick = function(e) { scwin.upload(["gridView1", "gridView2"], [dataList1, dataList2], ["process", "process"], ["process", "reject"], "0", "R"); };
+
+// 업로드 완료: 호출 기록, 대상별 "대상|Row 수|Row 상태|첫 행~끝 행|onfilereadend 횟수"
+scwin.multiCallback = function() {
+	setTimeout(function() {
+		scwin.setReturnValue("calls|" + scwin.calls.join(","));
+		for (var i = 0; i < 2; i++) {
+			var list = scwin.lists[i];
+			var json = list.getAllJSON();
+			var status = "";
+			for (var j = 0; j < json.length; j++) {
+				status += list.getRowStatus(j);
+			}
+			var last = json[json.length - 1];
+			scwin.setReturnValue((i + 1) + "|" + json.length + "|" + status + "|" + json[0].col1 + ":" + json[0].col2 + "~" + last.col1 + ":" + last.col2 + "|" + scwin.readEnd[i]);
+		}
+	}, 300);
+	return true;
+};
+
+// 리턴 값·데이터 초기화(4개 목록 기존 3 Row)
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.calls = [];
+	scwin.readEnd = [0, 0];
+	var lists = [dataList1, dataList2, dataList3, dataList4];
+	for (var i = 0; i < lists.length; i++) {
+		lists[i].setJSON(JSON.parse(JSON.stringify(scwin.initRows)));
+	}
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1366] 다중 엑셀 업로드 결과도 대상(시트)별로 공통 함수 → onbeforeexcelupload 를 거쳐 반영되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 각 목록 기존 3 Row(init1~3), 업로드 엑셀 Sheet1 a01~a10(11~110)·Sheet2 b01~b05(7~35), 가공 = 5 로 끝나는 행 제외·값 끝에 '!' 추가, 공통 함수는 config 등록 시만 실행&lt;br/&gt;[확인 방법] 다중 업로드 버튼 클릭 → 업로드 창에서 엑셀 선택 → 업로드&lt;br/&gt;[기대] 가공 대상은 가공 결과, 취소·오류 대상만 기존 3 Row 유지·onfilereadend 없음(오류는 알림 1회), 추가(C)는 추가된 Row 만 C, 이벤트 없는 목록은 그대로 반영, 공통 함수 → 개별 이벤트 순서·공통 취소 시 개별 미실행"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="대상1(Sheet1·이벤트 있음)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView1" dataList="data:dataList1" style="width:200px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend1">
+						<w2:header id="header1">
+							<w2:row id="row1">
+								<w2:column id="column1" inputType="text" width="90" value="name1"></w2:column>
+								<w2:column id="column2" inputType="text" width="90" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="row2">
+								<w2:column id="col1" inputType="text" width="90"></w2:column>
+								<w2:column id="col2" inputType="text" width="90"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="대상2(Sheet2·이벤트 있음)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView2" dataList="data:dataList2" style="width:200px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend2">
+						<w2:header id="header2">
+							<w2:row id="row3">
+								<w2:column id="column3" inputType="text" width="90" value="name1"></w2:column>
+								<w2:column id="column4" inputType="text" width="90" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="row4">
+								<w2:column id="col1" inputType="text" width="90"></w2:column>
+								<w2:column id="col2" inputType="text" width="90"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="대상1(Sheet1·이벤트 없음)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView3" dataList="data:dataList3" style="width:200px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend1">
+						<w2:header id="header3">
+							<w2:row id="row5">
+								<w2:column id="column5" inputType="text" width="90" value="name1"></w2:column>
+								<w2:column id="column6" inputType="text" width="90" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody3">
+							<w2:row id="row6">
+								<w2:column id="col1" inputType="text" width="90"></w2:column>
+								<w2:column id="col2" inputType="text" width="90"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="대상2(Sheet2·이벤트 없음)" style="height:24px;"></w2:textbox>
+					<w2:gridView id="gridView4" dataList="data:dataList4" style="width:200px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView_onfilereadend2">
+						<w2:header id="header4">
+							<w2:row id="row7">
+								<w2:column id="column7" inputType="text" width="90" value="name1"></w2:column>
+								<w2:column id="column8" inputType="text" width="90" value="name2"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody4">
+							<w2:row id="row8">
+								<w2:column id="col1" inputType="text" width="90"></w2:column>
+								<w2:column id="col2" inputType="text" width="90"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_case1" label="다중 업로드(대상1 가공·대상2 오류)" ev:onclick="scwin.btn_case1_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_case2" label="다중 업로드(대상1 취소·대상2 가공)" ev:onclick="scwin.btn_case2_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_case3" label="다중 업로드(대상1 가공·추가 C)" ev:onclick="scwin.btn_case3_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_case4" label="다중 업로드(이벤트 없음·추가 C)" ev:onclick="scwin.btn_case4_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_case5" label="다중 업로드(공통 대상1 가공·대상2 취소)" ev:onclick="scwin.btn_case5_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

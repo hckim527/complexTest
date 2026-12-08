@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType="custom" typeGetter 반환 value 가 처음 표시·refresh 1회 뒤 바로 셀에 표시(한 번 늦게 반영 안 됨), 버튼 라벨과 disabled 일치 / WESE-1451 / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1451_..._label_lag_manual.xml 의 버튼 typeGetter·flag 반전 구성, _boundary.xml 의 number·select·빈 value+disabled 열, _inputTypes.xml 의 text·checkbox 열만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="name" name="name"/>
+						<w2:column dataType="text" id="flag" name="flag"/>
+						<w2:column dataType="text" id="btn" name="btn"/>
+						<w2:column dataType="number" id="num" name="num"/>
+						<w2:column dataType="text" id="sel" name="sel"/>
+						<w2:column dataType="text" id="emp" name="emp"/>
+						<w2:column dataType="text" id="txt" name="txt"/>
+						<w2:column dataType="text" id="chk" name="chk"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><name><![CDATA[r0]]></name><flag><![CDATA[1]]></flag><btn><![CDATA[x]]></btn><num><![CDATA[5]]></num><sel><![CDATA[x]]></sel><emp><![CDATA[x]]></emp><txt><![CDATA[x]]></txt><chk><![CDATA[x]]></chk></w2:row>
+						<w2:row><name><![CDATA[r1]]></name><flag><![CDATA[0]]></flag><btn><![CDATA[x]]></btn><num><![CDATA[5]]></num><sel><![CDATA[x]]></sel><emp><![CDATA[x]]></emp><txt><![CDATA[x]]></txt><chk><![CDATA[x]]></chk></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_code" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="code" name="code"/>
+						<w2:column dataType="text" id="label" name="label"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><code><![CDATA[A]]></code><label><![CDATA[에이]]></label></w2:row>
+						<w2:row><code><![CDATA[B]]></code><label><![CDATA[비]]></label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.on = function(info) {
+	return dlt_grid.getCellData(info.realRowIndex, "flag") == "1";
+};
+
+// 버튼: flag 1 이면 "버튼01"·활성, 아니면 "버튼02"·비활성
+scwin.btn_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "btn_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "button", value: on ? "버튼01" : "버튼02", options: { disabled: !on } };
+};
+
+// number 열: 문자열 value + displayFormat
+scwin.num_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "num_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "text", value: on ? "001234" : "000056", options: { displayFormat: "#,###" } };
+};
+
+// select itemSet: flag 1 이면 B(비), 아니면 A(에이)
+scwin.sel_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "sel_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "select", value: on ? "B" : "A", itemSet: { nodeset: "data:dlt_code", label: "label", value: "code" } };
+};
+
+// 빈 value + disabled 변경(defaultValue "E")
+scwin.emp_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "emp_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "button", value: on ? "V" : "", options: { disabled: !on } };
+};
+
+// text·checkbox 열(기존 동작 대조)
+scwin.txt_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "txt_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "text", value: on ? "ON" : "OFF" };
+};
+
+scwin.chk_typeGetter = function(info) {
+	var on = scwin.on(info);
+	return { id: "chk_" + info.realRowIndex + "_" + (on ? "1" : "0"), inputType: "checkbox", value: on ? "1" : "0", options: { trueValue: "1", falseValue: "0" } };
+};
+
+// 화면 셀(td)
+scwin.td = function(row, col) {
+	var tds = gridView1.render.querySelectorAll("td");
+	var re = new RegExp("_cell_" + row + "_" + col + "$");
+	for (var i = 0; i < tds.length; i++) {
+		if (re.test(tds[i].id)) return tds[i];
+	}
+	return null;
+};
+
+// 버튼 셀: 라벨/활성
+scwin.btnText = function(row, col) {
+	var b = scwin.td(row, col).querySelector("button");
+	return b ? b.textContent + "/" + (b.disabled ? "비활성" : "활성") : "(없음)";
+};
+
+scwin.btn_check_onclick = function(e) {
+	for (var r = 0; r < dlt_grid.getRowCount(); r++) {
+		var chk = scwin.td(r, 7).querySelector("input[type=checkbox]");
+		scwin.setReturnValue(dlt_grid.getCellData(r, "name") + " btn:" + scwin.btnText(r, 2) + " num:" + scwin.td(r, 3).textContent + " sel:" + scwin.td(r, 4).textContent
+			+ " emp:" + scwin.btnText(r, 5) + " txt:" + scwin.td(r, 6).textContent + " chk:" + (chk ? chk.checked : "(없음)"));
+	}
+};
+
+scwin.btn_toggle_onclick = function(e) {
+	dlt_grid.setCellData(1, "flag", dlt_grid.getCellData(1, "flag") == "1" ? "0" : "1");
+};
+
+scwin.btn_refresh_onclick = function(e) {
+	gridView1.refresh();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1451] gridView inputType=custom 열에 typeGetter 가 반환한 value 가 처음 표시와 refresh 1회 뒤 바로 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면을 연 뒤 [화면 값 확인] → [r1 flag 반전] → [refresh] → [화면 값 확인] → 한 번 더 반전·refresh·확인&lt;br/&gt;[기대] 버튼 열 라벨이 처음부터 버튼01/버튼02(원래 셀 데이터 x 아님)이고 활성 상태와 일치(flag 1=버튼01·활성, 0=버튼02·비활성), refresh 1회에 r1 이 양방향 모두 바뀜. number 1,234/56, select 비/에이, 빈 value 열 V·활성/E·비활성, text ON/OFF, checkbox 체크/해제"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="btn·빈value: button+disabled, number: displayFormat #,###, select: itemSet, text·checkbox: 대조" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_grid" id="gridView1" readOnly="true" style="width:700px;height:110px;">
+				<w2:header id="header1">
+					<w2:row id="hr">
+						<w2:column id="h0" inputType="text" value="name" width="50"/>
+						<w2:column id="h1" inputType="text" value="flag" width="50"/>
+						<w2:column id="h2" inputType="text" value="btn" width="100"/>
+						<w2:column id="h3" inputType="text" value="number" width="90"/>
+						<w2:column id="h4" inputType="text" value="select" width="90"/>
+						<w2:column id="h5" inputType="text" value="빈 value" width="90"/>
+						<w2:column id="h6" inputType="text" value="text" width="90"/>
+						<w2:column id="h7" inputType="text" value="checkbox" width="90"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="br">
+						<w2:column id="name" inputType="text" width="50"/>
+						<w2:column id="flag" inputType="text" width="50"/>
+						<w2:column id="btn" inputType="custom" typeGetter="scwin.btn_typeGetter" width="100"/>
+						<w2:column id="num" inputType="custom" typeGetter="scwin.num_typeGetter" width="90"/>
+						<w2:column id="sel" inputType="custom" typeGetter="scwin.sel_typeGetter" width="90"/>
+						<w2:column defaultValue="E" id="emp" inputType="custom" typeGetter="scwin.emp_typeGetter" width="90"/>
+						<w2:column id="txt" inputType="custom" typeGetter="scwin.txt_typeGetter" width="90"/>
+						<w2:column id="chk" inputType="custom" typeGetter="scwin.chk_typeGetter" width="90"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="화면 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_toggle_onclick" id="btn_toggle" label="r1 flag 반전" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_refresh_onclick" id="btn_refresh" label="refresh" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

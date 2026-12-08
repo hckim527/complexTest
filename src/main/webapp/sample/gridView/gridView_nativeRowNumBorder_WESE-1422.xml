@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView drawType native/hybrid 행번호·행상태 열 마지막 행·소계 경계 하단선, native 빈 데이터 헤더 하단선이 한 줄(두 줄 아님) / WESE-1422(WESE-1421 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1422_QA_gridView_native_rowNumber_border.xml 의 그리드 구성·선 개수 계산 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_native" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_nativeSub" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_hybridSub" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_hybrid" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_nativeEmpty" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_virtualEmpty" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="COL1" name="그룹"/><w2:column dataType="text" id="COL2" name="항목"/><w2:column dataType="number" id="COL3" name="금액"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.data3 = [{ COL1: "A", COL2: "data1", COL3: 10 }, { COL1: "A", COL2: "data2", COL3: 20 }, { COL1: "A", COL2: "data3", COL3: 30 }];
+scwin.dataSub = [{ COL1: "A", COL2: "data1", COL3: 10 }, { COL1: "A", COL2: "data2", COL3: 20 }, { COL1: "B", COL2: "data3", COL3: 30 }, { COL1: "B", COL2: "data4", COL3: 40 }, { COL1: "C", COL2: "data5", COL3: 50 }];
+
+scwin.onpageload = function() {
+	dlt_native.setJSON(scwin.data3);
+	dlt_nativeSub.setJSON(scwin.dataSub);
+	dlt_hybridSub.setJSON(scwin.dataSub);
+	dlt_hybrid.setJSON(scwin.data3);
+};
+
+scwin.px = function(el, prop) {
+	return parseFloat(window.getComputedStyle(el)[prop]) || 0;
+};
+
+scwin.isVisible = function(tr) {
+	return tr.offsetHeight > 0 && window.getComputedStyle(tr).display !== "none";
+};
+
+// 셀 아래 실제 가로선 수 = 셀 border-bottom + (separate 에서 셀 바로 아래에 붙은) table border-bottom
+scwin.lines = function(cell) {
+	var table = cell.closest("table");
+	var cs = window.getComputedStyle(table);
+	var tbb = parseFloat(cs.borderBottomWidth) || 0;
+	var adj = tbb > 0 && Math.abs(table.getBoundingClientRect().bottom - tbb - cell.getBoundingClientRect().bottom) < 0.6;
+	var cbb = scwin.px(cell, "borderBottomWidth") > 0;
+	if (cs.borderCollapse === "collapse") {
+		return (cbb || adj) ? 1 : 0;
+	}
+	return (cbb ? 1 : 0) + (adj ? 1 : 0);
+};
+
+// 마지막 보이는 데이터 행
+scwin.lastRow = function(grid) {
+	var trs = grid.render.querySelectorAll("tr.grid_body_row");
+	var last = null;
+	for (var i = 0; i < trs.length; i++) {
+		if (scwin.isVisible(trs[i])) last = trs[i];
+	}
+	return last;
+};
+
+// 행번호·행상태 열 마지막 행 아래 선 수
+scwin.auxLast = function(grid) {
+	var last = scwin.lastRow(grid);
+	return "행번호:" + scwin.lines(last.querySelector("td.gridBodyDefault_rowNumber")) + " 행상태:" + scwin.lines(last.querySelector("td.gridBodyDefault_rowStatus"));
+};
+
+// 마지막 데이터 행 ↔ 바로 아래 소계 행 경계(행번호·행상태 열) 선 수
+scwin.subBoundary = function(grid) {
+	var last = grid.render.querySelector("tr.grid_body_row.w2grid_lastRow");
+	var next = last.nextElementSibling;
+	while (next && !scwin.isVisible(next)) next = next.nextElementSibling;
+	var res = [];
+	var names = [["gridBodyDefault_rowNumber", "행번호"], ["gridBodyDefault_rowStatus", "행상태"]];
+	for (var k = 0; k < names.length; k++) {
+		var up = last.querySelector("td." + names[k][0]);
+		var dn = null;
+		for (var j = 0; j < next.children.length; j++) {
+			if (Math.abs(next.children[j].getBoundingClientRect().left - up.getBoundingClientRect().left) < 2) {
+				dn = next.children[j];
+				break;
+			}
+		}
+		res.push(names[k][1] + ":" + ((scwin.px(up, "borderBottomWidth") > 0 ? 1 : 0) + (dn && scwin.px(dn, "borderTopWidth") > 0 ? 1 : 0)));
+	}
+	return res.join(" ");
+};
+
+// 데이터 있으면 마지막 행 첫 데이터 열 아래 선 수, 0건이면 헤더 아래 선 수
+scwin.emptyOrLast = function(grid) {
+	if (grid.getRowCount() > 0) {
+		return grid.getRowCount() + "건 마지막 행 아래:" + scwin.lines(scwin.lastRow(grid).querySelector("td"));
+	}
+	var ths = grid.render.querySelectorAll("thead th");
+	var th = null;
+	for (var i = 0; i < ths.length; i++) {
+		if (ths[i].offsetHeight > 0 && (!th || ths[i].getBoundingClientRect().bottom > th.getBoundingClientRect().bottom)) th = ths[i];
+	}
+	return "0건 헤더 아래:" + scwin.lines(th);
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.setReturnValue("G1 " + scwin.auxLast(grd_native));
+	scwin.setReturnValue("G2 소계경계 " + scwin.subBoundary(grd_nativeSub));
+	scwin.setReturnValue("G3 소계경계 " + scwin.subBoundary(grd_hybridSub));
+	scwin.setReturnValue("G4 " + scwin.auxLast(grd_hybrid));
+	scwin.setReturnValue("G5 " + scwin.emptyOrLast(grd_nativeEmpty));
+	scwin.setReturnValue("G6 " + scwin.emptyOrLast(grd_virtualEmpty));
+};
+
+scwin.btn_setJSON_onclick = function(e) {
+	dlt_nativeEmpty.setJSON(scwin.data3);
+};
+
+scwin.btn_removeAll_onclick = function(e) {
+	dlt_nativeEmpty.removeAll();
+};
+
+scwin.btn_filter_onclick = function(e) {
+	dlt_nativeEmpty.setColumnFilter({ type: "row", colIndex: "COL1", key: "Z", condition: "and", exactMatch: true });
+};
+
+scwin.btn_clearFilter_onclick = function(e) {
+	dlt_nativeEmpty.clearFilter();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1422] drawType native/hybrid 행번호·행상태 열의 마지막 행·소계 경계 선과 native 빈 데이터 헤더 아래 선이 한 줄로 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [선 개수 확인] → G5 에서 [setJSON 3건] → [setColumnFilter 0건] → [clearFilter] → [removeAll] 마다 [선 개수 확인]&lt;br/&gt;[기대] G1~G4 행번호·행상태 열 선 각 1줄, G5 빈 데이터(처음·필터 0건·removeAll) 헤더 아래 1줄·데이터 있으면 마지막 행 아래 1줄, G6(virtual) 헤더 아래 1줄"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 native + 행번호·행상태" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_native" drawType="native" id="grd_native" readOnly="true" rowNumVisible="true" rowStatusVisible="true" style="width:340px;height:130px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1c1" inputType="text" value="그룹" width="90"/><w2:column id="h1c2" inputType="text" value="항목" width="90"/><w2:column id="h1c3" inputType="text" value="금액" width="90"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="COL1" inputType="text" width="90"/><w2:column id="COL2" inputType="text" width="90"/><w2:column dataType="number" id="COL3" inputType="text" width="90"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 native + subTotal + 행번호·행상태" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_nativeSub" drawType="native" id="grd_nativeSub" readOnly="true" rowNumVisible="true" rowStatusVisible="true" style="width:340px;height:300px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2c1" inputType="text" value="그룹" width="90"/><w2:column id="h2c2" inputType="text" value="항목" width="90"/><w2:column id="h2c3" inputType="text" value="금액" width="90"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="COL1" inputType="text" width="90"/><w2:column id="COL2" inputType="text" width="90"/><w2:column dataType="number" id="COL3" inputType="text" width="90"/></w2:row></w2:gBody>
+						<w2:subTotal id="s2" targetColumnID="COL1"><w2:row id="s2r"><w2:column id="s2c1" inputType="text" value="소계" width="90"/><w2:column id="s2c2" inputType="text" value="" width="90"/><w2:column expression="sum('COL3')" id="s2c3" inputType="expression" width="90"/></w2:row></w2:subTotal>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="G3 hybrid + subTotal + 행번호·행상태" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_hybridSub" drawType="hybrid" id="grd_hybridSub" readOnly="true" rowNumVisible="true" rowStatusVisible="true" style="width:340px;height:300px;">
+						<w2:header id="h3"><w2:row id="h3r"><w2:column id="h3c1" inputType="text" value="그룹" width="90"/><w2:column id="h3c2" inputType="text" value="항목" width="90"/><w2:column id="h3c3" inputType="text" value="금액" width="90"/></w2:row></w2:header>
+						<w2:gBody id="b3"><w2:row id="b3r"><w2:column id="COL1" inputType="text" width="90"/><w2:column id="COL2" inputType="text" width="90"/><w2:column dataType="number" id="COL3" inputType="text" width="90"/></w2:row></w2:gBody>
+						<w2:subTotal id="s3" targetColumnID="COL1"><w2:row id="s3r"><w2:column id="s3c1" inputType="text" value="소계" width="90"/><w2:column id="s3c2" inputType="text" value="" width="90"/><w2:column expression="sum('COL3')" id="s3c3" inputType="expression" width="90"/></w2:row></w2:subTotal>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="G4 hybrid + 행번호·행상태 (소계 없음, 대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_hybrid" drawType="hybrid" id="grd_hybrid" readOnly="true" rowNumVisible="true" rowStatusVisible="true" style="width:340px;height:130px;">
+						<w2:header id="h4"><w2:row id="h4r"><w2:column id="h4c1" inputType="text" value="그룹" width="90"/><w2:column id="h4c2" inputType="text" value="항목" width="90"/><w2:column id="h4c3" inputType="text" value="금액" width="90"/></w2:row></w2:header>
+						<w2:gBody id="b4"><w2:row id="b4r"><w2:column id="COL1" inputType="text" width="90"/><w2:column id="COL2" inputType="text" width="90"/><w2:column dataType="number" id="COL3" inputType="text" width="90"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_5">
+					<w2:textbox id="lbl_5" label="G5 native 빈 데이터 (아래 버튼 대상)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_nativeEmpty" drawType="native" id="grd_nativeEmpty" readOnly="true" style="width:340px;height:130px;">
+						<w2:header id="h5"><w2:row id="h5r"><w2:column id="h5c1" inputType="text" value="그룹" width="100"/><w2:column id="h5c2" inputType="text" value="항목" width="100"/><w2:column id="h5c3" inputType="text" value="금액" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b5"><w2:row id="b5r"><w2:column id="COL1" inputType="text" width="100"/><w2:column id="COL2" inputType="text" width="100"/><w2:column dataType="number" id="COL3" inputType="text" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_6">
+					<w2:textbox id="lbl_6" label="G6 virtual 빈 데이터 (대조)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_virtualEmpty" id="grd_virtualEmpty" readOnly="true" style="width:340px;height:130px;">
+						<w2:header id="h6"><w2:row id="h6r"><w2:column id="h6c1" inputType="text" value="그룹" width="100"/><w2:column id="h6c2" inputType="text" value="항목" width="100"/><w2:column id="h6c3" inputType="text" value="금액" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b6"><w2:row id="b6r"><w2:column id="COL1" inputType="text" width="100"/><w2:column id="COL2" inputType="text" width="100"/><w2:column dataType="number" id="COL3" inputType="text" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="선 개수 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setJSON_onclick" id="btn_setJSON" label="setJSON 3건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_filter_onclick" id="btn_filter" label="setColumnFilter 0건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_clearFilter_onclick" id="btn_clearFilter" label="clearFilter" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_removeAll_onclick" id="btn_removeAll" label="removeAll" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

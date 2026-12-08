@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView inputType="custom"+typeGetter 컬럼: 세로 스크롤로 아직 화면에 표시되지 않은 행도 엑셀 다운로드·스크롤 표시에 typeGetter 결과(test) 적용 / WAEA-1108 / 확인 9월정기 1663R -->
+<!-- 첨부 20260806_typeGetter_exceldownload.xml 의 그리드 구성(name2=custom·typeGetter value "test", 원본 데이터 aaa)을 30행으로 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"/>
+						<w2:column id="col2" name="name2" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>1</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>2</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>3</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>4</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>5</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>6</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>7</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>8</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>9</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>10</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>11</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>12</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>13</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>14</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>15</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>16</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>17</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>18</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>19</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>20</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>21</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>22</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>23</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>24</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>25</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>26</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>27</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>28</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>29</col1><col2>aaa</col2></w2:row>
+						<w2:row><col1>30</col1><col2>aaa</col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// name2 typeGetter: 모든 행을 text 로, 표시 값 "test"
+scwin.grd_typeGetter = function(info) {
+	return { id: "text_" + info.rowIndex + "_" + info.colIndex, inputType: "text", value: "test" };
+};
+
+scwin.btn_down_onclick = function(e) {
+	grd1.advancedExcelDownload({ fileName: "gridView_typeGetter_vScroll_WAEA-1108.xlsx", type: "1" });
+};
+
+// 화면에 보이는 행: name1 범위 / name2 표시 값
+scwin.btn_check_onclick = function(e) {
+	var nums = [], vals = [];
+	for (var i = 0; ; i++) {
+		var td1 = document.getElementById(grd1.id + "_cell_" + i + "_0");
+		var td2 = document.getElementById(grd1.id + "_cell_" + i + "_1");
+		if (!td1 || !td2) {
+			break;
+		}
+		if (td1.offsetParent) {
+			nums.push(td1.textContent.trim());
+			vals.push(td2.textContent.trim());
+		}
+	}
+	scwin.setReturnValue("표시 행 name1=" + nums[0] + "~" + nums[nums.length - 1] + " / name2=" + vals.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1108] gridView 세로 스크롤이 있을 때 typeGetter 가 화면에 아직 표시되지 않은 행에도 적용되어야 함&lt;/b&gt;&lt;br/&gt;[전제] name2 원본 데이터는 aaa, typeGetter 가 모든 행의 표시 값을 test 로 지정 (30행 중 일부만 화면에 보임)&lt;br/&gt;[확인 방법] 스크롤 없이 [엑셀 다운로드], 그리드를 중간까지 세로 스크롤한 뒤 [엑셀 다운로드], 맨 아래까지 스크롤한 뒤 [화면 name2 값 확인]&lt;br/&gt;[기대] 엑셀 name2 열 30행 모두 test(aaa 없음), 스크롤해서 보이는 name2 도 모두 test"></w2:textbox>
+
+			<w2:textbox id="" label="grd1 : name2 = inputType custom + typeGetter (30행, 높이 250px)" style="height:24px;"></w2:textbox>
+			<w2:gridView id="grd1" dataList="data:dlt_data" style="width:500px;height:250px;" rowNumVisible="true">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hcol1" inputType="text" value="name1" width="70"/>
+						<w2:column id="hcol2" inputType="text" value="name2" width="200"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="col1" inputType="text" width="70"/>
+						<w2:column id="col2" inputType="custom" width="200" typeGetter="scwin.grd_typeGetter"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_down_onclick" id="btn_down" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="화면 name2 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

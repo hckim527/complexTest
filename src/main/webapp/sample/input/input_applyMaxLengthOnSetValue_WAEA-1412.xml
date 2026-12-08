@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- input·gridView Column applyMaxLengthOnSetValue 추가: setValue()·dataList.setCellData() 시 maxByteLength·maxlength 초과분 잘라냄, config.xml <input>·<column inputType="text"> 기본값, 화면 속성 false 우선 / WAEA-1412 / 확인 11월정기 1694R -->
+<!-- 첨부: verify_WAEA-1412.xml·verify_WAEA-1412_ext.xml 의 input·secret·gridView Column 설정만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap baseNode="map" id="dma_test">
+					<w2:keyInfo><w2:key dataType="text" id="val" name="val"/></w2:keyInfo>
+				</w2:dataMap>
+				<w2:dataList baseNode="list" id="dlt_test" repeatNode="map" saveRemovedData="true">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="c1" name="c1"/>
+						<w2:column dataType="text" id="c2" name="c2"/>
+						<w2:column dataType="text" id="c3" name="c3"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[a]]></c1><c2><![CDATA[b]]></c2><c3><![CDATA[c]]></c3><c4><![CDATA[d]]></c4></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.ids = ["ibx_byte", "ibx_len", "ibx_both", "sct_len", "ibx_emoji", "ibx_none", "ibx_false"];
+scwin.values = {
+	ibx_byte: "가나다라마바사아자차",
+	ibx_len: "1234567890",
+	ibx_both: "가나다라마바사",
+	sct_len: "1234567890",
+	ibx_emoji: "ab" + String.fromCodePoint(0x1F600, 0x1F600, 0x1F600, 0x1F600, 0x1F600) + "cd",
+	ibx_none: "1234567890",
+	ibx_false: "1234567890"
+};
+
+// input·secret setValue 후 getValue
+scwin.btn_setValue_onclick = function(e) {
+	for (var i = 0; i < scwin.ids.length; i++) {
+		var comp = $p.getComponentById(scwin.ids[i]);
+		comp.setValue(scwin.values[scwin.ids[i]]);
+		scwin.setReturnValue(scwin.ids[i] + "=" + comp.getValue());
+	}
+	ibx_bind.setValue("가나다라마바사아자차");
+	scwin.setReturnValue("ibx_bind=" + ibx_bind.getValue() + "/dma=" + dma_test.get("val"));
+};
+
+// gridView 에 연결된 dataList setCellData 후 getCellData
+scwin.btn_setCellData_onclick = function(e) {
+	dlt_test.setCellData(0, "c1", "가나다라마바사아자차");
+	dlt_test.setCellData(0, "c2", "1234567890");
+	dlt_test.setCellData(0, "c3", "1234567890");
+	dlt_test.setCellData(0, "c4", "1234567890");
+	scwin.setReturnValue("c1=" + dlt_test.getCellData(0, "c1"));
+	scwin.setReturnValue("c2=" + dlt_test.getCellData(0, "c2"));
+	scwin.setReturnValue("c3=" + dlt_test.getCellData(0, "c3"));
+	scwin.setReturnValue("c4=" + dlt_test.getCellData(0, "c4"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1412] applyMaxLengthOnSetValue=true 인 input·secret setValue, gridView Column 값 설정(dataList setCellData) 시 maxByteLength·maxlength 를 넘는 뒷부분을 잘라 설정&lt;/b&gt;&lt;br/&gt;[전제] byteCheckEncoding euc-kr(한글 2byte). config.xml 의 &amp;lt;input&amp;gt;·&amp;lt;column inputType=&quot;text&quot;&amp;gt; 에 applyMaxLengthOnSetValue=true 를 넣어 열면 속성 미지정 대상에도 적용&lt;br/&gt;[확인 방법] [input setValue]·[setCellData] 클릭, maxByteLength=10 입력란에 가나다라마바사아자차 키 입력&lt;br/&gt;[기대] 옵션 true 는 잘린 값(가나다라마·12345·가나다, 바인딩 DataMap 도 동일, 이모지 중간 안 잘림), 미지정·false 는 전체 값. config 는 input·Column 서로 독립, 화면 속성 false 우선. 키 입력 결과 = setValue 결과"></w2:textbox>
+
+			<xf:group id="grp_inputs" style="display:flex;flex-direction:column;gap:6px;">
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="byte: maxByteLength=10 / true" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="true" id="ibx_byte" maxByteLength="10" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="len: maxlength=5 / true" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="true" id="ibx_len" maxlength="5" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="both: maxlength=5 + maxByteLength=6 / true" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="true" id="ibx_both" maxByteLength="6" maxlength="5" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="secret: maxlength=5 / true" style="width:360px;"></w2:textbox><xf:secret applyMaxLengthOnSetValue="true" id="sct_len" maxlength="5" style="width:200px;height:24px;"></xf:secret></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="emoji: maxByteLength=10 / true" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="true" id="ibx_emoji" maxByteLength="10" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="none: maxlength=5 / 속성 미지정" style="width:360px;"></w2:textbox><xf:input id="ibx_none" maxlength="5" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="false: maxlength=5 / false" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="false" id="ibx_false" maxlength="5" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="bind: maxByteLength=10 / true / DataMap 바인딩" style="width:360px;"></w2:textbox><xf:input applyMaxLengthOnSetValue="true" id="ibx_bind" maxByteLength="10" ref="data:dma_test.val" style="width:200px;height:24px;"></xf:input></xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;"><w2:textbox label="key: maxByteLength=10 (키 입력)" style="width:360px;"></w2:textbox><xf:input id="ibx_key" maxByteLength="10" style="width:200px;height:24px;"></xf:input></xf:group>
+			</xf:group>
+
+			<w2:gridView dataList="data:dlt_test" id="grd_test" style="width:640px;height:60px;margin-top:8px;">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="h1" inputType="text" value="c1 byte10 true" width="150"></w2:column>
+						<w2:column id="h2" inputType="text" value="c2 len5 true" width="150"></w2:column>
+						<w2:column id="h3" inputType="text" value="c3 len5 미지정" width="150"></w2:column>
+						<w2:column id="h4" inputType="text" value="c4 len5 false" width="150"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column applyMaxLengthOnSetValue="true" id="c1" inputType="text" maxByteLength="10" width="150"></w2:column>
+						<w2:column applyMaxLengthOnSetValue="true" id="c2" inputType="text" maxLength="5" width="150"></w2:column>
+						<w2:column id="c3" inputType="text" maxLength="5" width="150"></w2:column>
+						<w2:column applyMaxLengthOnSetValue="false" id="c4" inputType="text" maxLength="5" width="150"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setValue_onclick" id="btn_setValue" label="input setValue" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setCellData_onclick" id="btn_setCellData" label="setCellData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

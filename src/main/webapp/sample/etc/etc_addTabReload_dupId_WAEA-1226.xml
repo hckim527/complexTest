@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1226 pageFrame 내부 반복 addTab 중 pageFrame 새로고침 시 컴포넌트 ID 중복 오류 없음 (10월정기 1672R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WAEA-1226 요건 자동화, 10월정기 1672R)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-1226 (10월정기 1672R): 하위 화면 _sub1 = 반복문 addTab 5개, _sub2 = 빈 tabControl, _sub3 = 탭 내부 화면, _sub4 = 교체 후 빈 화면
+scwin.LINK = "/sample/common_link/etc_addTabReload_dupId_WAEA-1226_";
+
+// 탭 내부 화면(_sub3) onpageload 에서 호출
+scwin.loaded = function () {
+    if (scwin.nextLoaded) {
+        var done = scwin.nextLoaded;
+        scwin.nextLoaded = null;
+        done();
+    }
+};
+
+scwin.deferred = function () {
+    var resolve;
+    var promise = new Promise(function (r) { resolve = r; });
+    return { promise: promise, resolve: resolve };
+};
+
+scwin.btn_reload_onclick = function (e) {
+    pf_parent.setSrc(scwin.LINK + "sub1.xml");
+};
+
+scwin.btn_check_onclick = function (e) {
+    scwin.setReturnValue("중복 ID=" + JSON.stringify(Object.keys(WebSquare.WebSquaredoc.idCollisionList)));
+    scwin.setReturnValue("탭 수=" + pf_parent.scope.tabs.getTabCount());
+};
+
+// Jira 댓글의 검증 방법(첨부 main.xml load 단계): 탭 내부 화면 로딩 완료를 보류한 채 부모 화면 교체 → 로딩 재개 → 같은 ID 탭 재생성 → 정리
+scwin.btn_verify_onclick = async function (e) {
+    var W = WebSquare;
+    var hostLoaded = scwin.deferred();
+    scwin.hostReady = hostLoaded.resolve;
+    await pf_parent.setSrc(scwin.LINK + "sub2.xml");
+    await hostLoaded.promise;
+    var tc = pf_parent.scope.tabs;
+    var targetId = tc.id + "_contents_RACE_body";
+    var reached = scwin.deferred(), gate = scwin.deferred();
+    var restore = [], target, held = false;
+    function cached() {
+        return Object.keys(W.idCache).filter(function (uuid) {
+            var c = W.idCache[uuid];
+            return c && typeof c.id === "string" && (c.id === targetId || c.id.indexOf(targetId + "_") === 0);
+        }).map(function (uuid) { return W.idCache[uuid].id; });
+    }
+    function wrap(obj, key, make) {
+        var own = Object.prototype.hasOwnProperty.call(obj, key), old = obj[key];
+        obj[key] = make(old);
+        restore.push(function () { if (own) obj[key] = old; else delete obj[key]; });
+    }
+    wrap(W.uiplugin.tabControl.prototype, "initContents", function (old) {
+        return function () {
+            var result = old.apply(this, arguments);
+            if (this === tc) target = result;
+            return result;
+        };
+    });
+    wrap(W.jsLoader, "_loadObj", function (old) {
+        return async function (url) {
+            var result = await old.apply(this, arguments);
+            if (!held && target && String(url).indexOf("WAEA-1226_sub3") >= 0) {
+                held = true;
+                reached.resolve();
+                await gate.promise;
+            }
+            return result;
+        };
+    });
+    try {
+        var pending = tc.addTab("RACE", { label: "제거 중인 탭" }, { src: scwin.LINK + "sub3.xml", frameMode: "pageFrame", alwaysDraw: true });
+        await reached.promise;
+        var before = cached();
+        // 탭 화면 로딩이 보류된 동안 부모 화면 교체 → 생성 중 탭이 정리될 때까지(최대 2초) 확인
+        var replacing = pf_parent.setSrc(scwin.LINK + "sub4.xml");
+        for (var i = 0; i < 40 && cached().length > 0; i++) {
+            await new Promise(function (r) { setTimeout(r, 50); });
+        }
+        var during = cached();
+        gate.resolve();
+        await replacing;
+        await pending;
+        var after = cached();
+        restore.reverse().forEach(function (fn) { fn(); });
+        restore = [];
+        hostLoaded = scwin.deferred();
+        scwin.hostReady = hostLoaded.resolve;
+        await pf_parent.setSrc(scwin.LINK + "sub2.xml");
+        await hostLoaded.promise;
+        var fresh = pf_parent.scope.tabs;
+        var loaded = scwin.deferred();
+        scwin.nextLoaded = loaded.resolve;
+        await fresh.addTab("RACE", { label: "새 탭" }, { src: scwin.LINK + "sub3.xml", frameMode: "pageFrame", alwaysDraw: true });
+        await loaded.promise;
+        var finalCount = fresh.getTabCount();
+        await pf_parent.setSrc(scwin.LINK + "sub4.xml");
+        var final = cached();
+        scwin.setReturnValue("before 생성 중 탭=" + before.length);
+        scwin.setReturnValue("during=" + JSON.stringify(during));
+        scwin.setReturnValue("after=" + JSON.stringify(after));
+        scwin.setReturnValue("final=" + JSON.stringify(final));
+        scwin.setReturnValue("finalCount=" + finalCount);
+        scwin.setReturnValue("중복 ID=" + JSON.stringify(Object.keys(W.WebSquaredoc.idCollisionList)));
+    } catch (err) {
+        scwin.setReturnValue(String(err));
+    } finally {
+        gate.resolve();
+        restore.reverse().forEach(function (fn) { fn(); });
+    }
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1226] pageFrame 화면이 반복문으로 탭을 추가하는 도중 pageFrame 을 새로고침해도 컴포넌트 ID 중복 알림이 발생하지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] ① [pageFrame 새로고침] 을 탭이 다 뜨기 전에 여러 번 클릭 → 탭 5개 로딩 후 [중복 ID 확인] ② [제거·재생성 검증] 클릭(반복)&lt;br/&gt;[기대] 중복 ID 알림 없음, 중복 ID=[]·탭 수=5, 검증 결과 during·after·final=[]·finalCount=1"></w2:textbox>
+
+			<w2:textbox id="lbl_pf" label="pageFrame (화면 로딩 시 반복문으로 탭 5개 추가)" style="height:22px;"></w2:textbox>
+			<w2:pageFrame id="pf_parent" src="/sample/common_link/etc_addTabReload_dupId_WAEA-1226_sub1.xml" style="display:block;width:740px;height:220px;border:1px solid #ccc;"></w2:pageFrame>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_reload_onclick" id="btn_reload" label="pageFrame 새로고침" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="중복 ID 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_verify_onclick" id="btn_verify" label="제거·재생성 검증" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

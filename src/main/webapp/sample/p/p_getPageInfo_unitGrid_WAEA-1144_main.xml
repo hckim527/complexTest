@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<!-- WAEA-1144 getPageInfo·getPrintFormPosition·setPrintFormPosition {unit:"grid"} 칸/줄 환산 · 확인 버전 9월정기 1663R -->
+		<!-- 첨부: WAEA-1142_1144_1145_verify_sample.zip 의 pi_top.xml(WAEA-1144 항목)·pi_none.xml·pi_zero.xml 만 사용 -->
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate/>
+		<w2:pageInfo type="A4" width="1700" height="2400" lpi="6" cpi="10" dpi="120" marginLeft="60" marginTop="60" marginRight="60" marginBottom="60" printGuideMessage="msg"/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// dpi=120, cpi=10, lpi=6 → 1칸 = 12dot, 1줄 = 20dot
+scwin.show = function(arr) {
+	arr.forEach(function(v) { scwin.setReturnValue(JSON.stringify(v)); });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+
+// 결과 : 좌표 dot / 좌표 grid / 칸 단건 / 줄 단건 / 옵션 없는 단건 / 페이지 grid 전체 / width grid 단건 / 페이지 dot 전체
+scwin.btn_get_onclick = function(e) {
+	scwin.show([
+		inp_pos.getPrintFormPosition(),
+		inp_pos.getPrintFormPosition({ unit : "grid" }),
+		inp_pos.getPrintFormPosition("printColumn", { unit : "grid" }),
+		inp_pos.getPrintFormPosition("printLine", { unit : "grid" }),
+		inp_pos.getPrintFormPosition("printColumn"),
+		$p.getPageInfo({ unit : "grid" }),
+		$p.getPageInfo("width", { unit : "grid" }),
+		$p.getPageInfo()
+	]);
+};
+
+// 결과 : 객체 설정 반환·dot / 칸 단건 설정 반환·dot·grid / 소수 줄 설정 dot / 옵션 없는 설정 dot / 잘못된 속성명 반환
+scwin.btn_set_onclick = function(e) {
+	scwin.show([
+		inp_set.setPrintFormPosition({ printLine : 3.5, printColumn : 2 }, { unit : "grid" }),
+		inp_set.getPrintFormPosition(),
+		inp_set.setPrintFormPosition("printColumn", 3.5, { unit : "grid" }),
+		inp_set.getPrintFormPosition("printColumn"),
+		inp_set.getPrintFormPosition("printColumn", { unit : "grid" }),
+		(inp_set.setPrintFormPosition("printLineSpan", 0.13, { unit : "grid" }), inp_set.getPrintFormPosition("printLineSpan")),
+		(inp_set.setPrintFormPosition("printColumnSpan", 7), inp_set.getPrintFormPosition("printColumnSpan")),
+		inp_set.setPrintFormPosition("noSuchKey", 1, { unit : "grid" })
+	]);
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1144] 인쇄 좌표·페이지 정보 조회/설정 API 에 칸/줄 단위 옵션 {unit:&quot;grid&quot;} 지원&lt;/b&gt;&lt;br/&gt;[전제] 이 화면 dpi=120·cpi=10·lpi=6 (1칸=12dot, 1줄=20dot)&lt;br/&gt;[확인 방법] 조회 클릭 → 설정 클릭 → 아래 두 화면의 미선언·잘못된값 버튼 클릭&lt;br/&gt;[기대] 옵션 지정 시 칸/줄 환산값을 절삭 없이 반환·설정은 dot 으로 환산 보관, 옵션 없으면 dot 그대로, 기준값이 없거나 잘못되면 기본값(dpi 120·cpi 12·lpi 6)으로 환산"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="조회 대상" style="width:70px;"></w2:textbox>
+				<xf:input id="inp_pos" printLine="40" printColumn="36" printLineSpan="60" printColumnSpan="24" style="width:120px;height:24px;"></xf:input>
+				<w2:textbox id="" label="설정 대상" style="width:70px;"></w2:textbox>
+				<xf:input id="inp_set" printLine="10" printColumn="10" printLineSpan="10" printColumnSpan="10" style="width:120px;height:24px;"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_get" label="조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_get_onclick"></w2:button>
+				<w2:button id="btn_set" label="설정" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_set_onclick"></w2:button>
+			</xf:group>
+			<w2:textbox id="" label="pageInfo 미선언 화면" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<w2:wframe id="wf_none" src="/sample/common_link/p_getPageInfo_unitGrid_WAEA-1144_sub1.xml" style="width:100%;height:80px;"></w2:wframe>
+			<w2:textbox id="" label="pageInfo 잘못된 값 화면 (cpi=0·lpi=abc·dpi 빈 값)" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<w2:wframe id="wf_zero" src="/sample/common_link/p_getPageInfo_unitGrid_WAEA-1144_sub2.xml" style="width:100%;height:80px;"></w2:wframe>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

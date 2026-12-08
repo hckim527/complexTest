@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pivot 전역 jQuery deprecated 별칭($.pivotUtilities, $.fn.pivot/pivotUI/heatmap/barchart) 제거, 경고 없음, 축 drag·dynamicCreate 정상 / WAEA-906 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_906_QA_pivot_jqueryAlias_removed.xml 의 별칭 확인·dynamicCreate 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-906] pivot 전역 jQuery 별칭 제거" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_pivot" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="sex" name="sex"/>
+						<w2:column dataType="text" id="smoker" name="smoker"/>
+						<w2:column dataType="text" id="day" name="day"/>
+						<w2:column dataType="number" id="tip" name="tip"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><sex><![CDATA[Female]]></sex><smoker><![CDATA[No]]></smoker><day><![CDATA[Sun]]></day><tip><![CDATA[1]]></tip></w2:row>
+						<w2:row><sex><![CDATA[Male]]></sex><smoker><![CDATA[Yes]]></smoker><day><![CDATA[Sun]]></day><tip><![CDATA[2]]></tip></w2:row>
+						<w2:row><sex><![CDATA[Male]]></sex><smoker><![CDATA[No]]></smoker><day><![CDATA[Sat]]></day><tip><![CDATA[3]]></tip></w2:row>
+						<w2:row><sex><![CDATA[Female]]></sex><smoker><![CDATA[Yes]]></smoker><day><![CDATA[Sat]]></day><tip><![CDATA[4]]></tip></w2:row>
+						<w2:row><sex><![CDATA[Male]]></sex><smoker><![CDATA[No]]></smoker><day><![CDATA[Sun]]></day><tip><![CDATA[5]]></tip></w2:row>
+						<w2:row><sex><![CDATA[Female]]></sex><smoker><![CDATA[No]]></smoker><day><![CDATA[Sat]]></day><tip><![CDATA[6]]></tip></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// 별칭 최초 접근 시 수정 전 엔진이 출력하던 "[deprecated]" pivot 콘솔 경고 건수 수집
+scwin.warnCount = 0;
+["warn", "log", "info"].forEach(function (sType) {
+    var fnOrg = console[sType];
+    console[sType] = function () {
+        var sMsg = Array.prototype.join.call(arguments, " ");
+        if (sMsg.indexOf("[deprecated]") > -1 && sMsg.indexOf("pivot") > -1) {
+            scwin.warnCount++;
+        }
+        return fnOrg.apply(console, arguments);
+    };
+});
+
+// 전역 jQuery 별칭 상태 출력 (typeof)
+scwin.btn_alias_onclick = function (e) {
+    var jq = window.jQuery;
+    if (!jq) {
+        scwin.setReturnValue("jQuery=미로드");
+        return;
+    }
+    scwin.setReturnValue("jQuery=로드됨 pivotUtilities=" + typeof jq.pivotUtilities + " pivot=" + typeof jq.fn.pivot +
+        " pivotUI=" + typeof jq.fn.pivotUI + " heatmap=" + typeof jq.fn.heatmap + " barchart=" + typeof jq.fn.barchart +
+        " 경고=" + scwin.warnCount);
+};
+
+// pivot1 다시 그리기 : 행 축 필드 목록
+scwin.pv_main_onrefresh = function () {
+    var list = document.querySelectorAll("#" + pv_main.id + "_container_header_rowAxisList span.pvtAttr");
+    var arr = [];
+    for (var i = 0; i < list.length; i++) {
+        arr.push(list[i].getAttribute("data-attr-name"));
+    }
+    scwin.setReturnValue("onrefresh 행 축=" + arr.join(","));
+};
+
+// $p.dynamicCreate 로 pivot 추가 생성 : 반환 형태
+scwin.btn_dynamic_onclick = function (e) {
+    var xmlStr = '<w2:pivot xmlns:w2="http://www.inswave.com/websquare" id="pv_dyn" dataList="dlt_pivot" editablePivotMode="true"' +
+        ' style="position:relative;width:500px;height:300px;" aggregatorName="Sum" rows="sex" cols="day" vals="tip">' +
+        '<w2:fieldInfo><w2:field id="sex" name="sex"></w2:field><w2:field id="smoker" name="smoker"></w2:field>' +
+        '<w2:field id="day" name="day"></w2:field><w2:field id="tip" name="tip"></w2:field></w2:fieldInfo></w2:pivot>';
+    var ret = $p.dynamicCreate("pv_dyn", "pivot", xmlStr, grp_dyn);
+    var sType = (ret && typeof ret.then === "function") ? "Promise" : typeof ret;
+    Promise.resolve(ret).then(function (comp) {
+        scwin.setReturnValue("dynamicCreate 반환=" + sType + " 생성=" + (comp ? comp.org_id || comp.id : "없음"));
+    }, function (err) {
+        scwin.setReturnValue("dynamicCreate 오류=" + err);
+    });
+};
+
+// 리턴 값 초기화(clear)
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-906] jQuery 가 로드된 화면에서 pivot 의 전역 별칭($.pivotUtilities, $.fn.pivot / pivotUI / heatmap / barchart)이 등록되지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] [별칭 확인] 클릭 → pivot 상단 sex 필드를 행 축(smoker 옆)으로 마우스로 끌어 놓기 → [dynamicCreate pivot] 클릭&lt;br/&gt;[기대] 별칭 5개 모두 undefined, [deprecated] 콘솔 경고 0건, 행 축이 smoker,sex 로 바뀌어 다시 그려짐, dynamicCreate 가 Promise 를 반환하고 pivot 이 표시됨"></w2:textbox>
+
+			<w2:pivot id="pv_main" dataList="dlt_pivot" editablePivotMode="true" style="position:relative;width:700px;height:340px;"
+				aggregatorName="Sum" rows="smoker" cols="day" vals="tip" ev:onrefresh="scwin.pv_main_onrefresh">
+				<w2:fieldInfo>
+					<w2:field id="sex" name="sex"></w2:field>
+					<w2:field id="smoker" name="smoker"></w2:field>
+					<w2:field id="day" name="day"></w2:field>
+					<w2:field id="tip" name="tip"></w2:field>
+				</w2:fieldInfo>
+			</w2:pivot>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_alias_onclick" id="btn_alias" label="별칭 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_dynamic_onclick" id="btn_dynamic" label="dynamicCreate pivot" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="grp_dyn" style="position:relative;margin-top:8px;"></xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

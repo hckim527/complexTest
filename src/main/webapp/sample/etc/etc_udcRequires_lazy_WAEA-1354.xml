@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1354(11월정기 1694R): config udc/requires 의 lazy="true" UDC 는 엔진 기동 시 받지 않고 화면에서 태그를 처음 쓸 때 1회 받음 -->
+	<!-- config 등록(common_link/etc_udcRequires_lazy_WAEA-1354_*): udc1354Boot(lazy 없음), as 없는 udcLegacy(lazy="true"), lazy="true" = udc1354A·Outer·Inner·Gen·Dyn·Fail(없는 파일)·Unused(미사용) — TSCP 스크립트가 config 를 바꿔 확인 -->
+	<head meta_screenName="UDC config requires lazy 지연 로딩 (WAEA-1354)" meta_author="InswaveSystems">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model></xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.SUB = "/sample/common_link/etc_udcRequires_lazy_WAEA-1354_";
+
+scwin.onpageload = function() {
+    scwin.setReturnValue("기동 표시=" + scwin.labels(grp_boot));
+    scwin.setReturnValue("요청=" + scwin.reqs());
+};
+
+// 요청된 UDC 파일별 요청 횟수(파일명 끝 udcXxx:횟수, 같은 URL 재요청은 1회)
+scwin.reqs = function() {
+    var cnt = {};
+    performance.getEntriesByType("resource").forEach(function(e) {
+        var name = e.name.split("?")[0].split("etc_udcRequires_lazy_WAEA-1354_")[1];
+        if (name && name.indexOf("udc") === 0) {
+            name = name.split(".")[0];
+            cnt[name] = cnt[name] || {};
+            cnt[name][e.name] = true;
+        }
+    });
+    return Object.keys(cnt).sort().map(function(k) { return k + ":" + Object.keys(cnt[k]).length; }).join(",");
+};
+
+// 영역 안에 표시된 UDC 문구
+scwin.labels = function(comp) {
+    return Array.prototype.map.call(comp.render.querySelectorAll(".w2textbox"), function(el) {
+        return el.textContent.trim();
+    }).join(",");
+};
+
+scwin.btn_wframe_onclick = async function() {
+    await Promise.all([wfm_1, wfm_2, wfm_3].map(function(wfm) { return wfm.setSrc(scwin.SUB + "sub1.xml"); }));
+    scwin.setReturnValue("wframe 3개 표시=" + [wfm_1, wfm_2, wfm_3].map(scwin.labels).join("/"));
+    scwin.setReturnValue("요청=" + scwin.reqs());
+};
+
+scwin.btn_nest_onclick = async function() {
+    await wfm_4.setSrc(scwin.SUB + "sub2.xml");
+    scwin.setReturnValue("중첩·실패 화면 표시=" + scwin.labels(wfm_4));
+    scwin.setReturnValue("요청=" + scwin.reqs());
+};
+
+scwin.btn_gen_onclick = async function() {
+    await wfm_4.setSrc(scwin.SUB + "sub3.xml");
+    var gen = wfm_4.getWindow().gen_row;
+    gen.insertChild();
+    gen.insertChild();
+    scwin.setReturnValue("generator 표시=" + scwin.labels(wfm_4));
+    scwin.setReturnValue("요청=" + scwin.reqs());
+};
+
+scwin.btn_dyn_onclick = async function() {
+    await $p.dynamicCreate("udc_dyn", "udc1354Dyn", {}, grp_dyn);
+    scwin.setReturnValue("dynamicCreate 표시=" + scwin.labels(grp_dyn));
+    scwin.setReturnValue("요청=" + scwin.reqs());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1354] config udc 에 lazy=&quot;true&quot; 로 등록한 UDC 는 화면에서 처음 쓸 때 1회만 받음&lt;/b&gt;&lt;br/&gt;[전제] config udc/requires 에 UDC_BOOT(lazy 없음)·UDC_LEGACY(as 없음, lazy=&quot;true&quot;)·UDC_A·OUTER·INNER·GEN·DYN·없는 파일·미사용 UDC(lazy=&quot;true&quot;) 등록&lt;br/&gt;[확인 방법] 화면 연 직후 리턴 값 확인 → 각 버튼 클릭(중첩·로드 실패 화면 열기는 generator 화면 열기 뒤 한 번 더)&lt;br/&gt;[기대] 처음에는 udcBoot·udcLegacy 만 요청, 버튼을 누를 때 그 화면이 쓰는 UDC 만 1회 추가 요청·표시(wframe 3개 동시도 1회), 없는 파일 UDC 는 화면이 열리고 그 UDC 만 미표시·다시 열 때 재요청, 미사용 UDC 는 요청 없음"></w2:textbox>
+
+			<w2:textbox label="기동 로드 UDC (UDC_BOOT / UDC_LEGACY)" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_boot" style="width:100%;">
+				<w2:udc1354Boot id="udc_boot"></w2:udc1354Boot>
+				<w2:udc1354_legacy id="udc_legacy"></w2:udc1354_legacy>
+			</xf:group>
+			<w2:textbox label="wframe 3개 (UDC_A)" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_wfm" style="display:flex;gap:8px;">
+				<w2:wframe id="wfm_1" style="width:150px;height:40px;"></w2:wframe>
+				<w2:wframe id="wfm_2" style="width:150px;height:40px;"></w2:wframe>
+				<w2:wframe id="wfm_3" style="width:150px;height:40px;"></w2:wframe>
+			</xf:group>
+			<w2:textbox label="wframe (중첩·로드 실패 화면 / generator 화면)" style="height:24px;"></w2:textbox>
+			<w2:wframe id="wfm_4" style="width:100%;height:80px;"></w2:wframe>
+			<w2:textbox label="dynamicCreate (UDC_DYN)" style="height:24px;"></w2:textbox>
+			<xf:group id="grp_dyn" style="width:100%;min-height:40px;"></xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;">
+				<w2:button id="btn_wframe" label="wframe 3개 열기" ev:onclick="scwin.btn_wframe_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_nest" label="중첩·로드 실패 화면 열기" ev:onclick="scwin.btn_nest_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_gen" label="generator 화면 열기" ev:onclick="scwin.btn_gen_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_dyn" label="dynamicCreate" ev:onclick="scwin.btn_dyn_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

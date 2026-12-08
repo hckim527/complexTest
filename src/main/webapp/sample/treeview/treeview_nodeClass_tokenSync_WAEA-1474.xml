@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- treeview setNodeClass·removeNodeClass 로 여러 클래스를 추가·제거할 때 화면 클래스와 저장 상태가 토큰 단위로 일치해야 함(중복·역순·빈 문자열·특수문자, 가상 스크롤·다시 그리기 후 재등장 없음) / WAEA-1474 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1474_treeview_nodeClass_table_virtual.xml 의 table·virtual 두 트리 대조와 시나리오만 사용(데이터는 40행 생성으로 축소) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_tbl" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="ID" name="ID"/><w2:column dataType="text" id="NM" name="NM"/><w2:column dataType="text" id="LV" name="LV"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_vir" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="ID" name="ID"/><w2:column dataType="text" id="NM" name="NM"/><w2:column dataType="text" id="LV" name="LV"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<style type="text/css">.ua {background-color:#FFFF00;} .ub {font-weight:bold;} .uaxb {color:#008000;}</style>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.CUSTOM = ["ua", "ub", "uaxb", "ua.b", "u_y:z"];
+
+// 시나리오: 대상 index, 실행할 클래스 추가·제거
+scwin.CASES = [
+	{ name: "dedupe", idx: 2, run: function(t) { t.setNodeClass(2, "ua ub"); t.setNodeClass(2, "ub ua"); } },
+	{ name: "overlap", idx: 3, run: function(t) { t.setNodeClass(3, "ua"); t.setNodeClass(3, "ua ub"); t.removeNodeClass(3, false, "ua"); } },
+	{ name: "reverse", idx: 4, run: function(t) { t.setNodeClass(4, "ua ub"); t.removeNodeClass(4, false, "ub ua"); } },
+	{ name: "empty", idx: 5, run: function(t) { t.setNodeClass(5, "ua ub"); t.removeNodeClass(5, false, ""); } },
+	{ name: "duplicate", idx: 6, run: function(t) { t.setNodeClass(6, "ua ua ub"); t.removeNodeClass(6, false, "ua"); } },
+	{ name: "special", idx: 7, run: function(t) { t.setNodeClass(7, "uaxb ua.b u_y:z"); t.removeNodeClass(7, false, "ua.b u_y:z"); } },
+	{ name: "accumulate", idx: 8, run: function(t) { t.setNodeClass(8, "ua"); t.setNodeClass(8, "ub"); } },
+	{ name: "offscreen", idx: 40, run: function(t) { t.setNodeClass(40, "ua"); t.setNodeClass(40, "ua ub"); t.removeNodeClass(40, false, "ua"); } }
+];
+scwin.base = {};
+
+scwin.onpageload = function() {
+	var arr = [{ ID: "n1", NM: "루트", LV: "1" }];
+	for (var i = 2; i <= 40; i++) {
+		arr.push({ ID: "n" + i, NM: "노드" + i, LV: "2" });
+	}
+	dlt_tbl.setJSON(arr);
+	dlt_vir.setJSON(arr);
+};
+
+// 화면 클래스 중 사용자 클래스(className 순서·중복 그대로) / 그 외 기본 클래스(정렬)
+scwin.domInfo = function(t, idx) {
+	var dom = document.getElementById(t.id + "_node_" + idx);
+	if (!dom) {
+		return null;
+	}
+	var tokens = dom.className.split(/\s+/), custom = [], base = [];
+	for (var i = 0; i < tokens.length; i++) {
+		if (!tokens[i]) {
+			continue;
+		}
+		(scwin.CUSTOM.indexOf(tokens[i]) > -1 ? custom : base).push(tokens[i]);
+	}
+	return { custom: custom.join(" "), base: base.sort().join(" ") };
+};
+
+// 한 트리 상태: 트리(화면 클래스/저장 상태), empty 는 기본 클래스 유지 여부
+scwin.state = function(label, t, c) {
+	var d = scwin.domInfo(t, c.idx);
+	var node = t.findNodeByIndex(c.idx);
+	var str = label + "(" + (d ? d.custom : "-") + "/" + (node.nodeCss || "") + ")";
+	if (c.name === "empty" && d) {
+		str += " 기본" + (d.base === scwin.base[label] ? "Y" : "N");
+	}
+	return str;
+};
+
+scwin.line = function(c) {
+	return c.name + " " + scwin.state("T", tv_tbl, c) + " " + scwin.state("V", tv_vir, c);
+};
+
+scwin.runCase = function(no) {
+	var c = scwin.CASES[no];
+	if (c.name === "empty") {
+		scwin.base.T = scwin.domInfo(tv_tbl, c.idx).base;
+		scwin.base.V = scwin.domInfo(tv_vir, c.idx).base;
+	}
+	c.run(tv_tbl);
+	c.run(tv_vir);
+	scwin.setReturnValue(scwin.line(c));
+};
+
+scwin.btn_case1_onclick = function(e) { scwin.runCase(0); };
+scwin.btn_case2_onclick = function(e) { scwin.runCase(1); };
+scwin.btn_case3_onclick = function(e) { scwin.runCase(2); };
+scwin.btn_case4_onclick = function(e) { scwin.runCase(3); };
+scwin.btn_case5_onclick = function(e) { scwin.runCase(4); };
+scwin.btn_case6_onclick = function(e) { scwin.runCase(5); };
+scwin.btn_case7_onclick = function(e) { scwin.runCase(6); };
+scwin.btn_case8_onclick = function(e) { scwin.runCase(7); };
+
+// 두 트리 접기 → 펼치기
+scwin.btn_redraw_onclick = function(e) {
+	tv_tbl.spanAll(false);
+	tv_tbl.spanAll(true);
+	tv_vir.spanAll(false);
+	tv_vir.spanAll(true);
+};
+
+// 전체 시나리오 현재 상태
+scwin.btn_check_onclick = function(e) {
+	for (var i = 0; i < scwin.CASES.length; i++) {
+		scwin.setReturnValue(scwin.line(scwin.CASES[i]));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1474] treeview setNodeClass·removeNodeClass 로 여러 클래스를 추가·제거할 때 화면 클래스와 저장 상태가 같아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 시나리오 버튼 8개 클릭(두 트리에 같은 호출, 시나리오마다 다른 노드) → V 트리를 휠로 맨 아래(노드40)까지 내리고 [상태 확인] → 맨 위로 올리고 [상태 확인] → [다시 그리기] 후 [상태 확인]&lt;br/&gt;[기대] T(화면/저장)·V(화면/저장) 가 같은 클래스 — dedupe: ua ub(중복 없음) / overlap·duplicate·offscreen: ub / reverse·empty: 없음(empty 는 기본 클래스 유지) / special: uaxb / accumulate: ua ub. 스크롤 왕복·다시 그리기 후에도 제거한 클래스가 다시 나타나지 않음(V 의 '-' 는 화면에 그려지지 않은 노드)"></w2:textbox>
+
+			<xf:group id="grp_trees" style="display:flex;gap:24px;align-items:flex-start;">
+				<xf:group id="grp_t">
+					<w2:textbox id="lbl_t" label="T renderType=&quot;table&quot;" style="font-size:12px;"></w2:textbox>
+					<w2:treeview dataType="listed" hierarchy="true" id="tv_tbl" renderType="table" showTreeDepth="2"
+						style="position:relative;width:240px;height:200px;border:1px solid #C4CDD5;">
+						<w2:itemset nodeset="data:dlt_tbl"><w2:label ref="NM"/><w2:value ref="ID"/><w2:depth ref="LV"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+				<xf:group id="grp_v">
+					<w2:textbox id="lbl_v" label="V renderType=&quot;virtual&quot;" style="font-size:12px;"></w2:textbox>
+					<w2:treeview dataType="listed" hierarchy="true" id="tv_vir" renderType="virtual" showTreeDepth="2"
+						style="position:relative;width:240px;height:200px;border:1px solid #C4CDD5;">
+						<w2:itemset nodeset="data:dlt_vir"><w2:label ref="NM"/><w2:value ref="ID"/><w2:depth ref="LV"/></w2:itemset>
+					</w2:treeview>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_case1_onclick" id="btn_case1" label="dedupe(2): set 'ua ub'→'ub ua'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case2_onclick" id="btn_case2" label="overlap(3): set 'ua'→'ua ub', remove 'ua'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case3_onclick" id="btn_case3" label="reverse(4): set 'ua ub', remove 'ub ua'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case4_onclick" id="btn_case4" label="empty(5): set 'ua ub', remove ''" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case5_onclick" id="btn_case5" label="duplicate(6): set 'ua ua ub', remove 'ua'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case6_onclick" id="btn_case6" label="special(7): set 'uaxb ua.b u_y:z', remove 'ua.b u_y:z'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case7_onclick" id="btn_case7" label="accumulate(8): set 'ua'→'ub'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_case8_onclick" id="btn_case8" label="offscreen(40): set 'ua'→'ua ub', remove 'ua'" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_redraw_onclick" id="btn_redraw" label="다시 그리기(spanAll false→true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1110(9월정기 1663R): idAuto 설정 시 generator 반복부 안 ID 미지정 컴포넌트에도 템플릿 위치 기준 ID(반복부 순번 접두) 부여, 중첩 generator 포함. config idAuto(prefix=wqAuto)·exposeOriginalId 필요(스크립트가 config 교체) -->
+	<!-- 첨부: main.xml 의 generator(중첩 generator ID 지정/미지정)·대조군 구성과 누락·중복 집계 로직만 사용 -->
+	<head meta_screenName="generator 반복부 ID 미지정 컴포넌트 idAuto 자동 채번 (WAEA-1110)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    for (var i = 0; i < 3; i++) {
+        scwin.insertOuterRow();
+    }
+};
+
+// 바깥 행 1개 추가, 새 행의 중첩 generator 2종(ID 지정 gen_inner / ID 미지정)에 각 2행
+scwin.insertOuterRow = function() {
+    gen_outer.insert();
+    gen_outer.render.querySelectorAll("[id]").forEach(function(el) {
+        var gen = WebSquare.util.getComponentById(el.id);
+        if (gen && gen.getPluginName() === "generator" && gen.getLength() === 0) {
+            gen.insert();
+            gen.insert();
+        }
+    });
+};
+
+// 영역 안 컴포넌트(class w2* 또는 data-wq-id 보유)의 data-wq-id 를 DOM 순서로 출력, 없으면 "X:class", 끝에 부여·누락·중복 집계
+scwin.dumpArea = function(comp) {
+    var map = {};
+    var withId = 0;
+    var without = 0;
+    comp.render.querySelectorAll("*").forEach(function(el) {
+        var wqid = el.getAttribute("data-wq-id");
+        if (!wqid && String(el.className).indexOf("w2") !== 0) {
+            return;
+        }
+        if (wqid) {
+            withId++;
+            map[wqid] = (map[wqid] || 0) + 1;
+            scwin.setReturnValue(wqid);
+        } else {
+            without++;
+            scwin.setReturnValue("X:" + String(el.className).split(" ")[0]);
+        }
+    });
+    var dup = Object.keys(map).filter(function(k) { return map[k] > 1; }).length;
+    scwin.setReturnValue("부여 " + withId + " / 누락 " + without + " / 중복 " + dup);
+};
+
+scwin.btn_dumpOuter_onclick = function() {
+    scwin.dumpArea(gen_outer);
+};
+
+scwin.btn_dumpPlain_onclick = function() {
+    scwin.dumpArea(grp_plain);
+};
+
+scwin.btn_insert_onclick = function() {
+    scwin.insertOuterRow();
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1110] generator 반복부 안에서 ID 를 지정하지 않은 컴포넌트에도 idAuto 자동 ID 가 부여됨(중첩 generator 포함)&lt;/b&gt;&lt;br/&gt;[전제] config 에 idAuto(prefix=wqAuto)·exposeOriginalId 설정, 화면 로딩 시 3행(각 행 중첩 generator 2종에 2행씩) 생성&lt;br/&gt;[확인 방법] [generator ID 확인] → [대조군 ID 확인] → [행 추가] 후 [generator ID 확인] → 새로 고침 후 [generator ID 확인]&lt;br/&gt;[기대] 중복 ID 경고 없음, 누락 0·중복 0, 행 순번이 앞에 붙고 대조군과 같은 규칙, 행 추가해도 기존 행 ID 유지, 새로 고쳐도 같은 ID"></w2:textbox>
+
+			<w2:textbox label="generator (반복부 안에 ID 지정 / 미지정 중첩 generator)" style="height:24px;"></w2:textbox>
+			<w2:generator id="gen_outer" style="width:100%;border:1px dotted red;min-height:40px;">
+				<w2:textbox id="tb_declared" label="선언 id 있음"></w2:textbox>
+				<w2:textbox label="선언 id 없음"></w2:textbox>
+				<xf:input style="width:110px;height:24px;"></xf:input>
+				<xf:group style="width:100%;padding-left:12px;">
+					<xf:input style="width:110px;height:24px;"></xf:input>
+					<w2:generator id="gen_inner" style="width:100%;border:1px dotted blue;min-height:24px;">
+						<w2:textbox label="중첩(ID 지정 generator)"></w2:textbox>
+						<xf:input style="width:90px;height:24px;"></xf:input>
+					</w2:generator>
+					<w2:generator style="width:100%;border:1px dotted green;min-height:24px;">
+						<w2:textbox label="중첩(ID 미지정 generator)"></w2:textbox>
+						<xf:input style="width:90px;height:24px;"></xf:input>
+					</w2:generator>
+				</xf:group>
+			</w2:generator>
+
+			<w2:textbox label="대조군 (generator 밖 동일 구성)" style="height:24px;margin-top:8px;"></w2:textbox>
+			<xf:group id="grp_plain" style="width:100%;border:1px dotted gray;">
+				<w2:textbox id="tb_declared_plain" label="선언 id 있음"></w2:textbox>
+				<w2:textbox label="선언 id 없음"></w2:textbox>
+				<xf:input style="width:110px;height:24px;"></xf:input>
+				<xf:group style="width:100%;">
+					<xf:input style="width:110px;height:24px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_dumpOuter" label="generator ID 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_dumpOuter_onclick"></w2:button>
+				<w2:button id="btn_dumpPlain" label="대조군 ID 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_dumpPlain_onclick"></w2:button>
+				<w2:button id="btn_insert" label="행 추가" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_insert_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

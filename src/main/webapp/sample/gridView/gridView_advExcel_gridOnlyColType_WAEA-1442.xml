@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload 시 dataList 에 없는 gridView 전용 컬럼은 gridView 컬럼의 dataType 으로 기록(숫자 셀·excelExpression 수식), dataList 컬럼은 dataList dataType 유지 / WAEA-1442 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1442_sample.zip(main.xml) 의 그리드 구성 사용, 댓글의 'dataType 미지정 그리드 전용 컬럼=문자 셀' 케이스 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="product" name="상품"/>
+						<w2:column dataType="number" id="price" name="단가"/>
+						<w2:column dataType="number" id="qty" name="수량"/>
+						<w2:column dataType="number" id="code" name="코드"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><price><![CDATA[1500]]></price><qty><![CDATA[2]]></qty><code><![CDATA[1234]]></code></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><price><![CDATA[30]]></price><qty><![CDATA[5]]></qty><code><![CDATA[2345]]></code></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// 그리드를 xlsx 로 다운로드
+scwin.btn_excel_onclick = function(e) {
+	scwin.setReturnValue("다운로드 WAEA-1442.xlsx");
+	grd_order.advancedExcelDownload({ fileName: "WAEA-1442.xlsx", showProcess: "false" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1442] 엑셀 다운로드 시 dataList 에 없는 그리드 전용 숫자 컬럼이 숫자 셀·수식으로 기록되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [엑셀 다운로드] 를 눌러 받은 파일의 금액·공급가·코드·비고 열 확인&lt;br/&gt;[기대] 금액 = 수식 B2*C2, 공급가 = 숫자 3000(문자 &quot;3,000&quot; 아님), 코드 = 숫자(dataList 기준), 비고(dataType 미지정) = 문자"></w2:textbox>
+
+			<w2:textbox id="lbl_cols" label="단가·수량·코드 = dataList 숫자 컬럼(코드는 그리드 text) / 금액·공급가·비고 = dataList 에 없는 그리드 전용 컬럼" style="font-size:12px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_order" id="grd_order" style="width:720px;height:90px;">
+				<w2:header id="header1" style="">
+					<w2:row id="hrow1" style="">
+						<w2:column id="h_product" inputType="text" style="" value="상품" width="100"></w2:column>
+						<w2:column id="h_price" inputType="text" style="" value="단가" width="80"></w2:column>
+						<w2:column id="h_qty" inputType="text" style="" value="수량" width="60"></w2:column>
+						<w2:column id="h_amount" inputType="text" style="" value="금액(excelExpression)" width="140"></w2:column>
+						<w2:column id="h_supply" inputType="text" style="" value="공급가(expression)" width="120"></w2:column>
+						<w2:column id="h_code" inputType="text" style="" value="코드" width="80"></w2:column>
+						<w2:column id="h_note" inputType="text" style="" value="비고" width="80"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="brow1" style="">
+						<w2:column id="product" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" id="price" inputType="text" style="" width="80"></w2:column>
+						<w2:column dataType="number" id="qty" inputType="text" style="" width="60"></w2:column>
+						<w2:column dataType="number" excelExpression="'price'*'qty'" id="amount" inputType="text" style="" width="140"></w2:column>
+						<w2:column dataType="number" displayFormat="#,##0" expression="Number(display('price')) * Number(display('qty'))" id="supply" inputType="expression" style="" width="120"></w2:column>
+						<w2:column dataType="text" id="code" inputType="text" style="" width="80"></w2:column>
+						<w2:column expression="display('qty')" id="note" inputType="expression" style="" width="80"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_excel_onclick" id="btn_excel" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

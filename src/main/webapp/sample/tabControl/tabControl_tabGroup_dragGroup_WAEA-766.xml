@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-766] tabControl tabGroup 드래그 그룹핑 (9월정기 1663R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WAEA-766(9월정기 1663R) 첨부 tabControl.xml 의 tabGroup·tabMove 속성과 tabs group 속성만 사용
+// 표시 중인 탭 라벨(그룹 대표 탭은 라벨(소속 탭 수))
+scwin.getTabState = function (tc) {
+    var lis = tc.render.querySelectorAll(".w2tabcontrol_tabhost > li");
+    var arr = [];
+    for (var i = 0; i < lis.length; i++) {
+        if (lis[i].style.display === "none") continue;
+        var badge = lis[i].querySelector(".w2tabcontrol_tabgroup_badge");
+        arr.push(lis[i].querySelector("a").textContent + (badge ? "(" + badge.textContent + ")" : ""));
+    }
+    return arr.join(",");
+};
+
+scwin.btn_state_onclick = function (e) {
+    scwin.setReturnValue("top=" + scwin.getTabState(tc_top));
+    scwin.setReturnValue("bottom=" + scwin.getTabState(tc_bottom));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-766] tabControl tabGroup=true 이면 탭을 다른 탭 위에 500ms 이상 드래그 후 드롭할 때 그룹으로 묶임 (9월정기 1663R)&lt;/b&gt;&lt;br/&gt;[전제] tabPosition=top·bottom 각각 확인 (Tab4·Tab5 는 group 속성으로 처음부터 묶임)&lt;br/&gt;[확인 방법] Tab1 을 다른 탭 위로 드래그해 짧게(500ms 미만)·길게(500ms 이상) 머문 뒤 드롭 → 그룹 탭의 개수 배지 클릭 → [탭 상태] 클릭&lt;br/&gt;[기대] 짧게 드롭하면 순서만 바뀌고, 길게 드롭하면 대표 탭 하나와 개수 배지로 묶이며 배지 클릭 시 하위 탭 목록 표시"></w2:textbox>
+
+			<w2:textbox label="tabPosition=top" style="margin-bottom:4px;"></w2:textbox>
+			<w2:tabControl id="tc_top" alwaysDraw="false" style="width:600px;height:80px;" tabGroup="true" tabMove="true">
+				<w2:tabs style="width:100px;height:30px;" id="tabs1" label="Tab1"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs2" label="Tab2"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs3" label="Tab3"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs4" label="Tab4" group="device"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs5" label="Tab5" group="device"></w2:tabs>
+				<w2:content style="height:40px;" id="content1"></w2:content>
+				<w2:content style="height:40px;" id="content2"></w2:content>
+				<w2:content style="height:40px;" id="content3"></w2:content>
+				<w2:content style="height:40px;" id="content4"></w2:content>
+				<w2:content style="height:40px;" id="content5"></w2:content>
+			</w2:tabControl>
+
+			<w2:textbox label="tabPosition=bottom" style="margin-top:12px;margin-bottom:4px;"></w2:textbox>
+			<w2:tabControl id="tc_bottom" alwaysDraw="false" style="width:600px;height:80px;" tabGroup="true" tabMove="true" tabPosition="bottom">
+				<w2:tabs style="width:100px;height:30px;" id="tabs1" label="Tab1"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs2" label="Tab2"></w2:tabs>
+				<w2:tabs style="width:100px;height:30px;" id="tabs3" label="Tab3"></w2:tabs>
+				<w2:content style="height:40px;" id="content1"></w2:content>
+				<w2:content style="height:40px;" id="content2"></w2:content>
+				<w2:content style="height:40px;" id="content3"></w2:content>
+			</w2:tabControl>
+
+			<xf:group id="" style="margin-top:12px;">
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="탭 상태" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

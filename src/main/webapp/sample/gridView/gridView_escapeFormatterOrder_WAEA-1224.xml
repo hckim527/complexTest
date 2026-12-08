@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView Column escapeFormatterOrder(first/last) 실행 순서, inputType="custom" Column 의 setCellInputType(text/link) 전환 시 escapeFormatter 승계·options 우선 / WAEA-1224 / 확인 9월정기 1663R -->
+<!-- 첨부: WAEA_1224_gridView_escapeFormatterOrder_matrix.xml 의 gridView1(미지정/first/last)·gridView2(승계/options 우선/빈 문자열) 구성만 사용, 화면 표시값·getCellDisplayData 출력 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="c_none" name="c_none" dataType="text"/>
+						<w2:column id="c_first" name="c_first" dataType="text"/>
+						<w2:column id="c_last" name="c_last" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_custom" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="inherit" name="inherit" dataType="text"/>
+						<w2:column id="override" name="override" dataType="text"/>
+						<w2:column id="blank" name="blank" dataType="text"/>
+						<w2:column id="noOrder" name="noOrder" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlt_order.setJSON([{ c_none: "A<br/>1", c_first: "B<br/>2", c_last: "C<br/>3" }]);
+	dlt_custom.setJSON([{ inherit: "D<br/>4", override: "E<br/>5", blank: "F<br/>6", noOrder: "G<br/>7" }]);
+};
+
+// escapeFormatter: <br/> 를 "/" 로 바꿈
+scwin.fnEscape = function(value, rowIndex, colIndex) {
+	return String(value).replace(/<br\s*\/?>/gi, "/");
+};
+
+// setCellInputType options 로 지정하는 escapeFormatter: <br/> 를 "#" 로 바꿈
+scwin.fnEscapeAlt = function(value, rowIndex, colIndex) {
+	return String(value).replace(/<br\s*\/?>/gi, "#");
+};
+
+// customFormatter: 표시값 뒤에 "<br/>Z" 를 붙임
+scwin.fnCustom = function(data, formattedData, rowIndex, colIndex) {
+	return formattedData + "<br/>Z";
+};
+
+// custom Column 을 text / link 로 전환 (override=options 함수명, blank=options 빈 문자열)
+scwin.changeType = function(type) {
+	grd_custom.setCellInputType(0, "inherit", { inputType: type });
+	grd_custom.setCellInputType(0, "override", { inputType: type, options: { escapeFormatter: "scwin.fnEscapeAlt" } });
+	grd_custom.setCellInputType(0, "blank", { inputType: type, options: { escapeFormatter: "" } });
+	grd_custom.setCellInputType(0, "noOrder", { inputType: type });
+};
+
+scwin.btn_toText_onclick = function(e) {
+	scwin.changeType("text");
+};
+
+scwin.btn_toLink_onclick = function(e) {
+	scwin.changeType("link");
+};
+
+// Column 별 화면 표시값(셀 안 HTML) 과 getCellDisplayData 출력
+scwin.printGrid = function(grid, colIds) {
+	for (var i = 0; i < colIds.length; i++) {
+		var td = document.getElementById(grid.id + "_cell_0_" + i);
+		var el = td ? (td.querySelector("a") || td.querySelector("nobr") || td) : null;
+		var text = el ? el.innerHTML : "null";
+		scwin.setReturnValue(colIds[i] + ": 화면=" + text + " / getCellDisplayData=" + grid.getCellDisplayData(0, colIds[i]));
+	}
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.printGrid(grd_order, ["c_none", "c_first", "c_last"]);
+	scwin.printGrid(grd_custom, ["inherit", "override", "blank", "noOrder"]);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1224] gridView escapeFormatterOrder(first/last) 와 inputType=custom Column 전환 시 escapeFormatter 승계&lt;/b&gt;&lt;br/&gt;[확인 방법] 표시값 확인 → text 로 전환 → 표시값 확인 → link 로 전환 → 표시값 확인&lt;br/&gt;[기대] 미지정·first 는 escapeFormatter 후 customFormatter(A/1 줄바꿈 Z), last 는 customFormatter 결과에 escapeFormatter(C/3/Z). 전환 후 컬럼 선언 승계(D/4), options 함수명 우선(E#5), options 빈 문자열은 미적용, link 는 escapeFormatterOrder 지정 시만 적용. 화면 표시값 = getCellDisplayData"></w2:textbox>
+
+			<w2:textbox id="" label="grd_order : escapeFormatter(&lt;br/&gt;→/) + customFormatter(뒤에 &lt;br/&gt;Z) / escapeFormatterOrder 미지정·first·last" style="height:24px;"></w2:textbox>
+			<w2:gridView id="grd_order" dataList="data:dlt_order" style="width:480px;height:100px;" readOnly="true" escape="false" scrollByColumn="false" defaultCellHeight="44">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="h_none" inputType="text" value="미지정" width="160" displayMode="label"/>
+						<w2:column id="h_first" inputType="text" value="first" width="160" displayMode="label"/>
+						<w2:column id="h_last" inputType="text" value="last" width="160" displayMode="label"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="c_none" inputType="text" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" customFormatter="scwin.fnCustom"/>
+						<w2:column id="c_first" inputType="text" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" customFormatter="scwin.fnCustom" escapeFormatterOrder="first"/>
+						<w2:column id="c_last" inputType="text" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" customFormatter="scwin.fnCustom" escapeFormatterOrder="last"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="grd_custom : inputType=custom, escapeFormatter(&lt;br/&gt;→/) / 승계·options 함수명(&lt;br/&gt;→#)·options 빈 문자열 = last, 미지정 = escapeFormatterOrder 없음" style="height:24px;margin-top:16px;"></w2:textbox>
+			<w2:gridView id="grd_custom" dataList="data:dlt_custom" style="width:640px;height:100px;" readOnly="true" escape="false" scrollByColumn="false" defaultCellHeight="44" setCellInputTypeCustom="true">
+				<w2:header id="header2">
+					<w2:row id="hRow2">
+						<w2:column id="h_inherit" inputType="text" value="승계" width="160" displayMode="label"/>
+						<w2:column id="h_override" inputType="text" value="options 함수명" width="160" displayMode="label"/>
+						<w2:column id="h_blank" inputType="text" value="options 빈 문자열" width="160" displayMode="label"/>
+						<w2:column id="h_noOrder" inputType="text" value="order 미지정" width="160" displayMode="label"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2">
+					<w2:row id="bRow2">
+						<w2:column id="inherit" inputType="custom" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" escapeFormatterOrder="last"/>
+						<w2:column id="override" inputType="custom" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" escapeFormatterOrder="last"/>
+						<w2:column id="blank" inputType="custom" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape" escapeFormatterOrder="last"/>
+						<w2:column id="noOrder" inputType="custom" width="160" displayMode="label" escape="false" escapeFormatter="scwin.fnEscape"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="표시값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_toText_onclick" id="btn_toText" label="text 로 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_toLink_onclick" id="btn_toLink" label="link 로 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

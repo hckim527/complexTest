@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1468 메시지 version 2 적재·검증(오류 메시지만 제외), getMessage 트리, w2:mapInfo getMapInfo·getTranMap, setMessage·setTranMap 교체·거부 확인 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<!-- 첨부: WAEA-1468_sample.zip(main.xml) 의 메시지 2건(Multi 3단·device 3개)·화면 매핑 구조만 축약해 사용 -->
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap id="dma_in">
+					<w2:keyInfo>
+						<w2:key id="custNo" name="고객번호" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:messages version="2">
+				<w2:messageGroup id="CVB">
+					<w2:message id="CVB0030010" tranId="TR0030010" name="대출 상환 스케줄 조회" timeout="120">
+						<w2:input>
+							<w2:field id="custNo" name="고객번호" type="char" length="10" />
+							<w2:field id="baseYmd" name="기준일자" type="char" length="8" />
+						</w2:input>
+						<w2:output>
+							<w2:device type="screen" formId="CVB00300100">
+								<w2:field id="custNm" name="고객명" type="hchar" length="52" />
+								<w2:field id="custGrade" name="고객등급" type="char" length="2" />
+								<w2:field id="loanBook" name="대출목록" type="Multi" length="0">
+									<w2:field id="loanAcntNo" name="대출계좌번호" type="char" length="14" />
+									<w2:field id="rpmtSchdBook" name="상환스케줄" type="Multi" length="0">
+										<w2:field id="rpmtTh" name="회차" type="numeric" length="3" />
+										<w2:field id="rpmtDtlBook" name="상환상세" type="Multi" length="0">
+											<w2:field id="rpmtAmt" name="상환금액" type="decimal" length="15" />
+										</w2:field>
+									</w2:field>
+								</w2:field>
+							</w2:device>
+							<w2:device type="screen" formId="CVB00300200">
+								<w2:field id="totLoanBal" name="대출잔액합계" type="decimal" length="15" />
+							</w2:device>
+						</w2:output>
+					</w2:message>
+					<w2:message id="CVB0020011" tranId="TR0020011" name="보통예금 입금">
+						<w2:input>
+							<w2:field id="InData/acntNo" name="계좌번호" type="char" length="14" />
+						</w2:input>
+						<w2:output>
+							<w2:device type="screen" formId="CVB00200100">
+								<w2:field id="OutData/afterBal" name="거래후잔액" type="decimal" length="15" />
+							</w2:device>
+							<w2:device type="pbprt" formId="CVB00200501">
+								<w2:field id="pbLineNo" name="통장인자행" type="numeric" length="3" />
+							</w2:device>
+							<w2:device type="pbprt" formId="CVB00200555">
+								<w2:field id="slipNo" name="전표번호" type="char" length="12" />
+							</w2:device>
+						</w2:output>
+					</w2:message>
+					<!-- 검증 오류(등록 안 됨): id·tranId 없음 / device type+formId 중복 -->
+					<w2:message name="id 없음">
+						<w2:input>
+							<w2:field id="x" type="char" />
+						</w2:input>
+					</w2:message>
+					<w2:message id="M_DUPDEV" tranId="T_DUPDEV">
+						<w2:output>
+							<w2:device type="screen" formId="F1" />
+							<w2:device type="screen" formId="F1" />
+						</w2:output>
+					</w2:message>
+					<!-- 검증 경고(등록됨): 같은 부모 field id 중복 -->
+					<w2:message id="M_DUPFLD" tranId="T_DUPFLD">
+						<w2:input>
+							<w2:field id="d" type="char" />
+							<w2:field id="d" type="char" />
+						</w2:input>
+					</w2:message>
+				</w2:messageGroup>
+			</w2:messages>
+			<!-- version 2 다음에 선언한 version 1 메시지(섞어 씀 → 등록 안 됨) -->
+			<w2:messages>
+				<w2:messageGroup id="V1">
+					<w2:message id="V1MSG" tranId="V1MSG">
+						<w2:field id="a" type="string" ioType="in" />
+					</w2:message>
+				</w2:messageGroup>
+			</w2:messages>
+			<w2:messageModels>
+				<w2:messageModel id="mm_v2" messageRef="CVB.CVB0030010">
+					<w2:messageDef key="root" dataMap="dma_in" />
+				</w2:messageModel>
+			</w2:messageModels>
+			<w2:mapInfo>
+				<w2:tranMap message="CVB0030010" group="CVB">
+					<w2:input>
+						<w2:item field="custNo" component="ibx_custNo" />
+					</w2:input>
+					<w2:output>
+						<w2:item field="custNm" component="ibx_custNm" />
+						<w2:item field="loanBook" dataList="dlt_loanBook">
+							<w2:item field="loanAcntNo" column="loanAcntNo" />
+						</w2:item>
+					</w2:output>
+				</w2:tranMap>
+				<w2:tranMap message="CVB0020011" group="CVB" deviceType="screen" formId="CVB00200100">
+					<w2:input>
+						<w2:item field="InData/acntNo" component="ibx_acntNo" />
+					</w2:input>
+					<w2:output>
+						<w2:item field="OutData/afterBal" component="ibx_afterBal" />
+					</w2:output>
+				</w2:tranMap>
+				<!-- 검증 오류(등록 안 됨): 없는 메시지 -->
+				<w2:tranMap message="M_NOEXIST" group="CVB">
+					<w2:input>
+						<w2:item field="custNo" component="ibx_custNo" />
+					</w2:input>
+				</w2:tranMap>
+			</w2:mapInfo>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.G = { group: "CVB" };
+
+// field 트리 → "id,id[하위...]" 문자열
+scwin.fieldStr = function (fields) {
+    return (fields || []).map(function (f) {
+        return f.id + (f.fields ? "[" + scwin.fieldStr(f.fields) + "]" : "");
+    }).join(",");
+};
+
+scwin.deviceStr = function (msg) {
+    return msg.output.devices.map(function (d) { return d.type + "/" + d.formId; }).join(",");
+};
+
+// tranMap item 목록 → "field>대상" 문자열
+scwin.itemStr = function (items) {
+    return (items || []).map(function (it) {
+        return it.field + ">" + (it.component || it.dataList || it.column) + (it.items ? "[" + scwin.itemStr(it.items) + "]" : "");
+    }).join(",");
+};
+
+// 함수 실행 결과: 반환값 또는 "예외"
+scwin.tryRun = function (fn) {
+    try {
+        return String(fn());
+    } catch (e) {
+        return "예외";
+    }
+};
+
+scwin.clone = function (o) {
+    return JSON.parse(JSON.stringify(o));
+};
+
+// 메시지 조회 (getMessage)
+scwin.btn_getMessage_onclick = function (e) {
+    var m = $p.getMessage("CVB0030010", scwin.G);
+    scwin.setReturnValue("version=" + m.version + " group=" + m.group + " id=" + m.id + " tranId=" + m.tranId + " name=" + m.name + " timeout=" + (typeof m.timeout) + ":" + m.timeout);
+    scwin.setReturnValue("input=" + scwin.fieldStr(m.input.fields));
+    scwin.setReturnValue("output=" + scwin.deviceStr(m));
+    scwin.setReturnValue("screen 응답=" + scwin.fieldStr(m.output.devices[0].fields));
+    var t = $p.getMessage("TR0020011", { group: "CVB", byTran: true });
+    scwin.setReturnValue("tranId 조회 " + t.id + " input=" + scwin.fieldStr(t.input.fields) + " output=" + scwin.deviceStr(t));
+    var d = $p.getMessage("M_DUPFLD", scwin.G);
+    scwin.setReturnValue("field 중복(경고)=" + (d ? scwin.fieldStr(d.input.fields) + " output=" + d.output : "null"));
+    scwin.setReturnValue("device 중복=" + $p.getMessage("M_DUPDEV", scwin.G) + " version 1 섞음=" + $p.getMessage("V1MSG", { group: "V1" }));
+};
+
+// 화면 매핑 조회 (getMapInfo · getTranMap)
+scwin.btn_getMapInfo_onclick = function (e) {
+    var maps = $p.getMapInfo();
+    scwin.setReturnValue("getMapInfo " + maps.length + "건=" + maps.map(function (x) { return x.message + "/" + x.group; }).join(","));
+    var tm = $p.getTranMap("CVB0030010", scwin.G);
+    scwin.setReturnValue("tranMap deviceType=" + tm.deviceType + " formId=" + tm.formId + " input=" + scwin.itemStr(tm.input) + " output=" + scwin.itemStr(tm.output));
+    tm = $p.getTranMap("CVB0020011", scwin.G);
+    scwin.setReturnValue("tranMap deviceType=" + tm.deviceType + " formId=" + tm.formId + " input=" + scwin.itemStr(tm.input) + " output=" + scwin.itemStr(tm.output));
+    scwin.setReturnValue("매핑 없음=" + $p.getTranMap("M_DUPFLD", scwin.G));
+};
+
+// 매핑 교체 (setTranMap)
+scwin.btn_setTranMap_onclick = function (e) {
+    var map = $p.getTranMap("CVB0030010", scwin.G);
+    map.output.push({ field: "custGrade", component: "ibx_custGrade" });
+    scwin.setReturnValue("고객등급 연결=" + scwin.tryRun(function () { return $p.setTranMap("CVB0030010", map, scwin.G); }) + " output=" + scwin.itemStr($p.getTranMap("CVB0030010", scwin.G).output));
+    var bad = $p.getTranMap("CVB0030010", scwin.G);
+    bad.output.push({ field: "noField", component: "ibx_noField" });
+    scwin.setReturnValue("없는 field 매핑=" + scwin.tryRun(function () { return $p.setTranMap("CVB0030010", bad, scwin.G); }) + " output=" + scwin.itemStr($p.getTranMap("CVB0030010", scwin.G).output));
+    var dev = $p.getTranMap("CVB0020011", scwin.G);
+    dev.deviceType = "pbprt";
+    dev.formId = "CVB00200501";
+    dev.output = [{ field: "pbLineNo", component: "ibx_pbLineNo" }];
+    scwin.setReturnValue("통장 device 로 교체=" + scwin.tryRun(function () { return $p.setTranMap("CVB0020011", dev, scwin.G); }) + " " + $p.getTranMap("CVB0020011", scwin.G).deviceType + "/" + $p.getTranMap("CVB0020011", scwin.G).formId);
+    scwin.setReturnValue("getMapInfo " + $p.getMapInfo().length + "건");
+};
+
+// 정의 교체 (setMessage)
+scwin.btn_setMessage_onclick = function (e) {
+    var msg = $p.getMessage("CVB0030010", scwin.G);
+    msg.output.devices[0].fields.push({ id: "lastRpmtYmd", name: "최종상환일", type: "char", length: 8 });
+    scwin.setReturnValue("응답 field 추가=" + scwin.tryRun(function () { return $p.setMessage("CVB0030010", msg, scwin.G); }));
+    var f = $p.getMessage("CVB0030010", scwin.G).output.devices[0].fields;
+    scwin.setReturnValue("screen 응답=" + scwin.fieldStr(f) + " length=" + (typeof f[3].length) + ":" + f[3].length);
+    var bad = $p.getMessage("CVB0030010", scwin.G);
+    delete bad.output.devices[0].type;
+    scwin.setReturnValue("device type 없음=" + scwin.tryRun(function () { return $p.setMessage("CVB0030010", bad, scwin.G); }) + " 유지=" + $p.getMessage("CVB0030010", scwin.G).output.devices[0].type);
+    bad = $p.getMessage("CVB0030010", scwin.G);
+    bad.input.fields[0].fields = [{ id: "sub", type: "char" }];
+    scwin.setReturnValue("Multi 아닌 field 하위 field=" + scwin.tryRun(function () { return $p.setMessage("CVB0030010", bad, scwin.G); }) + " 유지=" + scwin.fieldStr($p.getMessage("CVB0030010", scwin.G).input.fields));
+};
+
+// MessageModel 송신 데이터 (getMessageData) — version 2 메시지는 송수신에 쓸 수 없음(오류 출력)
+scwin.btn_getMessageData_onclick = function (e) {
+    scwin.setReturnValue("version 2 메시지 송신=" + JSON.stringify($p.getMessageData("mm_v2")));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1468] 메시지 version 2(입력·출력 매체·반복부 중첩)와 화면 매핑을 적재·검증하고 조회·교체 API 로 다룬다&lt;/b&gt;&lt;br/&gt;[확인 방법] [메시지 조회] → [화면 매핑 조회] → [매핑 교체] → [정의 교체] → [MessageModel 송신] 순서로 클릭&lt;br/&gt;[전제] 오류 원인은 브라우저 콘솔(F12)에 출력&lt;br/&gt;[기대] 메시지가 입력·출력 매체·반복부 3단 중첩 트리로 조회되고 오류 메시지(id 없음·매체 중복)와 함께 쓴 version 1 메시지·없는 메시지의 매핑만 등록되지 않음(매핑 2건) / 매핑·정의 교체는 반영되고 잘못된 교체는 예외·기존 유지 / version 2 메시지로 MessageModel 송신 시 데이터 없이(null) 브라우저 콘솔에 오류 원인 출력"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_getMessage_onclick" id="btn_getMessage" label="메시지 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_getMapInfo_onclick" id="btn_getMapInfo" label="화면 매핑 조회" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setTranMap_onclick" id="btn_setTranMap" label="매핑 교체" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setMessage_onclick" id="btn_setMessage" label="정의 교체" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_getMessageData_onclick" id="btn_getMessageData" label="MessageModel 송신" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- nextTabID 대상 wframe·pageFrame·UDC 2.0 이 먼저 활성화돼 있어도 Tab 시 대상 내부 firstTabID(인스턴스 > body > 첫 입력칸, readOnly 는 다음 칸) 로 포커스 이동 / WAEA-1206 / 확인 9월정기 1663R -->
+<!-- 첨부 WAEA-1206_sample.zip 의 waea1206_matrix.xml·waea1206_order.xml·child_frame(_nobody).xml 구성을 바탕으로 pageFrame 선언형·UDC 2.0 런타임 연결을 더해 구성 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<w2:require as="udc_tabTarget" type="page" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub3.xml"></w2:require>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 포커스를 받은 입력칸 ID 출력
+scwin.src_onfocus = function(e) {
+	scwin.setReturnValue("focus " + this.getOriginalID());
+};
+
+// 이미 활성화된 프레임·UDC 를 런타임 nextTabID 대상으로 연결
+scwin.btn_link_onclick = function(e) {
+	ibx_src1.setNextTabID("wfrm_body", "mf");
+	ibx_src2.setNextTabID("wfrm_inst", "mf");
+	ibx_src3.setNextTabID("wfrm_none", "mf");
+	ibx_src4.setNextTabID("wfrm_ro", "mf");
+	ibx_src5.setNextTabID("ibx_plain", "mf");
+	ibx_udc1.setNextTabID("udc_body", "mf");
+	ibx_udc2.setNextTabID("udc_inst", "mf");
+	scwin.setReturnValue("linked");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1206] nextTabID 대상 wframe·pageFrame·UDC 2.0 이 먼저 표시돼 있어도 Tab 시 대상 안의 첫 포커스 입력칸으로 이동해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 탭 연결 버튼 클릭 후 각 출발 입력칸에서 Tab, 이어서 Shift+Tab (pf1·pf2·early 는 버튼 없이)&lt;br/&gt;[기대] 인스턴스 firstTabID &gt; 화면 body firstTabID &gt; 첫 입력칸 순으로 진입, readOnly 칸은 건너뛰고 다음 칸, Shift+Tab 은 출발 입력칸으로 복귀"></w2:textbox>
+
+			<w2:textbox id="" label="대상(출발 입력칸보다 먼저 선언·활성화)" style="height:23px;font-weight:bold;"></w2:textbox>
+			<w2:textbox id="" label="wfrm_body : wframe, 화면 body firstTabID=ipt_body" style="height:23px;"></w2:textbox>
+			<w2:wframe id="wfrm_body" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" style="width:600px;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="wfrm_inst : wframe, 인스턴스 firstTabID=ipt_inst (+ body firstTabID=ipt_body)" style="height:23px;"></w2:textbox>
+			<w2:wframe id="wfrm_inst" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" firstTabID="ipt_inst" style="width:600px;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="wfrm_none : wframe, firstTabID 미지정" style="height:23px;"></w2:textbox>
+			<w2:wframe id="wfrm_none" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub2.xml" style="width:600px;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="wfrm_ro : wframe, 인스턴스 firstTabID=ipt_ro (readOnly)" style="height:23px;"></w2:textbox>
+			<w2:wframe id="wfrm_ro" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" firstTabID="ipt_ro" style="width:600px;height:30px;"></w2:wframe>
+			<w2:textbox id="" label="pfm_body : pageFrame, 화면 body firstTabID=ipt_body" style="height:23px;"></w2:textbox>
+			<w2:pageFrame id="pfm_body" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" style="width:600px;height:30px;"></w2:pageFrame>
+			<w2:textbox id="" label="pfm_inst : pageFrame, 인스턴스 firstTabID=ipt_inst (+ body firstTabID=ipt_body)" style="height:23px;"></w2:textbox>
+			<w2:pageFrame id="pfm_inst" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" firstTabID="ipt_inst" style="width:600px;height:30px;"></w2:pageFrame>
+			<w2:textbox id="" label="udc_body : UDC 2.0, 화면 body firstTabID=ipt_end" style="height:23px;"></w2:textbox>
+			<w2:udc_tabTarget id="udc_body" style="width:600px;height:30px;"></w2:udc_tabTarget>
+			<w2:textbox id="" label="udc_inst : UDC 2.0, 인스턴스 firstTabID=ipt_mid (+ body firstTabID=ipt_end)" style="height:23px;"></w2:textbox>
+			<w2:udc_tabTarget id="udc_inst" firstTabID="ipt_mid" style="width:600px;height:30px;"></w2:udc_tabTarget>
+
+			<w2:textbox id="" label="출발 입력칸" style="height:23px;font-weight:bold;margin-top:8px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:4px;flex-wrap:wrap;">
+				<xf:input id="ibx_src1" placeholder="src1→wfrm_body" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_src2" placeholder="src2→wfrm_inst" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_src3" placeholder="src3→wfrm_none" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_src4" placeholder="src4→wfrm_ro" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_src5" placeholder="src5→ibx_plain" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_plain" placeholder="plain" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+				<xf:input id="ibx_udc1" placeholder="udc1→udc_body" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_udc2" placeholder="udc2→udc_inst" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_pf1" placeholder="pf1→pfm_body" nextTabID="pfm_body" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+				<xf:input id="ibx_pf2" placeholder="pf2→pfm_inst" nextTabID="pfm_inst" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+			</xf:group>
+
+			<w2:textbox id="" label="출발 입력칸이 먼저 선언된 경우(wfrm_late : 인스턴스 firstTabID=ipt_ro, readOnly)" style="height:23px;font-weight:bold;margin-top:8px;"></w2:textbox>
+			<xf:input id="ibx_early" placeholder="early→wfrm_late" nextTabID="wfrm_late" style="width:110px;height:23px;" ev:onfocus="scwin.src_onfocus"></xf:input>
+			<w2:wframe id="wfrm_late" src="/sample/common_link/wframe_nextTabID_firstTabID_WAEA-1206_sub1.xml" firstTabID="ipt_ro" style="width:600px;height:30px;"></w2:wframe>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_link_onclick" id="btn_link" label="탭 연결" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView drilldownFilter="true" 데이터 변경(setJSON)·spanAll·saveCSV/advancedExcelDownload(spanAll) 후 필터 트리와 행 제외 상태 일치 / WAEA-1396 (WAEA-1387 후속) / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1396_gridView_drilldownFilter_reset_qa.xml 의 drilldown 그리드 구성(NAME drilldown, LVL depth)과 본문 재현 데이터만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1396] gridView drilldownFilter 데이터 변경·spanAll·내보내기 후 필터 트리·행 제외 상태" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_d" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="NAME" name="NAME"/>
+						<w2:column dataType="text" id="LVL" name="LVL"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    scwin.btn_setOrg_onclick();
+};
+
+// 처음 데이터
+scwin.btn_setOrg_onclick = function (e) {
+    dlt_d.setJSON([
+        { NAME: "서울본부", LVL: "1" }, { NAME: "강남지구대", LVL: "2" },
+        { NAME: "부산본부", LVL: "1" }, { NAME: "해운대", LVL: "2" }
+    ]);
+};
+
+// 새 데이터
+scwin.btn_setNew_onclick = function (e) {
+    dlt_d.setJSON([
+        { NAME: "대구본부", LVL: "1" }, { NAME: "수성지구대", LVL: "2" },
+        { NAME: "광주본부", LVL: "1" }, { NAME: "상무지구대", LVL: "2" }
+    ]);
+};
+
+scwin.btn_spanTrue_onclick = function (e) {
+    grd.spanAll(true);
+};
+
+scwin.btn_spanFalse_onclick = function (e) {
+    grd.spanAll(false);
+};
+
+scwin.btn_csv_onclick = function (e) {
+    grd.saveCSV({ fileName: "waea1396.csv", spanAll: "true" });
+};
+
+scwin.btn_excel_onclick = function (e) {
+    grd.advancedExcelDownload({ fileName: "waea1396.xlsx", type: "1", spanAll: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1396] drilldownFilter=&quot;true&quot; 그리드에서 데이터 변경·spanAll·엑셀/CSV 내보내기 후 필터 트리와 숨김 행 일치&lt;/b&gt;&lt;br/&gt;[확인 방법] 부서 헤더 필터 버튼 → 서울본부 체크 해제 → 빈 곳 클릭으로 닫기 → [setJSON(새 데이터)] 후 필터 다시 열기 / [spanAll(true)]·[spanAll(false)] / [saveCSV(spanAll)]·[advancedExcelDownload(spanAll)] 후 [spanAll(true)]&lt;br/&gt;[기대] 데이터 변경 후 트리는 새 데이터(대구본부·광주본부) 모두 체크·검색어 없음, 광주본부 해제 시 광주본부·상무지구대만 숨김 / spanAll·내보내기 후에도 서울본부·강남지구대 숨김 유지·트리 서울본부 해제 / 데이터 변경 없이 다시 열면 펼침·체크 유지"></w2:textbox>
+
+			<w2:gridView id="grd" dataList="data:dlt_d" useFilterList="true" drilldownFilter="true" style="width:400px;height:200px;" autoFit="none" defaultCellHeight="24">
+				<w2:header>
+					<w2:row>
+						<w2:column id="h_name" inputType="text" value="부서" width="200" useFilter="true"></w2:column>
+						<w2:column id="h_lvl" inputType="text" value="LVL" width="80"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody>
+					<w2:row>
+						<w2:column id="NAME" inputType="drilldown" depthColumn="LVL" depthType="div" showDepth="3" textAlign="left" width="200"></w2:column>
+						<w2:column id="LVL" inputType="text" width="80"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setNew_onclick" id="btn_setNew" label="setJSON(새 데이터)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setOrg_onclick" id="btn_setOrg" label="setJSON(처음 데이터)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_spanTrue_onclick" id="btn_spanTrue" label="spanAll(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_spanFalse_onclick" id="btn_spanFalse" label="spanAll(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_csv_onclick" id="btn_csv" label="saveCSV(spanAll)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_excel_onclick" id="btn_excel" label="advancedExcelDownload(spanAll)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

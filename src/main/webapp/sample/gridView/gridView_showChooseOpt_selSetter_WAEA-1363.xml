@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView selectSetter Column 에 showChooseOption 호출 후 셀 다시 그리기 시 표시값 유지(undefined 아님), 정적 아이템·data: 아이템셋 Column 하위호환 / WAEA-1363 (WAEA-1333 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1333_gridView_showChooseOption_selectSetter.xml 의 selectSetter Column 구성 사용, 정적 아이템·data: 아이템셋 Column 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="c_setter" name="c_setter" dataType="text"/>
+						<w2:column id="c_static" name="c_static" dataType="text"/>
+						<w2:column id="c_data" name="c_data" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c_setter><![CDATA[2]]></c_setter><c_static><![CDATA[2]]></c_static><c_data><![CDATA[2]]></c_data></w2:row>
+						<w2:row><c_setter><![CDATA[3]]></c_setter><c_static><![CDATA[3]]></c_static><c_data><![CDATA[3]]></c_data></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_item" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"/>
+						<w2:column id="value" name="value" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[aaa]]></label><value><![CDATA[1]]></value></w2:row>
+						<w2:row><label><![CDATA[bbb]]></label><value><![CDATA[2]]></value></w2:row>
+						<w2:row><label><![CDATA[ccc]]></label><value><![CDATA[3]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.colIds = ["c_setter", "c_static", "c_data"];
+
+scwin.showChooseOption = function(flag) {
+	for (var i = 0; i < scwin.colIds.length; i++) {
+		grd_test.showChooseOption(scwin.colIds[i], flag);
+	}
+};
+
+scwin.btn_showTrue_onclick = function(e) {
+	scwin.showChooseOption(true);
+};
+
+scwin.btn_showFalse_onclick = function(e) {
+	scwin.showChooseOption(false);
+};
+
+// 같은 데이터를 다시 넣어 셀을 다시 그림
+scwin.btn_redraw_onclick = function(e) {
+	dlt_grid.setJSON(dlt_grid.getAllJSON());
+};
+
+// Column 별 화면 셀 표시값
+scwin.btn_check_onclick = function(e) {
+	for (var c = 0; c < scwin.colIds.length; c++) {
+		var texts = [];
+		for (var r = 0; r < dlt_grid.getRowCount(); r++) {
+			var td = document.getElementById(grd_test.id + "_cell_" + r + "_" + c);
+			texts.push(td ? td.textContent : "null");
+		}
+		scwin.setReturnValue(scwin.colIds[c] + "=" + texts.join(","));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1363] gridView selectSetter Column 에 showChooseOption 호출 후 셀을 다시 그려도 표시값 유지&lt;/b&gt;&lt;br/&gt;[확인 방법] showChooseOption true → 셀 다시 그리기 → 표시값 확인, false 로도 반복. 정적 아이템·data: 아이템셋 Column 은 셀 클릭 후 목록의 선택 안내 아이템 확인&lt;br/&gt;[기대] selectSetter Column 표시값 bbb,ccc 유지(undefined 아님), 브라우저 콘솔 오류 없음. 정적 아이템·data: 아이템셋 Column 은 true 면 목록에 선택 안내 아이템 표시·선택 시 Label 표시, false 면 미표시"></w2:textbox>
+
+			<w2:textbox id="" label="selectSetter(chooseOption=true) / 정적 아이템(w2:choices) / data: 아이템셋 — 아이템 aaa(1)·bbb(2)·ccc(3), 데이터 2·3" style="height:24px;"></w2:textbox>
+			<w2:gridView id="grd_test" dataList="data:dlt_grid" style="width:480px;height:130px;" scrollByColumn="false">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="h_setter" inputType="text" value="selectSetter" width="160"/>
+						<w2:column id="h_static" inputType="text" value="정적 아이템" width="160"/>
+						<w2:column id="h_data" inputType="text" value="data: 아이템셋" width="160"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="c_setter" inputType="select" width="160" chooseOption="true"
+							selectSetter="(function(){return [{label:'aaa',value:'1'},{label:'bbb',value:'2'},{label:'ccc',value:'3'}];})()"/>
+						<w2:column id="c_static" inputType="select" width="160">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[aaa]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[bbb]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[ccc]]></w2:label><w2:value><![CDATA[3]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="c_data" inputType="select" width="160">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_item">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_showTrue_onclick" id="btn_showTrue" label="showChooseOption true" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_showFalse_onclick" id="btn_showFalse" label="showChooseOption false" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_redraw_onclick" id="btn_redraw" label="셀 다시 그리기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="표시값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

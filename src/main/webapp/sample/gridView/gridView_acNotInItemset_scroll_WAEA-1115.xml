@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView autoComplete 셀(valueNotInList=keepValue·emptyItem): 목록 아래쪽 항목을 선택한 뒤 목록에 없는 값의 다른 셀을 열면 목록 스크롤이 맨 위로 초기화 / WAEA-1115 / 확인 9월정기 1663R -->
+<!-- 첨부 autoComplete_scroll_20260811.xml 의 autoComplete 컬럼 구성(목록 11건·keepValue·emptyItem·selectByUpDownKey)만 옮기고 대조용 목록에 있는 값 행('9') 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>aa</col1></w2:row>
+						<w2:row><col1>bb</col1></w2:row>
+						<w2:row><col1>cc</col1></w2:row>
+						<w2:row><col1>9</col1></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_combo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"/>
+						<w2:column id="label" name="label" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><value>1</value><label>가</label></w2:row>
+						<w2:row><value>2</value><label>나</label></w2:row>
+						<w2:row><value>3</value><label>다</label></w2:row>
+						<w2:row><value>4</value><label>라</label></w2:row>
+						<w2:row><value>5</value><label>마</label></w2:row>
+						<w2:row><value>6</value><label>바</label></w2:row>
+						<w2:row><value>7</value><label>사</label></w2:row>
+						<w2:row><value>8</value><label>아</label></w2:row>
+						<w2:row><value>9</value><label>자</label></w2:row>
+						<w2:row><value>10</value><label>차</label></w2:row>
+						<w2:row><value>11</value><label>카</label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 열린 선택목록 상태를 리턴 값에 기록: <name> scrollTop=<값> top=<목록 맨 위에 보이는 항목> (목록이 없으면 "목록 없음")
+scwin.logListState = function(name) {
+	var state = scwin.getListState();
+	scwin.setReturnValue(name + " " + state);
+	return state;
+};
+
+scwin.getListState = function() {
+	var lists = document.querySelectorAll("[id*='" + grd1.id + "_'][id$='_itemTable']");
+	for (var i = 0; i < lists.length; i++) {
+		var el = lists[i];
+		var r = el.getBoundingClientRect();
+		if (r.height === 0) {
+			continue;
+		}
+		var tds = el.querySelectorAll("td");
+		var top = "";
+		for (var k = 0; k < tds.length; k++) {
+			if (tds[k].getBoundingClientRect().bottom > r.top + 2) {
+				top = tds[k].textContent.trim();
+				break;
+			}
+		}
+		return "scrollTop=" + el.scrollTop + " top=" + top;
+	}
+	return "목록 없음";
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1115] gridView autoComplete 셀의 값이 목록에 없을 때 셀을 열면 선택목록 스크롤이 맨 위로 초기화되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 1행('aa') 셀을 열어 목록 아래쪽 '카' 선택 → 2행('bb', 목록에 없음) 셀을 열어 목록 확인 (대조: 4행 '9'=자 는 목록에 있는 값)&lt;br/&gt;[기대] 2행 목록 맨 위에 '가' 표시(스크롤 맨 위), 4행은 '자' 가 보이도록 스크롤"></w2:textbox>
+
+			<w2:textbox id="" label="grd1 : name1 = autoComplete(valueNotInList=keepValue, emptyItem, 목록 가~카 11건) / 1~3행 목록에 없는 값, 4행 '9'(자)" style="height:24px;"></w2:textbox>
+			<w2:gridView id="grd1" dataList="data:dlt_data" style="width:300px;height:200px;">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hcol1" inputType="text" value="name1" width="150"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="col1" inputType="autoComplete" width="150" listModeOnFocus="hide" selectByUpDownKey="true" valueNotInList="keepValue" emptyItem="true">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_combo">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

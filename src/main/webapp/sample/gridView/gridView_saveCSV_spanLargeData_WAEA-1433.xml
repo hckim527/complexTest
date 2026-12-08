@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView rowSpan·colSpan 셀이 있는 그리드를 레코드가 많은 상태로 saveCSV 해도 다운로드됨 / WAEA-1433 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1422_followup_saveCSV_span_large.xml 의 rowSpan·colSpan·병합 없음 그리드와 건수 생성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_r" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="c1" name="c1"/>
+						<w2:column dataType="text" id="c2" name="c2"/>
+						<w2:column dataType="text" id="c3" name="c3"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+						<w2:column dataType="text" id="c5" name="c5"/>
+						<w2:column dataType="text" id="c6" name="c6"/>
+						<w2:column dataType="text" id="c7" name="c7"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_c" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="k1" name="k1"/>
+						<w2:column dataType="text" id="k3" name="k3"/>
+						<w2:column dataType="text" id="k4" name="k4"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_p" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="p1" name="p1"/>
+						<w2:column dataType="text" id="p2" name="p2"/>
+						<w2:column dataType="text" id="p3" name="p3"/>
+						<w2:column dataType="text" id="p4" name="p4"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function () {
+    scwin.fill(100);
+};
+
+// 세 그리드에 같은 건수의 레코드 설정
+scwin.fill = function (count) {
+    var r = [], c = [], p = [];
+    for (var i = 1; i <= count; i++) {
+        r.push({ c1: "a1_" + i, c2: "a2_" + i, c3: "a3_" + i, c4: "a4_" + i, c5: "a5_" + i, c6: "b2_" + i, c7: "b4_" + i });
+        c.push({ k1: "k1_" + i, k3: "k3_" + i, k4: "k4_" + i });
+        p.push({ p1: "p1_" + i, p2: "p2_" + i, p3: "p3_" + i, p4: "p4_" + i });
+    }
+    dlt_r.setJSON(r);
+    dlt_c.setJSON(c);
+    dlt_p.setJSON(p);
+    scwin.setReturnValue("records " + dlt_r.getRowCount());
+};
+
+// saveCSV 호출 후 파일명 출력(다운로드 파일 내용으로 판정)
+scwin.save = function (grid, fileName, options) {
+    options.fileName = fileName;
+    grid.saveCSV(options);
+    scwin.setReturnValue("saveCSV " + fileName);
+};
+
+scwin.btn_100_onclick = function (e) {
+    scwin.fill(100);
+};
+
+scwin.btn_2000_onclick = function (e) {
+    scwin.fill(2000);
+};
+
+scwin.btn_5000_onclick = function (e) {
+    scwin.fill(5000);
+};
+
+scwin.btn_rowSpan_onclick = function (e) {
+    scwin.save(grd_r, "rowSpan.csv", {});
+};
+
+scwin.btn_rowSpanIgnore_onclick = function (e) {
+    scwin.save(grd_r, "rowSpan_ignore.csv", { ignoreSpan: "1" });
+};
+
+scwin.btn_colSpan_onclick = function (e) {
+    scwin.save(grd_c, "colSpan.csv", {});
+};
+
+scwin.btn_plain_onclick = function (e) {
+    scwin.save(grd_p, "plain.csv", {});
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1433] 행·열 병합(rowSpan·colSpan) 셀이 있는 그리드를 레코드가 많은 상태로 CSV 다운로드해도 다운로드됨&lt;/b&gt;&lt;br/&gt;[확인 방법] 건수 버튼(100건·2,000건·5,000건) 클릭 후 각 CSV 버튼 클릭, 다운로드 파일 행 수와 처리 중 표시 확인&lt;br/&gt;[기대] 2,000건 행 병합 CSV 4,001행, 5,000건 행 병합·병합 반복(ignoreSpan &quot;1&quot;) 10,001행, 열 병합 5,001행이 다운로드되고 처리 중 표시가 사라짐. 100건은 기존과 같은 CSV 내용"></w2:textbox>
+
+			<w2:textbox id="" label="행 병합(rowSpan 3개, 레코드당 2행)" style="margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_r" dataList="data:dlt_r" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:400px;height:120px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h1" inputType="text" value="H1" width="70" displayMode="label"></w2:column>
+						<w2:column id="h2" inputType="text" value="H2" width="70" displayMode="label"></w2:column>
+						<w2:column id="h3" inputType="text" value="H3" width="70" displayMode="label"></w2:column>
+						<w2:column id="h4" inputType="text" value="H4" width="70" displayMode="label"></w2:column>
+						<w2:column id="h5" inputType="text" value="H5" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="c1" inputType="text" width="70" rowSpan="2" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" rowSpan="2" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" rowSpan="2" displayMode="label"></w2:column>
+					</w2:row>
+					<w2:row id="row3" style="">
+						<w2:column id="c6" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c7" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="" label="열 병합(colSpan 1개) / 병합 없음(비교용)" style="margin-top:8px;margin-bottom:4px;"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:gridView id="grd_c" dataList="data:dlt_c" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:320px;height:100px;">
+					<w2:header id="header2" style="">
+						<w2:row id="row4" style="">
+							<w2:column id="kh1" inputType="text" value="K1" width="70" displayMode="label"></w2:column>
+							<w2:column id="kh2" inputType="text" value="K2" width="70" displayMode="label"></w2:column>
+							<w2:column id="kh3" inputType="text" value="K3" width="70" displayMode="label"></w2:column>
+							<w2:column id="kh4" inputType="text" value="K4" width="70" displayMode="label"></w2:column>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody2" style="">
+						<w2:row id="row5" style="">
+							<w2:column id="k1" inputType="text" width="140" colSpan="2" displayMode="label"></w2:column>
+							<w2:column id="k3" inputType="text" width="70" displayMode="label"></w2:column>
+							<w2:column id="k4" inputType="text" width="70" displayMode="label"></w2:column>
+						</w2:row>
+					</w2:gBody>
+				</w2:gridView>
+				<w2:gridView id="grd_p" dataList="data:dlt_p" defaultCellHeight="20" scrollByColumn="false" scrollByColumnAdaptive="false" checkAllType="false" style="width:320px;height:100px;">
+					<w2:header id="header3" style="">
+						<w2:row id="row6" style="">
+							<w2:column id="ph1" inputType="text" value="P1" width="70" displayMode="label"></w2:column>
+							<w2:column id="ph2" inputType="text" value="P2" width="70" displayMode="label"></w2:column>
+							<w2:column id="ph3" inputType="text" value="P3" width="70" displayMode="label"></w2:column>
+							<w2:column id="ph4" inputType="text" value="P4" width="70" displayMode="label"></w2:column>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody3" style="">
+						<w2:row id="row7" style="">
+							<w2:column id="p1" inputType="text" width="70" displayMode="label"></w2:column>
+							<w2:column id="p2" inputType="text" width="70" displayMode="label"></w2:column>
+							<w2:column id="p3" inputType="text" width="70" displayMode="label"></w2:column>
+							<w2:column id="p4" inputType="text" width="70" displayMode="label"></w2:column>
+						</w2:row>
+					</w2:gBody>
+				</w2:gridView>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_100_onclick" id="btn_100" label="100건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_2000_onclick" id="btn_2000" label="2,000건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_5000_onclick" id="btn_5000" label="5,000건" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_rowSpan_onclick" id="btn_rowSpan" label="행 병합 CSV" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_rowSpanIgnore_onclick" id="btn_rowSpanIgnore" label="행 병합 반복 CSV(ignoreSpan &quot;1&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_colSpan_onclick" id="btn_colSpan" label="열 병합 CSV" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_plain_onclick" id="btn_plain" label="병합 없음 CSV" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

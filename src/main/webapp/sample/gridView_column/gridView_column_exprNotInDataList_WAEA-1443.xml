@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView expr Column 이 dataList 에 없을 때 getCellData·엑셀 다운로드 행별 값, 다른 gridView 전용 Column 오염 없음, <w2:data> 초기 데이터 dataList expr Column 저장 / WAEA-1443 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1443_sample.zip(main.xml) 의 dataList·gridView 2개 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_order" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="product" name="상품"/>
+						<w2:column dataType="number" id="price" name="단가"/>
+						<w2:column dataType="number" id="qty" name="수량"/>
+						<w2:column dataType="number" id="amountDL" name="금액(DL)"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><price><![CDATA[1500]]></price><qty><![CDATA[2]]></qty></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><price><![CDATA[30]]></price><qty><![CDATA[5]]></qty></w2:row>
+						<w2:row><product><![CDATA[키보드]]></product><price><![CDATA[80]]></price><qty><![CDATA[3]]></qty></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 행별 조회값 출력: 금액(getCellData/getCellDisplayData), 비고, 다른 그리드 비고, 금액(DL) dataList 저장값, 행 상태
+scwin.btn_show_onclick = function(e) {
+	for (var i = 0; i < dlt_order.getRowCount(); i++) {
+		scwin.setReturnValue((i + 1) + "행 금액=" + grd_order.getCellData(i, "amount") + "/" + grd_order.getCellDisplayData(i, "amount")
+			+ " 비고=" + grd_order.getCellData(i, "memo") + " 다른비고=" + grd_other.getCellData(i, "note")
+			+ " 금액(DL)=" + dlt_order.getCellData(i, "amountDL") + " 상태=" + dlt_order.getRowStatus(i));
+	}
+};
+
+scwin.btn_excel_onclick = function(e) {
+	grd_order.advancedExcelDownload({ fileName: "gridView_column_exprNotInDataList_WAEA-1443.xlsx" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1443] dataList 에 없는 expr Column 은 행마다 계산값을 반환하고, 다른 그리드 전용 Column 에 값이 나타나지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면을 열고 [행별 값 보기] → 1행 수량 셀을 4 로 편집 → [행별 값 보기] → [엑셀 다운로드]&lt;br/&gt;[기대] 금액(DL) 초기값 3000/150/240·상태 R, 수량 변경 후 금액 6000/150/240, 비고·다른 그리드 비고 빈 값, 엑셀 금액 열도 행별 값"></w2:textbox>
+
+			<w2:textbox id="lbl_order" label="금액=dataList 에 없는 expr Column(price * qty) / 비고=dataList 에 없는 일반 Column / 금액(DL)=dataList Column 에 expr 지정" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="allColumn" dataList="data:dlt_order" defaultCellHeight="24" id="grd_order" scrollByColumn="false" style="width:760px;height:110px;">
+				<w2:header id="h1">
+					<w2:row id="h1r">
+						<w2:column id="h_product" inputType="text" value="상품" width="100"/>
+						<w2:column id="h_price" inputType="text" value="단가" width="80"/>
+						<w2:column id="h_qty" inputType="text" value="수량" width="60"/>
+						<w2:column id="h_amount" inputType="text" value="금액" width="120"/>
+						<w2:column id="h_memo" inputType="text" value="비고" width="100"/>
+						<w2:column id="h_amountDL" inputType="text" value="금액(DL)" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="b1">
+					<w2:row id="b1r">
+						<w2:column id="product" inputType="text" readOnly="true" width="100"/>
+						<w2:column dataType="number" id="price" inputType="text" readOnly="true" textAlign="right" width="80"/>
+						<w2:column dataType="number" id="qty" inputType="text" textAlign="right" width="60"/>
+						<w2:column dataType="number" expr="price * qty" id="amount" inputType="text" readOnly="true" textAlign="right" width="120"/>
+						<w2:column id="memo" inputType="text" readOnly="true" width="100"/>
+						<w2:column dataType="number" expr="price * qty" id="amountDL" inputType="text" readOnly="true" textAlign="right" width="120"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="lbl_other" label="같은 dataList 의 다른 그리드: 비고=dataList 에 없는 일반 Column" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView autoFit="allColumn" dataList="data:dlt_order" defaultCellHeight="24" id="grd_other" scrollByColumn="false" style="width:760px;height:110px;">
+				<w2:header id="h2">
+					<w2:row id="h2r">
+						<w2:column id="h2_product" inputType="text" value="상품" width="100"/>
+						<w2:column id="h2_note" inputType="text" value="비고" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="b2">
+					<w2:row id="b2r">
+						<w2:column id="product" inputType="text" readOnly="true" width="100"/>
+						<w2:column id="note" inputType="text" readOnly="true" width="120"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_show_onclick" id="btn_show" label="행별 값 보기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_excel_onclick" id="btn_excel" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

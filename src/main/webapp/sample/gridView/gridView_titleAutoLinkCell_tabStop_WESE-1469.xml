@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WESE-1469] gridView titleAutoLinkCell=cellText 링크 글자 title·useStartEndDiv=false link/button td Tab 정지 제외 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WESE-1469 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_opt" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="lnk" name="링크"></w2:column>
+						<w2:column dataType="text" id="btn" name="버튼"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_def" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="lnk" name="링크"></w2:column>
+						<w2:column dataType="text" id="btn" name="버튼"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_tab" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="code" name="코드"></w2:column>
+						<w2:column dataType="text" id="lnk" name="상세"></w2:column>
+						<w2:column dataType="text" id="btn" name="실행"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WESE-1469 (11월정기 1694R): titleAutoLinkCell="cellText" 글자 있는 link 셀 title=링크 글자, useStartEndDiv="false" 에서 link/button td 는 Tab 정지 제외
+scwin.onpageload = function () {
+    var rows = [{ lnk: "상세보기", btn: "실행" }, { lnk: "", btn: "" }, { lnk: "0", btn: "0" }];
+    dlt_opt.setJSON(rows);
+    dlt_def.setJSON(rows);
+    dlt_tab.setJSON([{ code: "001", lnk: "보기1", btn: "실행1" }, { code: "002", lnk: "보기2", btn: "실행2" }]);
+    // Tab 정지 요소 기록(태그:글자, 예: td:001·a:보기1·button:실행1)
+    document.getElementById(grp_tab.id).addEventListener("focusin", function (e) {
+        scwin.setReturnValue(e.target.tagName.toLowerCase() + ":" + e.target.textContent);
+    });
+};
+
+// link/button 셀(a·button)의 title (없으면 -)
+scwin.readTitle = function (grid, r, c) {
+    var td = document.getElementById(grid.id + "_cell_" + r + "_" + c);
+    var el = td.querySelector("a, button") || td;
+    return el.getAttribute("title") || "-";
+};
+
+scwin.btn_check_onclick = function (e) {
+    var grids = [["지정", grd_opt], ["미지정", grd_def]];
+    for (var g = 0; g < grids.length; g++) {
+        var arr = [];
+        for (var r = 0; r < 3; r++) {
+            var d = grids[g][1].getRowJSON(r);
+            arr.push("링크[" + d.lnk + "]=" + scwin.readTitle(grids[g][1], r, 0) + " 버튼[" + d.btn + "]=" + scwin.readTitle(grids[g][1], r, 1));
+        }
+        scwin.setReturnValue(grids[g][0] + " " + arr.join(" / "));
+    }
+};
+
+scwin.btn_setCellData_onclick = function (e) {
+    dlt_opt.setCellData(1, "lnk", "새링크");
+    dlt_def.setCellData(1, "lnk", "새링크");
+    dlt_tab.setCellData(1, "lnk", "새보기");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1469] accessibility gridView 에 titleAutoLinkCell=&quot;cellText&quot; 지정 시 글자 있는 링크 셀 title 은 링크 글자, useStartEndDiv=&quot;false&quot; 에서 링크·버튼 셀은 내부 링크·버튼만 Tab 정지&lt;/b&gt;&lt;br/&gt;[확인 방법] [title 확인] 클릭 → [그리드 앞] 에서 Tab 반복, [그리드 뒤] 에서 Shift+Tab 반복 → [dataList setCellData] 후 다시 확인 (출력: 셀 글자별 title, Tab 정지 요소)&lt;br/&gt;[기대] 지정 그리드: 글자 있는 링크 title=링크 글자, 빈 링크·버튼은 헤더명 / 미지정 그리드: 링크·버튼 모두 헤더명 / Tab·Shift+Tab: 코드 셀 다음 링크·버튼만 정지하고 링크·버튼 칸(td)에서 멈추지 않음"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="">
+					<w2:textbox id="" label="titleAutoLinkCell=&quot;cellText&quot;" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_opt" dataList="data:dlt_opt" accessibility="true" titleAutoLinkCell="cellText" style="width:260px;height:120px;"
+						defaultCellHeight="28" scrollByColumn="false">
+						<w2:header id="header1" style="">
+							<w2:row id="row1">
+								<w2:column id="h_lnk" inputType="text" value="링크" width="120" displayMode="label"></w2:column>
+								<w2:column id="h_btn" inputType="text" value="버튼" width="120" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1" style="">
+							<w2:row id="row2">
+								<w2:column id="lnk" inputType="link" width="120"></w2:column>
+								<w2:column id="btn" inputType="button" width="120"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="">
+					<w2:textbox id="" label="titleAutoLinkCell 미지정(기존 동작)" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_def" dataList="data:dlt_def" accessibility="true" style="width:260px;height:120px;"
+						defaultCellHeight="28" scrollByColumn="false">
+						<w2:header id="header2" style="">
+							<w2:row id="row3">
+								<w2:column id="h_lnk2" inputType="text" value="링크" width="120" displayMode="label"></w2:column>
+								<w2:column id="h_btn2" inputType="text" value="버튼" width="120" displayMode="label"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2" style="">
+							<w2:row id="row4">
+								<w2:column id="lnk" inputType="link" width="120"></w2:column>
+								<w2:column id="btn" inputType="button" width="120"></w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<w2:textbox id="" label="useStartEndDiv=&quot;false&quot; · readOnly=&quot;true&quot;(링크·버튼 컬럼만 readOnly=&quot;false&quot;)" style="font-weight:bold;margin-top:12px;margin-bottom:4px;"></w2:textbox>
+			<xf:group id="grp_tab" style="">
+				<w2:button id="btn_before" label="그리드 앞" style="margin-bottom:4px;"></w2:button>
+				<w2:gridView id="grd_tab" dataList="data:dlt_tab" accessibility="true" senseReader="true" titleAuto="true" useStartEndDiv="false" readOnly="true"
+					style="width:380px;height:90px;" defaultCellHeight="28" scrollByColumn="false">
+					<w2:header id="header3" style="">
+						<w2:row id="row5">
+							<w2:column id="h_code" inputType="text" value="코드" width="120" displayMode="label"></w2:column>
+							<w2:column id="h_lnk3" inputType="text" value="상세" width="120" displayMode="label"></w2:column>
+							<w2:column id="h_btn3" inputType="text" value="실행" width="120" displayMode="label"></w2:column>
+						</w2:row>
+					</w2:header>
+					<w2:gBody id="gBody3" style="">
+						<w2:row id="row6">
+							<w2:column id="code" inputType="text" width="120"></w2:column>
+							<w2:column id="lnk" inputType="link" width="120" readOnly="false"></w2:column>
+							<w2:column id="btn" inputType="button" width="120" readOnly="false"></w2:column>
+						</w2:row>
+					</w2:gBody>
+				</w2:gridView>
+				<w2:button id="btn_after" label="그리드 뒤" style="margin-top:4px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="title 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setCellData_onclick" id="btn_setCellData" label="dataList setCellData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

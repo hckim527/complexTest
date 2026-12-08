@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection></w2:workflowCollection>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<!-- WAEA-1372 (11월정기 1694R): config enterKeyTabOrder value="true" 이면 Enter 키로 Tab 키와 같은 순서(tabIndex 순서, includeFrame·pageFrame·wframe 포함)로 포커스 이동 -->
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    // 포커스가 이동한 요소 기록
+    document.addEventListener("focusin", function (e) {
+        var id = e.target.id || "";
+        if (id.indexOf("tbx_return") > -1) {
+            return;
+        }
+        scwin.setReturnValue("focus=" + id);
+    }, true);
+};
+
+// 공통 함수처럼 화면 로딩 후 pageFrame·wframe 안 입력란에 tabIndex 부여
+scwin.btn_setTab_onclick = function (e) {
+    pfr1.getWindow().inp_f.render.setAttribute("tabindex", "3");
+    wfr1.getWindow().inp_f.render.setAttribute("tabindex", "5");
+    scwin.setReturnValue("setTab done");
+};
+
+// inp_last 의 tabIndex 를 1 로 변경
+scwin.btn_reorder_onclick = function (e) {
+    inp_last.render.setAttribute("tabindex", "1");
+    scwin.setReturnValue("reorder done");
+};
+
+// oneditenter 에서 false 반환 → 이동하지 않음
+scwin.inp_ee_oneditenter = function (e) {
+    return false;
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1372] Enter 키로 Tab 키와 같은 순서(tabIndex 순서)로 포커스 이동&lt;/b&gt;&lt;br/&gt;[전제] config 의 enterKeyTabOrder(value·cycle·skipReadOnly)를 바꿔 페이지를 다시 연다. [tabIndex 부여] 클릭 후 확인&lt;br/&gt;[확인 방법] 1 입력란 클릭 후 Enter 반복 / Shift+Enter / 각 입력란 클릭 후 Enter&lt;br/&gt;[기대] value=true: 1→2(includeFrame)→3(pageFrame)→4→5(wframe)→6(includeFrame)→7(readOnly)→9 순서로 이동(disabled·tabIndex -1 건너뜀, Tab 키와 같음), Shift+Enter 이전 요소, 9 textarea 는 줄바꿈, 10 textarea(enterKeyTabOrder=true)는 이동, 11(oneditenter false) 미이동, 12(nextTabID=1) → 1, 13(group enterKeyTabOrder=false) 포커스 해제, 14(마지막) 포커스 유지 / cycle=true 마지막 → 1 / skipReadOnly=true 7 건너뜀 / 설정 없음 Enter 포커스 해제"></w2:textbox>
+
+			<xf:group style="display:flex;flex-direction:column;gap:8px;">
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="1" style="width:30px;"></w2:textbox>
+					<xf:input id="inp_1" tabIndex="1" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+				<w2:includeFrame id="inc1" src="/sample/common_link/etc_enterKeyTabOrder_WAEA-1372_sub1.xml" style="padding:4px;border:1px solid #cccccc;"></w2:includeFrame>
+				<w2:pageFrame id="pfr1" src="/sample/common_link/etc_enterKeyTabOrder_WAEA-1372_sub2.xml" style="padding:4px;border:1px solid #cccccc;"></w2:pageFrame>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="4" style="width:30px;"></w2:textbox>
+					<xf:input id="inp_4" tabIndex="4" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+				<w2:wframe id="wfr1" src="/sample/common_link/etc_enterKeyTabOrder_WAEA-1372_sub2.xml" style="padding:4px;border:1px solid #cccccc;"></w2:wframe>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="7 readOnly" style="width:100px;"></w2:textbox>
+					<xf:input id="inp_ro" tabIndex="7" readOnly="true" style="width:120px;height:23px;"></xf:input>
+					<w2:textbox label="8 disabled" style="width:100px;"></w2:textbox>
+					<xf:input id="inp_dis" tabIndex="8" disabled="true" style="width:120px;height:23px;"></xf:input>
+					<w2:textbox label="tabIndex -1" style="width:100px;"></w2:textbox>
+					<xf:input id="inp_neg" tabIndex="-1" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="9 textarea" style="width:100px;"></w2:textbox>
+					<xf:textarea id="txa_nl" tabIndex="9" style="width:160px;height:40px;"></xf:textarea>
+					<w2:textbox label="10 textarea enterKeyTabOrder=true" style="width:240px;"></w2:textbox>
+					<xf:textarea id="txa_mv" tabIndex="10" enterKeyTabOrder="true" style="width:160px;height:40px;"></xf:textarea>
+				</xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="11 oneditenter false" style="width:140px;"></w2:textbox>
+					<xf:input id="inp_ee" tabIndex="11" ev:oneditenter="scwin.inp_ee_oneditenter" style="width:120px;height:23px;"></xf:input>
+					<w2:textbox label="12 nextTabID=1" style="width:120px;"></w2:textbox>
+					<xf:input id="inp_nt" tabIndex="12" nextTabID="inp_1" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+				<xf:group id="grp_off" enterKeyTabOrder="false" style="display:flex;gap:8px;align-items:center;border:1px solid #cccccc;padding:4px;">
+					<w2:textbox label="13 group enterKeyTabOrder=false" style="width:240px;"></w2:textbox>
+					<xf:input id="inp_off" tabIndex="13" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+				<xf:group style="display:flex;gap:8px;align-items:center;">
+					<w2:textbox label="14 마지막" style="width:100px;"></w2:textbox>
+					<xf:input id="inp_last" tabIndex="14" style="width:120px;height:23px;"></xf:input>
+				</xf:group>
+			</xf:group>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_setTab" tabIndex="-1" label="tabIndex 부여" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setTab_onclick"></w2:button>
+				<w2:button id="btn_reorder" tabIndex="-1" label="14 의 tabIndex 를 1 로 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_reorder_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" tabIndex="-1" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return" tabIndex="-1"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
+

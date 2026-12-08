@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView focusFlow="linear"(senseReader 포함) checkbox·radio label 클릭 시 Shift 범위·Ctrl 다중 선택·CellClickFixScrollX 적용, readOnly·preventMultipleClick="false"·wrapperCell·setFocusedCell 이후 행 이동, 행 이동 취소 시 1회 호출 / WAEA-1338 (WAEA-824 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1393_AI_gridView_checkbox_radio_followup.xml 의 [2]~[7] 그리드 구성만 사용([1] 체크박스 자체 클릭은 WAEA-1339 범위) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_g1" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g1_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g2" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g2_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g3" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g3_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g4" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g4_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g5" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g5_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_g6" repeatNode="map" ev:onbeforerowpositionchange="scwin.dlt_g6_onbeforerowpositionchange">
+					<w2:columnInfo><w2:column dataType="text" id="col1" name="체크"/><w2:column dataType="text" id="col2" name="이름"/><w2:column dataType="text" id="col3" name="선택"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var r = 1; r <= 4; r++) {
+		rows.push({ col1: "0", col2: "row " + r, col3: "0" });
+	}
+	var dls = [dlt_g1, dlt_g2, dlt_g3, dlt_g4, dlt_g5, dlt_g6];
+	for (var i = 0; i < dls.length; i++) {
+		dls[i].setJSON(rows);
+	}
+};
+
+// "행 이동 취소" 체크 시 선택된 행이 있으면 alert 후 false 반환(처음 선택 null 은 허용)
+scwin.before = function(g, info) {
+	var veto = chk_veto.getValue() === "Y" && typeof info.oldRowIndex === "number" && info.oldRowIndex >= 0;
+	scwin.setReturnValue(g + " before " + info.oldRowIndex + ">" + info.newRowIndex + (veto ? " 취소" : ""));
+	if (veto) {
+		alert("행 이동 취소");
+		return false;
+	}
+};
+
+scwin.dlt_g1_onbeforerowpositionchange = function(info) { return scwin.before("G1", info); };
+scwin.dlt_g2_onbeforerowpositionchange = function(info) { return scwin.before("G2", info); };
+scwin.dlt_g3_onbeforerowpositionchange = function(info) { return scwin.before("G3", info); };
+scwin.dlt_g4_onbeforerowpositionchange = function(info) { return scwin.before("G4", info); };
+scwin.dlt_g5_onbeforerowpositionchange = function(info) { return scwin.before("G5", info); };
+scwin.dlt_g6_onbeforerowpositionchange = function(info) { return scwin.before("G6", info); };
+
+// G6 setFocusedCell(0, 1)
+scwin.btn_setFocus_onclick = function(e) {
+	grd_g6.setFocusedCell(0, 1);
+};
+
+// 행 위치(getRowPosition)·G1 선택 셀 수·G3 2행 체크 값
+scwin.btn_state_onclick = function(e) {
+	var dls = [dlt_g1, dlt_g2, dlt_g3, dlt_g4, dlt_g5, dlt_g6];
+	var pos = [];
+	for (var i = 0; i < dls.length; i++) {
+		pos.push("G" + (i + 1) + ":" + dls[i].getRowPosition());
+	}
+	scwin.setReturnValue("행 " + pos.join(" "));
+	scwin.setReturnValue("G1 선택셀:" + grd_g1.getAllFocusedIndex().length + " G3 2행값:" + dlt_g3.getCellData(1, "col1"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1338] focusFlow=linear(senseReader) 그리드에서 '체크'·'선택' 글자(label) 클릭 시 범위·다중 선택, 가로 위치 유지, 행 이동&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 1행 '이름' 셀 클릭 → 3행(G3 은 2행) '체크'/'선택' 글자 클릭(G1 은 Shift·Ctrl 누른 채, G6 은 [setFocusedCell(0, 1)] 후 3행 라디오 클릭) → [상태 확인]. '행 이동 취소' 체크 후 G1·G4 '체크'·'선택' 글자와 라디오 클릭&lt;br/&gt;[기대] 클릭 1회당 before 1회·클릭한 행으로 이동, G1 Shift 6셀·Ctrl 2셀 선택, G2 '선택' 열 가로 위치 유지, G3 값 변경 없음. 취소 시 before 1회·alert 1회·1행 유지"></w2:textbox>
+
+			<xf:select appearance="full" id="chk_veto" renderType="checkboxgroup" ref="" style="margin-bottom:8px;">
+				<xf:choices>
+					<xf:item><xf:label><![CDATA[행 이동 취소(alert 후 onbeforerowpositionchange false 반환)]]></xf:label><xf:value><![CDATA[Y]]></xf:value></xf:item>
+				</xf:choices>
+			</xf:select>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 senseReader + useShiftKey (Shift·Ctrl+label)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g1" id="grd_g1" senseReader="true" useShiftKey="true" style="width:330px;height:210px;">
+						<w2:header id="h1"><w2:row id="h1r"><w2:column id="h1c1" inputType="text" value="체크" width="100"/><w2:column id="h1c2" inputType="text" value="이름" width="100"/><w2:column id="h1c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 senseReader + CellClickFixScrollX ('선택' 열 일부만 보임)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g2" id="grd_g2" senseReader="true" CellClickFixScrollX="true" style="width:300px;height:230px;">
+						<w2:header id="h2"><w2:row id="h2r"><w2:column id="h2c1" inputType="text" value="체크" width="100"/><w2:column id="h2c2" inputType="text" value="이름" width="100"/><w2:column id="h2c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_3">
+					<w2:textbox id="lbl_3" label="G3 senseReader + '체크' 열 readOnly" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g3" id="grd_g3" senseReader="true" style="width:330px;height:210px;">
+						<w2:header id="h3"><w2:row id="h3r"><w2:column id="h3c1" inputType="text" value="체크(읽기전용)" width="100"/><w2:column id="h3c2" inputType="text" value="이름" width="100"/><w2:column id="h3c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b3"><w2:row id="b3r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" readOnly="true" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_4">
+					<w2:textbox id="lbl_4" label="G4 focusFlow=linear + preventMultipleClick=false" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g4" id="grd_g4" focusFlow="linear" preventMultipleClick="false" style="width:330px;height:210px;">
+						<w2:header id="h4"><w2:row id="h4r"><w2:column id="h4c1" inputType="text" value="체크" width="100"/><w2:column id="h4c2" inputType="text" value="이름" width="100"/><w2:column id="h4c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b4"><w2:row id="b4r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_5">
+					<w2:textbox id="lbl_5" label="G5 senseReader + wrapperCell" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g5" id="grd_g5" senseReader="true" wrapperCell="true" style="width:330px;height:210px;">
+						<w2:header id="h5"><w2:row id="h5r"><w2:column id="h5c1" inputType="text" value="체크" width="100"/><w2:column id="h5c2" inputType="text" value="이름" width="100"/><w2:column id="h5c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b5"><w2:row id="b5r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_6">
+					<w2:textbox id="lbl_6" label="G6 senseReader (setFocusedCell 후 라디오 클릭)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_g6" id="grd_g6" senseReader="true" style="width:330px;height:210px;">
+						<w2:header id="h6"><w2:row id="h6r"><w2:column id="h6c1" inputType="text" value="체크" width="100"/><w2:column id="h6c2" inputType="text" value="이름" width="100"/><w2:column id="h6c3" inputType="text" value="선택" width="100"/></w2:row></w2:header>
+						<w2:gBody id="b6"><w2:row id="b6r"><w2:column id="col1" inputType="checkbox" checkboxLabel="체크" width="100"/><w2:column id="col2" inputType="text" width="100"/><w2:column id="col3" inputType="radio" radioLabel="선택" width="100"/></w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_setFocus_onclick" id="btn_setFocus" label="setFocusedCell(0, 1)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_state_onclick" id="btn_state" label="상태 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

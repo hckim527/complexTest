@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 값이 바뀌지 않는 키(좌/우 방향키·Home·End) 입력 시 목록 미표시(listModeOnFocus 옵션 조합 무관, gridView autoComplete 컬럼 포함) / 문자 입력·삭제 필터·위/아래 방향키 선택 회귀 / WAEA-1359 / 확인 10월정기 1672R -->
+<!-- 첨부: autoComplete.xml 의 dlt_fruits(5건)·acb_hide·acb_default·acb_matched·acb_all·grd_fruits 설정만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_fruits" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[Apple]]></label><value><![CDATA[A]]></value></w2:row>
+						<w2:row><label><![CDATA[Apricot]]></label><value><![CDATA[B]]></value></w2:row>
+						<w2:row><label><![CDATA[Banana]]></label><value><![CDATA[C]]></value></w2:row>
+						<w2:row><label><![CDATA[사과]]></label><value><![CDATA[D]]></value></w2:row>
+						<w2:row><label><![CDATA[살구]]></label><value><![CDATA[E]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="fruit" name="fruit" dataType="text"></w2:column>
+						<w2:column id="memo" name="memo" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><fruit><![CDATA[A]]></fruit><memo><![CDATA[GridView]]></memo></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	ac_hide.setValue("A");
+	ac_hideNoKey.setValue("A");
+	ac_matched.setValue("A");
+	ac_all.setValue("A");
+};
+// 목록 상태 "보이는 항목 수" (목록 닫힘 = "closed"). id: 컴포넌트 id 또는 목록 DOM id 접두
+scwin.getListState = function(id) {
+	var comp = $p.getComponentById(id);
+	var table = document.getElementById((comp ? comp.id : id) + "_itemTable");
+	if (!table || table.offsetParent === null) return "closed";
+	var cells = table.querySelectorAll("td.w2input_table_sb_col"); // 목록 항목 셀
+	var rows = 0;
+	for (var i = 0; i < cells.length; i++) {
+		if (cells[i].offsetParent !== null && cells[i].textContent.trim() !== "") rows++;
+	}
+	return "rows=" + rows;
+};
+// 값 확정 시 "id=값"
+scwin.ac_onviewchange = function(info) {
+	scwin.setReturnValue(this.getOriginalID() + "=" + this.getValue());
+};
+// 그리드 셀 편집 완료 시 "grd_fruits=값"
+scwin.grd_fruits_onafteredit = function(rowIndex, colIndex, value) {
+	scwin.setReturnValue("grd_fruits=" + value);
+};
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1359] autoComplete 에서 좌/우 방향키 등 입력값이 바뀌지 않는 키를 누르면 목록이 열리지 않음(옵션 조합 무관, 그리드 autoComplete 컬럼 동일)&lt;/b&gt;&lt;br/&gt;[전제] 과일 5건, 처음 값 Apple&lt;br/&gt;[확인 방법] 각 autoComplete 에 Tab 진입 → (hide) 아래 방향키 → 좌/우 방향키·Home·End → 문자 삭제 / 그리드 과일 셀 Space 로 편집 진입 후 같은 키 입력·Enter&lt;br/&gt;[기대] 좌/우·Home·End 입력 시 닫힌 목록은 열리지 않고 열린 목록(showMatched 1건·showAll 5건)은 그대로, 값 유지 / 문자 삭제 시 필터 / hide+selectByUpDownKey: 아래 방향키로 목록 닫힌 채 Apricot 선택, 그리드 Enter 시 B 확정"></w2:textbox>
+			<xf:group id="" style="display:flex;flex-wrap:wrap;gap:24px;">
+				<xf:group id="" style="width:280px;">
+					<w2:textbox id="" label="hide + selectByUpDownKey=true" style="margin-bottom:8px;"></w2:textbox>
+					<w2:autoComplete id="ac_hide" style="width:260px;height:30px;" renderType="component" editModeEvent="onfocus" listModeOnFocus="hide" selectByUpDownKey="true" search="contain" ev:onviewchange="scwin.ac_onviewchange">
+						<w2:choices>
+							<w2:itemset nodeset="data:dlt_fruits">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="value"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:autoComplete>
+				</xf:group>
+				<xf:group id="" style="width:280px;">
+					<w2:textbox id="" label="hide + selectByUpDownKey=false" style="margin-bottom:8px;"></w2:textbox>
+					<w2:autoComplete id="ac_hideNoKey" style="width:260px;height:30px;" renderType="component" editModeEvent="onfocus" listModeOnFocus="hide" search="contain" ev:onviewchange="scwin.ac_onviewchange">
+						<w2:choices>
+							<w2:itemset nodeset="data:dlt_fruits">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="value"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:autoComplete>
+				</xf:group>
+				<xf:group id="" style="width:280px;">
+					<w2:textbox id="" label="showMatched + selectByUpDownKey=true" style="margin-bottom:8px;"></w2:textbox>
+					<w2:autoComplete id="ac_matched" style="width:260px;height:30px;" renderType="component" editModeEvent="onfocus" listModeOnFocus="showMatched" selectByUpDownKey="true" search="contain" ev:onviewchange="scwin.ac_onviewchange">
+						<w2:choices>
+							<w2:itemset nodeset="data:dlt_fruits">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="value"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:autoComplete>
+				</xf:group>
+				<xf:group id="" style="width:280px;">
+					<w2:textbox id="" label="showAll + selectByUpDownKey=true" style="margin-bottom:8px;"></w2:textbox>
+					<w2:autoComplete id="ac_all" style="width:260px;height:30px;" renderType="component" editModeEvent="onfocus" listModeOnFocus="showAll" selectByUpDownKey="true" search="contain" ev:onviewchange="scwin.ac_onviewchange">
+						<w2:choices>
+							<w2:itemset nodeset="data:dlt_fruits">
+								<w2:label ref="label"></w2:label>
+								<w2:value ref="value"></w2:value>
+							</w2:itemset>
+						</w2:choices>
+					</w2:autoComplete>
+				</xf:group>
+			</xf:group>
+			<w2:textbox id="" label="gridView 과일 컬럼: inputType=autoComplete, hide + selectByUpDownKey=true" style="margin-top:16px;margin-bottom:8px;"></w2:textbox>
+			<w2:gridView id="grd_fruits" dataList="data:dlt_grid" style="width:500px;height:80px;" autoFit="allColumn" ev:onafteredit="scwin.grd_fruits_onafteredit">
+				<w2:caption id="" value="autoComplete 컬럼 확인"></w2:caption>
+				<w2:header id="">
+					<w2:row id="">
+						<w2:column id="hFruit" value="과일" width="250" inputType="text"></w2:column>
+						<w2:column id="hMemo" value="메모" width="250" inputType="text"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="">
+					<w2:row id="">
+						<w2:column id="fruit" width="250" inputType="autoComplete" listModeOnFocus="hide" selectByUpDownKey="true">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_fruits">
+									<w2:label ref="label"></w2:label>
+									<w2:value ref="value"></w2:value>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="memo" width="250" inputType="text"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_bottom" style="margin-top:120px;">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

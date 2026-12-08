@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pivot contextMenuGetter 메뉴가 body CSS zoom·screenView(body transform) 배율 화면에서 마우스 커서 위치에 표시 / WAEA-1398 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1393_followup_contextMenu_bodyZoom_screenView.xml 의 pivot·배율 적용 구성 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1398] pivot contextMenuGetter 배율 화면 위치" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_pivot" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="cat1" name="cat1"/>
+						<w2:column dataType="text" id="cat2" name="cat2"/>
+						<w2:column dataType="number" id="val1" name="val1"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><cat1><![CDATA[서울]]></cat1><cat2><![CDATA[제조]]></cat2><val1><![CDATA[10]]></val1></w2:row>
+						<w2:row><cat1><![CDATA[서울]]></cat1><cat2><![CDATA[서비스]]></cat2><val1><![CDATA[20]]></val1></w2:row>
+						<w2:row><cat1><![CDATA[부산]]></cat1><cat2><![CDATA[제조]]></cat2><val1><![CDATA[30]]></val1></w2:row>
+						<w2:row><cat1><![CDATA[부산]]></cat1><cat2><![CDATA[서비스]]></cat2><val1><![CDATA[40]]></val1></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+// pivot 값 셀 오른쪽 클릭 메뉴
+scwin.getPivotMenu = function () {
+    return [
+        { label: "피벗 메뉴 1", callback: function (info) { scwin.setReturnValue("피벗 메뉴 1 : " + info.value); } },
+        { label: "피벗 메뉴 2", callback: function (info) { scwin.setReturnValue("피벗 메뉴 2 : " + info.value); } }
+    ];
+};
+
+// 배율 모두 해제
+scwin.clearScale = function () {
+    document.body.style.zoom = "";
+    WebSquare.util.clearScreenView();
+};
+
+// body CSS zoom 1.25 적용
+scwin.btn_zoom_onclick = function (e) {
+    scwin.clearScale();
+    document.body.style.zoom = "1.25";
+    scwin.setReturnValue("zoom=1.25");
+};
+
+// screenView(body transform scale) 1.25 적용 : 화면 해상도를 1.25 로 나눈 크기를 기준 크기로 사용
+scwin.btn_screen_onclick = function (e) {
+    scwin.clearScale();
+    WebSquare.util.setScreenView({ type: "screen", baseWidth: window.screen.width / 1.25, baseHeight: window.screen.height / 1.25 });
+    scwin.setReturnValue("screenView=" + WebSquare.BootLoader.fullViewRatio);
+};
+
+// 배율 해제(배율 없음 대조)
+scwin.btn_reset_onclick = function (e) {
+    scwin.clearScale();
+    scwin.setReturnValue("scale=none");
+};
+
+// 리턴 값 초기화(clear)
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1398] body CSS zoom·screenView 배율 화면에서 pivot 오른쪽 클릭 메뉴가 마우스 커서 위치에 표시&lt;/b&gt;&lt;br/&gt;[확인 방법] [body zoom 1.25 적용] 또는 [screenView 1.25 적용] 클릭 → 값 셀(부산·서비스 40) 오른쪽 클릭, 다른 값 셀(서울·제조 10)에서 다시 오른쪽 클릭 후 [피벗 메뉴 1] 클릭, 창 높이를 줄여 값 셀이 화면 아래에 오게 한 뒤 오른쪽 클릭&lt;br/&gt;[기대] 메뉴 왼쪽 위 모서리가 커서 위치(1px 이내), 다시 열 때 새 커서 위치, 화면 아래 끝에서는 메뉴가 커서 위쪽에 표시, [피벗 메뉴 1] 클릭 시 리턴 값에 셀 값 출력, 배율 해제 시에도 커서 위치"></w2:textbox>
+
+			<xf:group id="" style="margin-left:150px;">
+				<w2:pivot id="pivotTable1" dataList="dlt_pivot" style="position:relative;width:420px;height:360px;" aggregatorName="Sum" rows="cat1" cols="cat2" vals="val1"
+					valuesAxis="row" renderMode="full" grandTotalName="합계" contextMenuGetter="scwin.getPivotMenu">
+					<w2:fieldInfo>
+						<w2:field id="cat1" name="지역" dataType="text"></w2:field>
+						<w2:field id="cat2" name="업종" dataType="text"></w2:field>
+						<w2:field id="val1" name="값" dataType="number"></w2:field>
+					</w2:fieldInfo>
+				</w2:pivot>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_zoom_onclick" id="btn_zoom" label="body zoom 1.25 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_screen_onclick" id="btn_screen" label="screenView 1.25 적용" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_reset_onclick" id="btn_reset" label="배율 해제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

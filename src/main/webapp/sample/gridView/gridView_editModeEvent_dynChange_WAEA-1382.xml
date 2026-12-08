@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView Column editModeEvent 가 setEditModeEvent(editModeEvent, true)·viewType 전환·setColumnEditModeEvent 후 calendar·spinner·textarea·textImage 등 모든 편집 셀에 반영되어야 함 / WAEA-1382(WAEA-1379 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WAEA_1382_gridView_editModeEvent_dynamicChange.xml 의 A~F 그리드 구성·버튼만 사용(상태 표시 영역 제외) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_bind" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="c_text" name="c_text"/>
+						<w2:column dataType="text" id="c_sel" name="c_sel"/>
+						<w2:column dataType="text" id="c_ccb" name="c_ccb"/>
+						<w2:column dataType="text" id="c_ac" name="c_ac"/>
+						<w2:column dataType="text" id="c_cal" name="c_cal"/>
+						<w2:column dataType="text" id="c_ta" name="c_ta"/>
+						<w2:column dataType="text" id="c_ti" name="c_ti"/>
+						<w2:column dataType="number" id="c_sp" name="c_sp"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c_text><![CDATA[a]]></c_text><c_sel><![CDATA[1]]></c_sel><c_ccb><![CDATA[1]]></c_ccb><c_ac><![CDATA[1]]></c_ac><c_cal><![CDATA[20261008]]></c_cal><c_ta><![CDATA[b]]></c_ta><c_ti><![CDATA[c]]></c_ti><c_sp><![CDATA[1]]></c_sp></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_items" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="label" name="label"/>
+						<w2:column dataType="text" id="value" name="value"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[서울]]></label><value><![CDATA[1]]></value></w2:row>
+						<w2:row><label><![CDATA[부산]]></label><value><![CDATA[2]]></value></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// 편집 모드 진입 시 "그리드:컬럼ID" 한 줄
+scwin.grid_onbeforeedit = function(rowIndex, colIndex) {
+	scwin.setReturnValue(this.id.replace("mf_grd_", "").toUpperCase() + ":" + this.getColumnID(colIndex));
+};
+
+// F 그리드 typeGetter : c_ccb=checkcombobox(셀별 지정 없음), c_cal=calendar(셀별 onsecondclick), c_ac=autoComplete(셀별 "")
+scwin.getTypeF = function(info) {
+	var itemSet = { nodeset: "data:dlt_items", label: "label", value: "value" };
+	if (info.colIndex == 0) {
+		return { id: "f_ccb_" + info.rowIndex, inputType: "checkcombobox", options: {}, itemSet: itemSet };
+	} else if (info.colIndex == 1) {
+		return { id: "f_cal_" + info.rowIndex, inputType: "calendar", options: { editModeEvent: "onsecondclick" } };
+	}
+	return { id: "f_ac_" + info.rowIndex, inputType: "autoComplete", options: { editModeEvent: "" }, itemSet: itemSet };
+};
+
+scwin.btn_a_second_onclick = function(e) { grd_a.setEditModeEvent("onsecondclick", true); };
+scwin.btn_a_grid_onclick = function(e) { grd_a.setEditModeEvent("onsecondclick"); };
+scwin.btn_a_col_onclick = function(e) { grd_a.setColumnEditModeEvent("c_cal", "onclick"); };
+scwin.btn_b_click_onclick = function(e) { grd_b.setEditModeEvent("onclick", true); };
+scwin.setViewTypeC = function(viewType) {
+	["c_sel", "c_cal", "c_sp"].forEach(function(id) {
+		grd_c.setCellOption(0, id, "viewType", viewType);
+	});
+};
+scwin.btn_c_icon_onclick = function(e) { scwin.setViewTypeC("icon"); };
+scwin.btn_c_none_onclick = function(e) { scwin.setViewTypeC(""); };
+scwin.btn_d_click_onclick = function(e) { grd_d.setEditModeEvent("onclick", true); };
+scwin.btn_f_col_onclick = function(e) { grd_f.setColumnEditModeEvent("c_ccb", "onsecondclick"); };
+scwin.btn_f_all_onclick = function(e) { grd_f.setEditModeEvent("onclick", true); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1382] 버튼으로 바꾼 Column editModeEvent 가 calendar·spinner·textarea·textImage 등 모든 편집 셀에 적용되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 그리드 아래 버튼 실행 후 셀을 클릭 1회 / 더블클릭 / 클릭 후 1초 뒤 다시 클릭(편집 종료는 이 제목 클릭) → 편집 모드에 들어간 셀이 리턴 값에 '그리드:컬럼' 으로 출력&lt;br/&gt;[기대] A·B: 바꾼 이벤트로만 진입(true 미지정은 더블클릭 유지, setColumnEditModeEvent 는 calendar 만 클릭 진입) / C: viewType 을 되돌리면 아이콘이 사라지고 더블클릭으로만 진입 / D: 클릭 진입 / E: 더블클릭 진입 / F: 셀별 onsecondclick 셀만 셀별 값 유지"></w2:textbox>
+
+			<w2:textbox id="lbl_a" label="A : gridView editModeEvent=onclick / Column editModeEvent=ondblclick" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_a" style="width:510px;height:90px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="a_h"><w2:row id="a_hr">
+					<w2:column id="a_h1" inputType="text" value="text" width="100"/>
+					<w2:column id="a_h2" inputType="text" value="calendar" width="100"/>
+					<w2:column id="a_h3" inputType="text" value="spinner" width="100"/>
+					<w2:column id="a_h4" inputType="text" value="textarea" width="100"/>
+					<w2:column id="a_h5" inputType="text" value="textImage" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="a_b"><w2:row id="a_br">
+					<w2:column editModeEvent="ondblclick" id="c_text" inputType="text" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_cal" inputType="calendar" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_sp" inputType="spinner" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_ta" inputType="textarea" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_ti" inputType="textImage" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn_a" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_a_second_onclick" id="btn_a_second" label="A: setEditModeEvent(&quot;onsecondclick&quot;, true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_a_grid_onclick" id="btn_a_grid" label="A: setEditModeEvent(&quot;onsecondclick&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_a_col_onclick" id="btn_a_col" label="A: setColumnEditModeEvent(&quot;c_cal&quot;, &quot;onclick&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_b" label="B : gridView editModeEvent=onclick / Column editModeEvent=onsecondclick" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_b" style="width:410px;height:90px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="b_h"><w2:row id="b_hr">
+					<w2:column id="b_h1" inputType="text" value="calendar" width="100"/>
+					<w2:column id="b_h2" inputType="text" value="spinner" width="100"/>
+					<w2:column id="b_h3" inputType="text" value="textarea" width="100"/>
+					<w2:column id="b_h4" inputType="text" value="textImage" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="b_b"><w2:row id="b_br">
+					<w2:column editModeEvent="onsecondclick" id="c_cal" inputType="calendar" width="100"/>
+					<w2:column editModeEvent="onsecondclick" id="c_sp" inputType="spinner" width="100"/>
+					<w2:column editModeEvent="onsecondclick" id="c_ta" inputType="textarea" width="100"/>
+					<w2:column editModeEvent="onsecondclick" id="c_ti" inputType="textImage" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn_b" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_b_click_onclick" id="btn_b_click" label="B: setEditModeEvent(&quot;onclick&quot;, true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_c" label="C : gridView editModeEvent=onclick / Column editModeEvent=ondblclick (viewType 전환)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_c" style="width:310px;height:90px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="c_h"><w2:row id="c_hr">
+					<w2:column id="c_h1" inputType="text" value="select" width="100"/>
+					<w2:column id="c_h2" inputType="text" value="calendar" width="100"/>
+					<w2:column id="c_h3" inputType="text" value="spinner" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="c_b"><w2:row id="c_br">
+					<w2:column editModeEvent="ondblclick" id="c_sel" inputType="select" width="100"><w2:choices><w2:item><w2:label><![CDATA[서울]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item><w2:item><w2:label><![CDATA[부산]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item></w2:choices></w2:column>
+					<w2:column editModeEvent="ondblclick" id="c_cal" inputType="calendar" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_sp" inputType="spinner" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn_c" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_c_icon_onclick" id="btn_c_icon" label="C: viewType &quot;icon&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_c_none_onclick" id="btn_c_none" label="C: viewType &quot;&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_d" label="D : viewType=icon, viewTypeIconImage=true / Column editModeEvent=ondblclick" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_d" style="width:210px;height:90px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="d_h"><w2:row id="d_hr">
+					<w2:column id="d_h1" inputType="text" value="autoComplete" width="100"/>
+					<w2:column id="d_h2" inputType="text" value="calendar" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="d_b"><w2:row id="d_br">
+					<w2:column editModeEvent="ondblclick" id="c_ac" inputType="autoComplete" viewType="icon" viewTypeIconImage="true" width="100"><w2:choices><w2:item><w2:label><![CDATA[서울]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item><w2:item><w2:label><![CDATA[부산]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item></w2:choices></w2:column>
+					<w2:column editModeEvent="ondblclick" id="c_cal" inputType="calendar" viewType="icon" viewTypeIconImage="true" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn_d" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_d_click_onclick" id="btn_d_click" label="D: setEditModeEvent(&quot;onclick&quot;, true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="lbl_e" label="E : gridView editModeEvent=onclick / Column editModeEvent=onDblClick (대소문자 혼합)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_e" style="width:610px;height:90px;margin-bottom:16px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="e_h"><w2:row id="e_hr">
+					<w2:column id="e_h1" inputType="text" value="text" width="100"/>
+					<w2:column id="e_h2" inputType="text" value="select" width="100"/>
+					<w2:column id="e_h3" inputType="text" value="calendar" width="100"/>
+					<w2:column id="e_h4" inputType="text" value="spinner" width="100"/>
+					<w2:column id="e_h5" inputType="text" value="textarea" width="100"/>
+					<w2:column id="e_h6" inputType="text" value="textImage" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="e_b"><w2:row id="e_br">
+					<w2:column editModeEvent="onDblClick" id="c_text" inputType="text" width="100"/>
+					<w2:column editModeEvent="onDblClick" id="c_sel" inputType="select" width="100"><w2:choices><w2:item><w2:label><![CDATA[서울]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item><w2:item><w2:label><![CDATA[부산]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item></w2:choices></w2:column>
+					<w2:column editModeEvent="onDblClick" id="c_cal" inputType="calendar" width="100"/>
+					<w2:column editModeEvent="onDblClick" id="c_sp" inputType="spinner" width="100"/>
+					<w2:column editModeEvent="onDblClick" id="c_ta" inputType="textarea" width="100"/>
+					<w2:column editModeEvent="onDblClick" id="c_ti" inputType="textImage" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_f" label="F : custom typeGetter / Column editModeEvent=ondblclick (checkcombobox: 셀별 지정 없음, calendar: 셀별 onsecondclick, autoComplete: 셀별 &quot;&quot;)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_bind" editModeEvent="onclick" id="grd_f" style="width:310px;height:90px;" ev:onbeforeedit="scwin.grid_onbeforeedit">
+				<w2:header id="f_h"><w2:row id="f_hr">
+					<w2:column id="f_h1" inputType="text" value="custom" width="100"/>
+					<w2:column id="f_h2" inputType="text" value="custom" width="100"/>
+					<w2:column id="f_h3" inputType="text" value="custom" width="100"/>
+				</w2:row></w2:header>
+				<w2:gBody id="f_b"><w2:row id="f_br">
+					<w2:column editModeEvent="ondblclick" id="c_ccb" inputType="custom" typeGetter="scwin.getTypeF" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_cal" inputType="custom" typeGetter="scwin.getTypeF" width="100"/>
+					<w2:column editModeEvent="ondblclick" id="c_ac" inputType="custom" typeGetter="scwin.getTypeF" width="100"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn_f" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_f_col_onclick" id="btn_f_col" label="F: setColumnEditModeEvent(&quot;c_ccb&quot;, &quot;onsecondclick&quot;)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_f_all_onclick" id="btn_f_all" label="F: setEditModeEvent(&quot;onclick&quot;, true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

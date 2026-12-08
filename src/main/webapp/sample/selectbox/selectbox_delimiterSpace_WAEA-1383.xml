@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- displayMode="value delim label" 에서 delimiter=" "(공백 1칸) 지원: selectbox(native 포함)·checkcombobox·gridView select/checkcombobox 컬럼 / 미설정 Tab·" &nbsp;" 기존 동작 / autoComplete 변경 없음 / WAEA-1383 / 확인 11월정기 1694R -->
+<!-- 첨부: page_component3.xml 의 selectbox 아이템(1/111111111111 등)·displayMode 만 사용(delimiter 는 공백 1칸으로 변경), verify_WAEA-1383_ext.xml 의 대조 조건(미설정·&nbsp;·native·checkcombobox·gridView·autoComplete) 참고 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="c1" name="c1" dataType="text"></w2:column>
+						<w2:column id="c2" name="c2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[1]]></c1><c2><![CDATA[1 2]]></c2></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 구분자를 보이게 바꿈: Tab→<TAB>, 공백→_
+scwin.vis = function(s) {
+	return String(s).split("\t").join("<TAB>").split(" ").join("_");
+};
+scwin.btn_getText_onclick = function(e) {
+	scwin.setReturnValue("space=" + scwin.vis(sbx_space.getText()));
+	scwin.setReturnValue("native=" + scwin.vis(sbx_native.getText()));
+	scwin.setReturnValue("unset=" + scwin.vis(sbx_unset.getText()));
+	scwin.setReturnValue("nbsp=" + scwin.vis(sbx_nbsp.getText()));
+	scwin.setReturnValue("ccb=" + scwin.vis(ccb_space.getValue()) + "/" + scwin.vis(ccb_space.getText()));
+	scwin.setReturnValue("acp=" + scwin.vis(acp_space.getText()));
+};
+scwin.btn_cellData_onclick = function(e) {
+	scwin.setReturnValue("select=" + scwin.vis(grd_main.getCellDisplayData(0, "c1")));
+	scwin.setReturnValue("checkcombobox=" + scwin.vis(grd_main.getCellDisplayData(0, "c2")));
+};
+// allOption·chooseOption selectbox 에 setDelimiter(" ") 후 아이템 수·앞 두 아이템 라벨
+scwin.btn_setDelimiter_onclick = function(e) {
+	sbx_all.setDelimiter(" ");
+	scwin.showAll();
+};
+scwin.btn_allInfo_onclick = function(e) {
+	scwin.showAll();
+};
+scwin.showAll = function() {
+	scwin.setReturnValue("all=" + sbx_all.getItemCount() + "/" + scwin.vis(sbx_all.getText()));
+};
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1383] displayMode=value delim label 에서 delimiter 에 공백 1칸 설정 지원&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 콤보에서 아이템 선택 후 getText 클릭, getCellDisplayData 클릭·그리드 셀 편집 목록 확인, -전체-/-선택- 콤보 setDelimiter(' ') 클릭&lt;br/&gt;[기대] 공백 설정 콤보·그리드는 값과 라벨이 공백 1칸으로 구분(1 111111111111), 목록 아이템도 공백 구분, 미설정은 Tab·nbsp 설정은 그 문자열이 getText 에 그대로 포함(기존과 같음), autoComplete 는 변경 없음(Tab)"></w2:textbox>
+			<xf:group id="" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+				<w2:textbox id="" label="공백" style="width:60px;"></w2:textbox>
+				<xf:select1 id="sbx_space" appearance="minimal" style="width:180px;height:21px;" displayMode="value delim label" delimiter=" ">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[111111111111]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[22222222222]]></xf:label><xf:value><![CDATA[b]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="native 공백" style="width:80px;"></w2:textbox>
+				<xf:select1 id="sbx_native" appearance="minimal" renderType="native" style="width:180px;height:21px;" displayMode="value delim label" delimiter=" ">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[111111111111]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[22222222222]]></xf:label><xf:value><![CDATA[b]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="미설정" style="width:60px;"></w2:textbox>
+				<xf:select1 id="sbx_unset" appearance="minimal" style="width:180px;height:21px;" displayMode="value delim label">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[111111111111]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[22222222222]]></xf:label><xf:value><![CDATA[b]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+				<w2:textbox id="" label="&amp;nbsp;" style="width:60px;"></w2:textbox>
+				<xf:select1 id="sbx_nbsp" appearance="minimal" style="width:180px;height:21px;" displayMode="value delim label" delimiter=" &amp;nbsp;">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[111111111111]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[22222222222]]></xf:label><xf:value><![CDATA[b]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<xf:group id="" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:16px;">
+				<w2:textbox id="" label="checkcombobox 공백" style="width:130px;"></w2:textbox>
+				<xf:checkcombobox id="ccb_space" style="width:180px;height:21px;" displayMode="value delim label" delimiter=" ">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[AAA]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[BBB]]></xf:label><xf:value><![CDATA[2]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:checkcombobox>
+				<w2:textbox id="" label="autoComplete 공백" style="width:120px;"></w2:textbox>
+				<w2:autoComplete id="acp_space" style="width:180px;height:21px;" displayMode="value delim label" delimiter=" " search="start">
+					<w2:choices>
+						<w2:item><w2:label><![CDATA[AAA]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item>
+						<w2:item><w2:label><![CDATA[BBB]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item>
+					</w2:choices>
+				</w2:autoComplete>
+				<w2:textbox id="" label="-전체-/-선택- 미설정" style="width:130px;"></w2:textbox>
+				<xf:select1 id="sbx_all" appearance="minimal" style="width:180px;height:21px;" displayMode="value delim label" allOption="true" chooseOption="true">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[AAA]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[BBB]]></xf:label><xf:value><![CDATA[2]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<w2:gridView id="grd_main" dataList="data:dlt_grid" scrollByColumn="false" style="width:500px;height:80px;margin-top:16px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1">
+						<w2:column id="h_c1" width="220" inputType="text" value="select 공백"></w2:column>
+						<w2:column id="h_c2" width="260" inputType="text" value="checkcombobox 공백"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="c1" width="220" inputType="select" displayMode="value delim label" delimiter=" ">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[111111111111]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[22222222222]]></w2:label><w2:value><![CDATA[b]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="c2" width="260" inputType="checkcombobox" displayMode="value delim label" delimiter=" ">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[AAA]]></w2:label><w2:value><![CDATA[1]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[BBB]]></w2:label><w2:value><![CDATA[2]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_getText" label="getText" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getText_onclick"></w2:button>
+				<w2:button id="btn_cellData" label="getCellDisplayData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_cellData_onclick"></w2:button>
+				<w2:button id="btn_allInfo" label="-전체-/-선택- getItemCount·getText" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_allInfo_onclick"></w2:button>
+				<w2:button id="btn_setDelimiter" label="-전체-/-선택- setDelimiter(' ')" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_setDelimiter_onclick"></w2:button>
+			</xf:group>
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

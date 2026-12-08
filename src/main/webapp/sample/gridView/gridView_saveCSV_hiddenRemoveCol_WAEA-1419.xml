@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView saveCSV hidden 미지정(숨김 Column 제외) 시 removeColumns 가 원래 Column index 로 적용되어야 함 / WAEA-1419 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1394_followup_removeColumns_candidates.xml 의 후보1(6열·3번째 숨김·removeColumns "4") 구성만 사용, 댓글의 숨김 Column 없는 그리드·병합 헤더+footer 대조 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="c1" name="c1"/>
+						<w2:column dataType="text" id="c2" name="c2"/>
+						<w2:column dataType="text" id="c3" name="c3"/>
+						<w2:column dataType="text" id="c4" name="c4"/>
+						<w2:column dataType="text" id="c5" name="c5"/>
+						<w2:column dataType="text" id="c6" name="c6"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><c1><![CDATA[v1]]></c1><c2><![CDATA[v2]]></c2><c3><![CDATA[v3]]></c3><c4><![CDATA[v4]]></c4><c5><![CDATA[v5]]></c5><c6><![CDATA[v6]]></c6></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// saveCSV 호출 후 파일명 출력
+scwin.save = function (grid, fileName, options) {
+    options.fileName = fileName;
+    grid.saveCSV(options);
+    scwin.setReturnValue("saveCSV " + fileName);
+};
+
+scwin.btn_hidden_rc4_onclick = function (e) {
+    scwin.save(grd_hidden, "hidden_rc4.csv", { removeColumns: "4" });
+};
+
+scwin.btn_hiddenTrue_rc4_onclick = function (e) {
+    scwin.save(grd_hidden, "hiddenTrue_rc4.csv", { removeColumns: "4", hidden: "true" });
+};
+
+scwin.btn_hidden_rc2_onclick = function (e) {
+    scwin.save(grd_hidden, "hidden_rc2.csv", { removeColumns: "2" });
+};
+
+scwin.btn_hidden_none_onclick = function (e) {
+    scwin.save(grd_hidden, "hidden_none.csv", {});
+};
+
+scwin.btn_noHidden_rc4_onclick = function (e) {
+    scwin.save(grd_noHidden, "noHidden_rc4.csv", { removeColumns: "4" });
+};
+
+scwin.btn_noHidden_none_onclick = function (e) {
+    scwin.save(grd_noHidden, "noHidden_none.csv", {});
+};
+
+scwin.btn_merge_onclick = function (e) {
+    scwin.save(grd_merge, "merge.csv", { useFooter: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1419] 숨김 Column 이 있는 그리드의 CSV 다운로드에서 제외 Column(removeColumns) 이 원래 Column 위치로 적용&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 CSV 버튼 클릭 후 다운로드 파일의 헤더·값 확인&lt;br/&gt;[기대] H3 숨김 + 제외 &quot;4&quot; → H1;H2;H4;H6 (H5 제외), 숨김 포함(hidden:true) → H1;H2;H3;H4;H6, 숨김 Column 없는 그리드는 기존과 동일, 병합 헤더 값이 본문·합계 행에 끼어들지 않음"></w2:textbox>
+
+			<w2:textbox id="" label="① H3 숨김 그리드" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_hidden" dataList="data:dlt_data" defaultCellHeight="20" scrollByColumn="false" style="width:500px;height:70px;">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h1" inputType="text" value="H1" width="70" displayMode="label"></w2:column>
+						<w2:column id="h2" inputType="text" value="H2" width="70" displayMode="label"></w2:column>
+						<w2:column id="h3" inputType="text" value="H3" width="70" displayMode="label" hidden="true"></w2:column>
+						<w2:column id="h4" inputType="text" value="H4" width="70" displayMode="label"></w2:column>
+						<w2:column id="h5" inputType="text" value="H5" width="70" displayMode="label"></w2:column>
+						<w2:column id="h6" inputType="text" value="H6" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="c1" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c6" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_hidden_rc4_onclick" id="btn_hidden_rc4" label="CSV 제외 &quot;4&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hiddenTrue_rc4_onclick" id="btn_hiddenTrue_rc4" label="CSV 숨김 포함 + 제외 &quot;4&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hidden_rc2_onclick" id="btn_hidden_rc2" label="CSV 제외 &quot;2&quot;(숨김 Column)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hidden_none_onclick" id="btn_hidden_none" label="CSV 제외 없음" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="" label="② 숨김 Column 없는 그리드" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_noHidden" dataList="data:dlt_data" defaultCellHeight="20" scrollByColumn="false" style="width:500px;height:70px;">
+				<w2:header id="header2" style="">
+					<w2:row id="row3" style="">
+						<w2:column id="n1" inputType="text" value="H1" width="70" displayMode="label"></w2:column>
+						<w2:column id="n2" inputType="text" value="H2" width="70" displayMode="label"></w2:column>
+						<w2:column id="n3" inputType="text" value="H3" width="70" displayMode="label"></w2:column>
+						<w2:column id="n4" inputType="text" value="H4" width="70" displayMode="label"></w2:column>
+						<w2:column id="n5" inputType="text" value="H5" width="70" displayMode="label"></w2:column>
+						<w2:column id="n6" inputType="text" value="H6" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody2" style="">
+					<w2:row id="row4" style="">
+						<w2:column id="c1" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c6" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;margin-bottom:16px;">
+				<w2:button ev:onclick="scwin.btn_noHidden_rc4_onclick" id="btn_noHidden_rc4" label="CSV 제외 &quot;4&quot;" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_noHidden_none_onclick" id="btn_noHidden_none" label="CSV 제외 없음" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<w2:textbox id="" label="③ 병합 헤더 + 첫 Column 숨김 + 합계 행 그리드" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView id="grd_merge" dataList="data:dlt_data" defaultCellHeight="20" scrollByColumn="false" style="width:500px;height:130px;">
+				<w2:header id="header3" style="">
+					<w2:row id="row5" style="">
+						<w2:column id="m1" inputType="text" value="M1" width="70" displayMode="label" rowSpan="2" hidden="true"></w2:column>
+						<w2:column id="m2" inputType="text" value="M2" width="70" displayMode="label" rowSpan="2"></w2:column>
+						<w2:column id="mg" inputType="text" value="MG" width="140" displayMode="label" colSpan="2"></w2:column>
+						<w2:column id="m5" inputType="text" value="M5" width="70" displayMode="label" rowSpan="2"></w2:column>
+						<w2:column id="m6" inputType="text" value="M6" width="70" displayMode="label" rowSpan="2"></w2:column>
+					</w2:row>
+					<w2:row id="row6" style="">
+						<w2:column id="m3" inputType="text" value="M3" width="70" displayMode="label"></w2:column>
+						<w2:column id="m4" inputType="text" value="M4" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody3" style="">
+					<w2:row id="row7" style="">
+						<w2:column id="c1" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c2" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c3" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c4" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c5" inputType="text" width="70" displayMode="label"></w2:column>
+						<w2:column id="c6" inputType="text" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:gBody>
+				<w2:footer id="footer3" style="">
+					<w2:row id="row8" style="">
+						<w2:column id="f1" inputType="text" value="F1" width="70" displayMode="label"></w2:column>
+						<w2:column id="f2" inputType="text" value="F2" width="70" displayMode="label"></w2:column>
+						<w2:column id="f3" inputType="text" value="F3" width="70" displayMode="label"></w2:column>
+						<w2:column id="f4" inputType="text" value="F4" width="70" displayMode="label"></w2:column>
+						<w2:column id="f5" inputType="text" value="F5" width="70" displayMode="label"></w2:column>
+						<w2:column id="f6" inputType="text" value="F6" width="70" displayMode="label"></w2:column>
+					</w2:row>
+				</w2:footer>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_merge_onclick" id="btn_merge" label="CSV 합계 행 포함" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

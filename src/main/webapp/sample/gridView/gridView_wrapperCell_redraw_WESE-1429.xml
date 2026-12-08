@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView wrapperCell="true" 셀 화면값이 텍스트로 바뀐 뒤 redrawColumn/refreshColumn/refreshRow·tooltipDisplay hover 후 재그리기 시 DataList 값·wrapper 구조 복원 / WESE-1429(WESE-1294 후속) / 확인 10월정기 1672R -->
+<!-- 첨부: WESE_1429_QA_gridView_wrapperCell_redrawColumn.xml 의 데이터·화면값 텍스트 변경 방식만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="name" name="품목"/>
+						<w2:column dataType="text" id="chk" name="선택"/>
+						<w2:column dataType="text" id="btn" name="버튼"/>
+						<w2:column dataType="text" id="region" name="지역"/>
+						<w2:column dataType="number" id="qty" name="수량"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><name><![CDATA[노트북]]></name><chk><![CDATA[1]]></chk><btn><![CDATA[상세]]></btn><region><![CDATA[서울]]></region><qty><![CDATA[3]]></qty></w2:row>
+						<w2:row><name><![CDATA[모니터]]></name><chk><![CDATA[0]]></chk><btn><![CDATA[보기]]></btn><region><![CDATA[부산]]></region><qty><![CDATA[5]]></qty></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.cols = ["name", "chk", "btn", "region", "qty", "total"];
+
+// 셀 표시 요약: 첫 자식이 wrapper 요소면 W, 아니면 X + 표시값(checkbox 는 체크 여부)
+scwin.cellInfo = function(td) {
+	var f = td.firstChild;
+	var w = f && f.nodeType === 1 && (" " + f.className + " ").indexOf(" w2grid_wrapperCell ") > -1 ? "W" : "X";
+	var cb = td.querySelector("input[type=checkbox]");
+	var v = cb ? (cb.checked ? "체크" : "해제") : (td.textContent || "").replace(/\s+/g, " ").trim();
+	return w + ":" + v;
+};
+
+scwin.gridInfo = function(grid, label) {
+	var trs = grid.render.querySelectorAll("tr.grid_body_row");
+	for (var r = 0; r < dlt_data.getRowCount(); r++) {
+		var res = [];
+		var tds = trs[r].querySelectorAll("td");
+		for (var c = 0; c < tds.length; c++) {
+			res.push(scwin.cellInfo(tds[c]));
+		}
+		scwin.setReturnValue(label + " " + r + "행 " + res.join(" | "));
+	}
+};
+
+scwin.btn_check_onclick = function(e) {
+	scwin.gridInfo(grd_wrap, "G1");
+	scwin.gridInfo(grd_tip, "G2");
+};
+
+// 재현 조건: DataList 는 그대로 두고 데이터 행 셀 화면값만 텍스트로 바꿔 wrapper 요소를 없앤다
+scwin.btn_toText_onclick = function(e) {
+	var grids = [grd_wrap, grd_tip];
+	for (var g = 0; g < grids.length; g++) {
+		var trs = grids[g].render.querySelectorAll("tr.grid_body_row");
+		for (var r = 0; r < dlt_data.getRowCount(); r++) {
+			var tds = trs[r].querySelectorAll("td");
+			for (var c = 0; c < tds.length; c++) {
+				tds[c].textContent = "임시";
+			}
+		}
+	}
+};
+
+scwin.btn_redrawColumn_onclick = function(e) {
+	for (var i = 0; i < scwin.cols.length; i++) {
+		grd_wrap.redrawColumn(scwin.cols[i]);
+	}
+	grd_tip.redrawColumn("name");
+	grd_tip.redrawColumn("qty");
+};
+
+scwin.btn_refreshColumn_onclick = function(e) {
+	for (var i = 0; i < scwin.cols.length; i++) {
+		grd_wrap.refreshColumn(scwin.cols[i]);
+	}
+	grd_tip.refreshColumn("name");
+	grd_tip.refreshColumn("qty");
+};
+
+scwin.btn_refreshRow_onclick = function(e) {
+	for (var r = 0; r < dlt_data.getRowCount(); r++) {
+		grd_wrap.refreshRow(r);
+		grd_tip.refreshRow(r);
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1429] wrapperCell 그리드에서 셀 화면값이 텍스트로 바뀐 뒤 redrawColumn / refreshColumn / refreshRow 실행 시 DataList 값으로 다시 표시되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [화면값 텍스트로 변경] → [redrawColumn]·[refreshColumn]·[refreshRow] 중 하나 → [셀 표시값 확인] (G2 는 텍스트 변경 후 셀에 마우스를 올린 뒤 재그리기)&lt;br/&gt;[기대] G1·G2 모든 셀 W(wrapper 있음) + 원래 값(노트북·체크·상세·서울·3·3,000 / 모니터·해제·보기·부산·5·5,000), 개발자 콘솔 오류 없음"></w2:textbox>
+
+			<xf:group id="grp_grids" style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;">
+				<xf:group id="grp_1">
+					<w2:textbox id="lbl_1" label="G1 wrapperCell=true (text·checkbox·button·textImage·expression)" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_data" id="grd_wrap" wrapperCell="true" style="width:600px;height:150px;">
+						<w2:header id="h1"><w2:row id="h1r">
+							<w2:column id="h1c1" inputType="text" value="품목" width="100"/>
+							<w2:column id="h1c2" inputType="text" value="선택" width="60"/>
+							<w2:column id="h1c3" inputType="text" value="버튼" width="80"/>
+							<w2:column id="h1c4" inputType="text" value="지역" width="120"/>
+							<w2:column id="h1c5" inputType="text" value="수량" width="60"/>
+							<w2:column id="h1c6" inputType="text" value="합계" width="100"/>
+						</w2:row></w2:header>
+						<w2:gBody id="b1"><w2:row id="b1r">
+							<w2:column id="name" inputType="text" width="100"/>
+							<w2:column id="chk" inputType="checkbox" width="60"/>
+							<w2:column id="btn" inputType="button" width="80"/>
+							<w2:column id="region" imageSrc="/img/btn_all_search.png" inputType="textImage" width="120"/>
+							<w2:column dataType="number" id="qty" inputType="text" width="60"/>
+							<w2:column dataType="number" displayFormat="#,###" expression="Number(display('qty'))*1000" id="total" inputType="expression" width="100"/>
+						</w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="grp_2">
+					<w2:textbox id="lbl_2" label="G2 wrapperCell=true + tooltipDisplay=true" style="font-size:12px;"></w2:textbox>
+					<w2:gridView dataList="data:dlt_data" id="grd_tip" tooltipDisplay="true" wrapperCell="true" style="width:260px;height:150px;">
+						<w2:header id="h2"><w2:row id="h2r">
+							<w2:column id="h2c1" inputType="text" value="품목" width="110"/>
+							<w2:column id="h2c2" inputType="text" value="수량" width="110"/>
+						</w2:row></w2:header>
+						<w2:gBody id="b2"><w2:row id="b2r">
+							<w2:column id="name" inputType="text" width="110"/>
+							<w2:column dataType="number" id="qty" inputType="text" width="110"/>
+						</w2:row></w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_toText_onclick" id="btn_toText" label="화면값 텍스트로 변경" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_redrawColumn_onclick" id="btn_redrawColumn" label="redrawColumn" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_refreshColumn_onclick" id="btn_refreshColumn" label="refreshColumn" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_refreshRow_onclick" id="btn_refreshRow" label="refreshRow" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="셀 표시값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

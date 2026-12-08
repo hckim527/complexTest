@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload excelExpression 의 한글 컬럼 ID('단가'*'수량')가 셀 주소로 변환되어 수식으로 기록되어야 함 / WAEA-1332 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA-1332_sample.zip(main.xml) 의 한글/영문 대조 그리드 구성 사용, 댓글의 '#컬럼ID'·'Sheet1'!A1 시트 참조 케이스 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_ko" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="상품명" name="상품명"/>
+						<w2:column dataType="number" id="단가" name="단가"/>
+						<w2:column dataType="number" id="수량" name="수량"/>
+						<w2:column dataType="number" id="금액" name="금액"/>
+						<w2:column dataType="number" id="고정금액" name="고정금액"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><상품명><![CDATA[노트북]]></상품명><단가><![CDATA[1500]]></단가><수량><![CDATA[2]]></수량><금액><![CDATA[0]]></금액><고정금액><![CDATA[0]]></고정금액></w2:row>
+						<w2:row><상품명><![CDATA[마우스]]></상품명><단가><![CDATA[30]]></단가><수량><![CDATA[5]]></수량><금액><![CDATA[0]]></금액><고정금액><![CDATA[0]]></고정금액></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_en" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="product" name="product"/>
+						<w2:column dataType="number" id="price" name="price"/>
+						<w2:column dataType="number" id="qty" name="qty"/>
+						<w2:column dataType="number" id="amount" name="amount"/>
+						<w2:column dataType="number" id="fixAmount" name="fixAmount"/>
+						<w2:column dataType="number" id="sheetRef" name="sheetRef"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><product><![CDATA[노트북]]></product><price><![CDATA[1500]]></price><qty><![CDATA[2]]></qty><amount><![CDATA[0]]></amount><fixAmount><![CDATA[0]]></fixAmount><sheetRef><![CDATA[0]]></sheetRef></w2:row>
+						<w2:row><product><![CDATA[마우스]]></product><price><![CDATA[30]]></price><qty><![CDATA[5]]></qty><amount><![CDATA[0]]></amount><fixAmount><![CDATA[0]]></fixAmount><sheetRef><![CDATA[0]]></sheetRef></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+};
+
+// grid 를 xlsx 로 다운로드
+scwin.download = function(grid, fileName) {
+	scwin.setReturnValue("다운로드 " + fileName);
+	grid.advancedExcelDownload({ fileName: fileName, extension: "xlsx", showProcess: "false" });
+};
+
+scwin.btn_ko_onclick = function(e) {
+	scwin.download(grd_ko, "waea1332_ko");
+};
+
+scwin.btn_en_onclick = function(e) {
+	scwin.download(grd_en, "waea1332_en");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1332] 엑셀 다운로드 시 excelExpression 의 한글 컬럼 ID 가 셀 주소로 바뀌어 수식으로 기록되어야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [엑셀 다운로드(한글)]·[엑셀 다운로드(영문 대조)] 를 눌러 받은 파일의 금액·고정금액·sheetRef 열 수식 확인&lt;br/&gt;[기대] '단가'*'수량' → B2*C2 (영문 'price'*'qty' 와 같은 형태), '#단가'*'수량' 도 영문 '#price'*'qty' 와 같은 셀 주소로 변환, 'Sheet1'!A1*'price' → 시트 이름 유지('Sheet1'!A1*B2)"></w2:textbox>
+
+			<w2:textbox id="lbl_ko" label="한글 컬럼 ID: 금액 = '단가'*'수량', 고정금액 = '#단가'*'수량'" style="font-size:12px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_ko" id="grd_ko" style="width:520px;height:90px;">
+				<w2:header id="header_ko" style="">
+					<w2:row id="hrow_ko" style="">
+						<w2:column id="h_name" inputType="text" style="" value="상품명" width="100"></w2:column>
+						<w2:column id="h_price" inputType="text" style="" value="단가" width="80"></w2:column>
+						<w2:column id="h_qty" inputType="text" style="" value="수량" width="80"></w2:column>
+						<w2:column id="h_amount" inputType="text" style="" value="금액" width="100"></w2:column>
+						<w2:column id="h_fix" inputType="text" style="" value="고정금액" width="100"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody_ko" style="">
+					<w2:row id="brow_ko" style="">
+						<w2:column id="상품명" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" id="단가" inputType="text" style="" width="80"></w2:column>
+						<w2:column dataType="number" id="수량" inputType="text" style="" width="80"></w2:column>
+						<w2:column dataType="number" excelExpression="'단가'*'수량'" id="금액" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" excelExpression="'#단가'*'수량'" id="고정금액" inputType="text" style="" width="100"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<w2:textbox id="lbl_en" label="영문 대조: amount = 'price'*'qty', fixAmount = '#price'*'qty', sheetRef = 'Sheet1'!A1*'price'" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:gridView checkAllType="false" dataList="data:dlt_en" id="grd_en" style="width:620px;height:90px;">
+				<w2:header id="header_en" style="">
+					<w2:row id="hrow_en" style="">
+						<w2:column id="h2_product" inputType="text" style="" value="product" width="100"></w2:column>
+						<w2:column id="h2_price" inputType="text" style="" value="price" width="80"></w2:column>
+						<w2:column id="h2_qty" inputType="text" style="" value="qty" width="80"></w2:column>
+						<w2:column id="h2_amount" inputType="text" style="" value="amount" width="100"></w2:column>
+						<w2:column id="h2_fix" inputType="text" style="" value="fixAmount" width="100"></w2:column>
+						<w2:column id="h2_sheet" inputType="text" style="" value="sheetRef" width="100"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody_en" style="">
+					<w2:row id="brow_en" style="">
+						<w2:column id="product" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" id="price" inputType="text" style="" width="80"></w2:column>
+						<w2:column dataType="number" id="qty" inputType="text" style="" width="80"></w2:column>
+						<w2:column dataType="number" excelExpression="'price'*'qty'" id="amount" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" excelExpression="'#price'*'qty'" id="fixAmount" inputType="text" style="" width="100"></w2:column>
+						<w2:column dataType="number" excelExpression="'Sheet1'!A1*'price'" id="sheetRef" inputType="text" style="" width="100"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_ko_onclick" id="btn_ko" label="엑셀 다운로드(한글)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_en_onclick" id="btn_en" label="엑셀 다운로드(영문 대조)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

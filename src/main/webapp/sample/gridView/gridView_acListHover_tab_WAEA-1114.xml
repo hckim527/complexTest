@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView select·autoComplete 컬럼 편집 중 목록 항목에 마우스를 올린 채 Tab 을 누르면 목록에 없는 값(valueNotInList=keepValue)이 선택되지 않고 유지 / WAEA-1114 / 확인 9월정기 1663R -->
+<!-- 첨부 selet_autoComplete_focus_20260810.xml 의 컬럼 구성(listModeOnFocus=hide·selectByUpDownKey·valueNotInList=keepValue·emptyItem)을 바탕으로 목록에 없는 값(aa) 행과 목록 값(가) 대조 행·셀 값 확인 버튼 추가 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="select" dataType="text"/>
+						<w2:column id="col2" name="autoComplete" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col1>aa</col1><col2>aa</col2></w2:row>
+						<w2:row><col1>1</col1><col2>1</col2></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_code" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="value" name="value" dataType="text"/>
+						<w2:column id="label" name="label" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><value>1</value><label>가</label></w2:row>
+						<w2:row><value>2</value><label>나</label></w2:row>
+						<w2:row><value>3</value><label>다</label></w2:row>
+						<w2:row><value>4</value><label>라</label></w2:row>
+						<w2:row><value>5</value><label>마</label></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 행별 셀 값 출력: <행> select=<값> autoComplete=<값>
+scwin.btn_check_onclick = function(e) {
+	for (var r = 0; r < dlt_data.getRowCount(); r++) {
+		scwin.setReturnValue(r + " select=" + dlt_data.getCellData(r, "col1") + " autoComplete=" + dlt_data.getCellData(r, "col2"));
+	}
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1114] gridView select·autoComplete 셀(목록에 없는 값 유지) 목록 항목에 마우스를 올려 둔 채 Tab 을 누르면 그 항목이 선택되지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 0행(aa) select·autoComplete 셀을 더블클릭 후 다시 클릭해 목록을 열고 '다' 항목에 마우스를 올린 채 Tab, 1행(가)도 같은 조작(대조) 후 [셀 값 확인] 클릭&lt;br/&gt;[기대] 0행은 aa 그대로(0 select=aa autoComplete=aa), 목록 값이 선택돼 있던 1행은 '다' 로 바뀜(1 select=3 autoComplete=3)"></w2:textbox>
+
+			<w2:gridView id="grd1" dataList="data:dlt_data" style="width:300px;height:130px;" checkAllType="false">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hcol1" inputType="text" value="select" width="120"/>
+						<w2:column id="hcol2" inputType="text" value="autoComplete" width="120"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="col1" inputType="select" width="120" listModeOnFocus="hide" selectByUpDownKey="true" valueNotInList="keepValue" emptyItem="true" emptyValue="">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_code">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="col2" inputType="autoComplete" width="120" listModeOnFocus="hide" selectByUpDownKey="true" valueNotInList="keepValue" emptyItem="true" emptyValue="">
+							<w2:choices>
+								<w2:itemset nodeset="data:dlt_code">
+									<w2:label ref="label"/>
+									<w2:value ref="value"/>
+								</w2:itemset>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="셀 값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

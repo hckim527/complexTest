@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1404(11월정기 1694R): fixedNameLayerNoMove="true" 에서 탭을 왼쪽으로 drag 하면 처음 움직인 방향과 관계없이 놓은 자리로 이동, 원래 자리로 돌아와 놓으면 순서 유지 -->
+	<!-- 첨부: WAEA_1404_QA_fixedNameLayerNoMove_leftDrag.xml 의 windowContainer 설정만 사용, 창 6개(windowMaxNum 10)는 댓글 QA 확인 방법 기준 -->
+	<head meta_screenName="windowContainer fixedNameLayerNoMove 탭 왼쪽 drag (WAEA-1404)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+		</xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function() {
+    for (var i = 1; i <= 6; i++) {
+        wc_tab.createWindow({
+            title: "W" + i,
+            windowTitle: "W" + i,
+            windowId: "win" + i,
+            src: "/sample/common_link/windowContainer_noMoveLeftDrag_WAEA-1404_sub.xml",
+            frameMode: "wframe"
+        });
+    }
+};
+
+// 탭 표시 순서, 예: W1,W2,W3,W4,W5,W6
+scwin.getTabOrder = function() {
+    var bar = document.getElementById(wc_tab.id + "_name");
+    var list = [];
+    for (var i = 0; i < bar.children.length; i++) {
+        var node = bar.children[i];
+        var a = node.hasAttribute("data-windowtitle") ? node : node.querySelector("[data-windowtitle]");
+        if (a) {
+            list.push(a.getAttribute("data-windowtitle"));
+        }
+    }
+    return list.join(",");
+};
+
+scwin.wc_tab_onafternamelayermove = function(info) {
+    scwin.setReturnValue("onafternamelayermove: " + info.startWindowID + " " + info.startIndex + "->" + info.endIndex);
+};
+
+scwin.btn_order_onclick = function(e) {
+    scwin.setReturnValue("order: " + scwin.getTabOrder());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1404] fixedNameLayerNoMove=&quot;true&quot; 에서 탭을 왼쪽으로 drag 하면 처음 움직인 방향과 관계없이 놓은 자리로 이동&lt;/b&gt;&lt;br/&gt;[확인 방법] W4 탭을 누른 채 오른쪽으로 조금 움직였다가 W2 탭 위에서 놓기(여러 번 반복) / 처음부터 왼쪽으로 끌어 놓기 / 이웃 탭 위를 지났다가 원래 자리로 돌아와 놓기 → [탭 순서 출력]&lt;br/&gt;[기대] 매번 놓은 탭 자리로 이동(W4 → W2 위: W1,W4,W2,W3,W5,W6), 원래 자리로 돌아와 놓으면 순서 그대로"></w2:textbox>
+
+			<w2:textbox id="" label="nameLayerMove=&quot;true&quot; + fixedNameLayerNoMove=&quot;true&quot; + windowMaxNum=&quot;10&quot; (창 6개)" style="font-size:14px;font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:windowContainer id="wc_tab" windowMaxNum="10" nameLayerMove="true" fixedNameLayerNoMove="true" ev:onafternamelayermove="scwin.wc_tab_onafternamelayermove" style="position:relative;width:1000px;height:90px;border:1px solid #0000FF;margin-bottom:12px;">
+				<w2:windowToolbar>
+					<w2:nameLayer></w2:nameLayer>
+					<w2:controlIconLayer>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+						<w2:controlIcon></w2:controlIcon>
+					</w2:controlIconLayer>
+					<w2:selectedNameLayer></w2:selectedNameLayer>
+				</w2:windowToolbar>
+			</w2:windowContainer>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_order_onclick" id="btn_order" label="탭 순서 출력" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

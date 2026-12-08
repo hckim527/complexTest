@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView embeddedInput(또는 senseReader 자동 embedded) + maskFormat reverse·displayFormat·maskFormatModelNumber 숫자 Column 의 그려지지 않은 행 getCellDisplayData·getAllDisplayData·advancedExcelDownload 값이 그려진 행·일반 Column 과 같아야 함 / WAEA-1513 / 확인 11월정기 1694R -->
+<!-- 첨부: WAEA_1513_gridView_text_embeddedInput_maskFormatModelNumber_unrendered.xml 의 grd_e(number·bigDecimal)·grd_s(senseReader) 컬럼 구성과 60행 데이터만 사용(text mask 열 제외) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_e" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="name" name="name"/>
+						<w2:column dataType="number" id="nNum" name="nNum"/>
+						<w2:column dataType="number" id="nNumEmb" name="nNumEmb"/>
+						<w2:column dataType="bigDecimal" id="bNum" name="bNum"/>
+						<w2:column dataType="bigDecimal" id="bNumEmb" name="bNumEmb"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_s" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="name" name="name"/>
+						<w2:column dataType="number" id="sNum" name="sNum"/>
+						<w2:column dataType="number" id="sNumOff" name="sNumOff"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.CHECK_ROWS = [0, 50];
+
+// 60행 설정(화면에는 앞의 몇 행만 그려짐)
+scwin.onpageload = function() {
+	let rowsE = [];
+	let rowsS = [];
+	for (let i = 0; i < 60; i++) {
+		rowsE.push({ name: "r" + i, nNum: "1234.5", nNumEmb: "1234.5", bNum: "1234.5", bNumEmb: "1234.5" });
+		rowsS.push({ name: "r" + i, sNum: "1234.5", sNumOff: "1234.5" });
+	}
+	dlt_e.setJSON(rowsE);
+	dlt_s.setJSON(rowsS);
+};
+
+// 0행(그려진 행)·50행(그려지지 않은 행) getCellDisplayData, getAllDisplayData 에서 일반 Column 과 다른 값 개수
+scwin.btn_get_onclick = function(e) {
+	let targets = [
+		{ grid: grd_e, cols: ["nNum", "nNumEmb", "bNum", "bNumEmb"] },
+		{ grid: grd_s, cols: ["sNum", "sNumOff"] }
+	];
+	for (let t = 0; t < targets.length; t++) {
+		let grid = targets[t].grid;
+		for (let r = 0; r < scwin.CHECK_ROWS.length; r++) {
+			let row = scwin.CHECK_ROWS[r];
+			let parts = [];
+			for (let c = 0; c < targets[t].cols.length; c++) {
+				let col = targets[t].cols[c];
+				parts.push(col + "=" + grid.getCellDisplayData(row, col));
+			}
+			scwin.setReturnValue(grid.getID() + " " + (row === 0 ? "첫 번째" : (row + 1) + "번째") + " 행(index " + row + ") : " + parts.join(", "));
+		}
+	}
+	// getAllDisplayData 는 1차원 배열(Row 마다 name·nNum·nNumEmb·bNum·bNumEmb 5개)
+	let all = grd_e.getAllDisplayData();
+	let rowCnt = all.length / 5;
+	let diff = 0;
+	for (let i = 0; i < rowCnt; i++) {
+		let rowData = all.slice(i * 5, i * 5 + 5);
+		if (rowData[2] !== rowData[1] || rowData[4] !== rowData[3]) {
+			diff++;
+		}
+	}
+	scwin.setReturnValue("grd_e getAllDisplayData " + rowCnt + "행, 값이 다른 행 " + diff + "개, 51번째 행(index 50) : " + all.slice(250, 255).join("|"));
+};
+
+scwin.btn_excel_onclick = function(e) {
+	grd_e.advancedExcelDownload({ fileName: "WAEA_1513.xlsx", showProcess: false });
+	scwin.setReturnValue("advancedExcelDownload 호출 완료");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1513] embeddedInput 숫자 Column(마스크 #,###.#0)의 화면에 그려지지 않은 행 표시값이 그려진 행·일반 Column 과 같아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] [getCellDisplayData] 클릭 → 첫 번째 행(그려진 행)·51번째 행(index 50, 그려지지 않은 행) 값 비교, [엑셀 다운로드] 클릭 → 파일의 r0·r50 행 비교&lt;br/&gt;[기대] 오류 없이 모든 값 '1,234.50'(123.45 아님), 값이 다른 행 0개, 엑셀이 내려받아지고 embedded 열 값이 일반 열과 같음"></w2:textbox>
+			<w2:textbox id="lbl_e" label="grd_e : number·bigDecimal 일반 / number embedded·bigDecimal embedded (embeddedInput=true)" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_e" id="grd_e" style="width:700px;height:130px;margin-bottom:12px;">
+				<w2:header id="hd_e" style="">
+					<w2:row id="hr_e" style="">
+						<w2:column id="h_e_name" inputType="text" value="name" width="80"></w2:column>
+						<w2:column id="h_e_nNum" inputType="text" value="number" width="140"></w2:column>
+						<w2:column id="h_e_nNumEmb" inputType="text" value="number embedded" width="140"></w2:column>
+						<w2:column id="h_e_bNum" inputType="text" value="bigDecimal" width="140"></w2:column>
+						<w2:column id="h_e_bNumEmb" inputType="text" value="bigDecimal embedded" width="160"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gb_e" style="">
+					<w2:row id="br_e" style="">
+						<w2:column id="name" inputType="text" dataType="text" width="80"></w2:column>
+						<w2:column id="nNum" inputType="text" dataType="number" width="140" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right"></w2:column>
+						<w2:column id="nNumEmb" inputType="text" dataType="number" width="140" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right" embeddedInput="true"></w2:column>
+						<w2:column id="bNum" inputType="text" dataType="bigDecimal" width="140" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right"></w2:column>
+						<w2:column id="bNumEmb" inputType="text" dataType="bigDecimal" width="160" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right" embeddedInput="true"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<w2:textbox id="lbl_s" label="grd_s : senseReader=&quot;true&quot; — sNum 은 embeddedInput 미지정(자동 embedded), sNumOff 는 embeddedInput=&quot;false&quot;" style="font-weight:bold;margin-bottom:4px;"></w2:textbox>
+			<w2:gridView dataList="data:dlt_s" id="grd_s" senseReader="true" style="width:500px;height:130px;margin-bottom:12px;">
+				<w2:header id="hd_s" style="">
+					<w2:row id="hr_s" style="">
+						<w2:column id="h_s_name" inputType="text" value="name" width="80"></w2:column>
+						<w2:column id="h_s_sNum" inputType="text" value="number (auto embedded)" width="180"></w2:column>
+						<w2:column id="h_s_sNumOff" inputType="text" value="number embeddedInput=false" width="180"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gb_s" style="">
+					<w2:row id="br_s" style="">
+						<w2:column id="name" inputType="text" dataType="text" width="80"></w2:column>
+						<w2:column id="sNum" inputType="text" dataType="number" width="180" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right"></w2:column>
+						<w2:column id="sNumOff" inputType="text" dataType="number" width="180" maskFormat="reverse" displayFormat="#,###.#0" maskFormatModelNumber="true" maskFormatModelExcludeChar="," allowChar="0-9." textAlign="right" embeddedInput="false"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="grp_btn" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_get_onclick" id="btn_get" label="getCellDisplayData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_excel_onclick" id="btn_excel" label="엑셀 다운로드" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea id="tbx_return" style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

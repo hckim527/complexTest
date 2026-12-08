@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView select·autoComplete·checkcombobox 셀 값이 목록에 없거나 빈 라벨이면 getCellDisplayData 가 빈 문자열을 반환하고, copyOption=display 빈 표시 셀 Delete·잘라내기 시 onviewchange 발생 / WAEA-1368 / 확인 10월정기 1672R -->
+<!-- 첨부: page_component5.xml 의 select 컬럼 구성(목록 A/B/C, 목록 밖 값 99)만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_grid" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="sel" name="select" dataType="text"></w2:column>
+						<w2:column id="ac" name="autoComplete" dataType="text"></w2:column>
+						<w2:column id="ccb" name="checkcombobox" dataType="text"></w2:column>
+						<w2:column id="fmt" name="formatter" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><sel><![CDATA[A]]></sel><ac><![CDATA[A]]></ac><ccb><![CDATA[A]]></ccb><fmt><![CDATA[A]]></fmt></w2:row>
+						<w2:row><sel><![CDATA[99]]></sel><ac><![CDATA[99]]></ac><ccb><![CDATA[99]]></ccb><fmt><![CDATA[99]]></fmt></w2:row>
+						<w2:row><sel><![CDATA[E]]></sel><ac><![CDATA[E]]></ac><ccb><![CDATA[E]]></ccb><fmt><![CDATA[E]]></fmt></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 포매터 컬럼 표시 형식(원본 값:라벨)
+scwin.fmt_code = function (data, label) {
+    return "F(" + data + ":" + label + ")";
+};
+
+// 컬럼별 행 0~2 의 getCellDisplayData 출력
+scwin.btn_disp_onclick = function (e) {
+    var cols = ["sel", "ac", "ccb", "fmt"];
+    for (var i = 0; i < cols.length; i++) {
+        var arr = [];
+        for (var r = 0; r < grd1.getRowCount(); r++) {
+            arr.push("[" + grd1.getCellDisplayData(r, cols[i]) + "]");
+        }
+        scwin.setReturnValue(cols[i] + " " + arr.join(" "));
+    }
+};
+
+// 셀 값 변경 이벤트
+scwin.grd1_onviewchange = function (info) {
+    scwin.setReturnValue("onviewchange row=" + info.rowIndex + " col=" + grd1.getColumnID(info.colIndex) + " old=" + info.oldValue + " new=" + info.newValue);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1368] gridView 목록에 없는 값(99)·빈 라벨 값(E) 셀은 화면처럼 표시 값도 빈 값&lt;/b&gt;&lt;br/&gt;[확인 방법] getCellDisplayData 확인 클릭 → 두 번째·세 번째 행의 빈 셀을 클릭해 Delete 또는 Ctrl+X&lt;br/&gt;[기대] 두 번째·세 번째 행 표시 값은 빈 값(select+포매터 컬럼은 화면과 같은 포매터 결과), Delete·Ctrl+X 마다 onviewchange 출력"></w2:textbox>
+			<w2:textbox id="" label="목록 A(옵션A)·B(옵션B)·E(빈 라벨), 행 값 A / 99 / E, copyOption=display" style="margin-bottom:8px;"></w2:textbox>
+			<w2:gridView id="grd1" dataList="data:dlt_grid" style="width:560px;height:200px;" copyOption="display" ev:onviewchange="scwin.grd1_onviewchange">
+				<w2:header id="header1" style="">
+					<w2:row id="row1" style="">
+						<w2:column id="h_sel" width="130" inputType="text" value="select"></w2:column>
+						<w2:column id="h_ac" width="130" inputType="text" value="autoComplete"></w2:column>
+						<w2:column id="h_ccb" width="130" inputType="text" value="checkcombobox"></w2:column>
+						<w2:column id="h_fmt" width="130" inputType="text" value="select+포매터"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1" style="">
+					<w2:row id="row2" style="">
+						<w2:column id="sel" width="130" inputType="select" displayType="label" chooseOption="true">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[옵션A]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[옵션B]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[]]></w2:label><w2:value><![CDATA[E]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="ac" width="130" inputType="autoComplete" displayMode="label">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[옵션A]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[옵션B]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[]]></w2:label><w2:value><![CDATA[E]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="ccb" width="130" inputType="checkcombobox" displayMode="label">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[옵션A]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[옵션B]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[]]></w2:label><w2:value><![CDATA[E]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+						<w2:column id="fmt" width="130" inputType="select" displayType="label" customFormatter="scwin.fmt_code">
+							<w2:choices>
+								<w2:item><w2:label><![CDATA[옵션A]]></w2:label><w2:value><![CDATA[A]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[옵션B]]></w2:label><w2:value><![CDATA[B]]></w2:value></w2:item>
+								<w2:item><w2:label><![CDATA[]]></w2:label><w2:value><![CDATA[E]]></w2:value></w2:item>
+							</w2:choices>
+						</w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button ev:onclick="scwin.btn_disp_onclick" id="btn_disp" label="getCellDisplayData 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

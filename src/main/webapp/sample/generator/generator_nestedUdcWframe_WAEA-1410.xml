@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-1410(11월정기 1694R): generator 반복부의 UDC·wframe 안에 포함된 UDC·wframe 내용이 insertChild·insertChildAsync 후 그려지고 안쪽 onpageload 가 화면 요소가 있는 상태에서 실행됨 -->
+	<!-- 첨부: WAEA-1410_sample.zip 의 main.xml 반복부 구성 3종과 udc_*·wf_* 화면만 사용(하위 화면 common_link _sub1~_sub5), config udc 등록 대신 w2:require 사용 -->
+	<head meta_screenName="generator 반복부 UDC·wframe 안 UDC·wframe 표시 (WAEA-1410)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>DEFAULT</w2:type>
+		<w2:buildDate />
+		<xf:model></xf:model>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.loadCount = {};
+scwin.loadDetached = 0;
+
+// 하위 화면 onpageload 기록(화면 이름별 횟수, 화면 요소가 문서에 없는 상태 실행 횟수)
+scwin.recordLoad = function(label, connected) {
+	scwin.loadCount[label] = (scwin.loadCount[label] || 0) + 1;
+	if (!connected) {
+		scwin.loadDetached++;
+	}
+};
+
+// 반복부별 표시된 화면 이름과 onpageload 횟수 출력
+scwin.btn_check_onclick = function() {
+	var rows = gen1.render.children;
+	for (var i = 0; i < rows.length; i++) {
+		var labels = [];
+		rows[i].querySelectorAll(".nest_label").forEach(function(el) {
+			labels.push(el.textContent);
+		});
+		scwin.setReturnValue("반복부 " + i + " : " + labels.join(","));
+	}
+	var names = ["OUTER", "INNER", "WF_SUB", "WFHOST", "WF_INNER"];
+	scwin.setReturnValue("onpageload " + names.map(function(n) {
+		return n + " " + (scwin.loadCount[n] || 0);
+	}).join(" / ") + " / 요소 없음 " + scwin.loadDetached);
+};
+
+scwin.btn_insert_onclick = function() {
+	gen1.insertChild();
+};
+
+scwin.btn_insertAsync_onclick = async function() {
+	await gen1.insertChildAsync();
+	scwin.btn_check_onclick();
+};
+
+scwin.btn_removeAll_onclick = function() {
+	gen1.removeAll();
+	scwin.loadCount = {};
+	scwin.loadDetached = 0;
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+		<w2:require as="udc1410_outer" type="page" src="/sample/common_link/generator_nestedUdcWframe_WAEA-1410_sub2.xml"></w2:require>
+		<w2:require as="udc1410_wfhost" type="page" src="/sample/common_link/generator_nestedUdcWframe_WAEA-1410_sub4.xml"></w2:require>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1410] generator 반복부의 UDC·wframe 안에 포함된 UDC·wframe 내용이 그려짐&lt;/b&gt;&lt;br/&gt;[전제] 반복부 구성: ① UDC(OUTER) 안 UDC(INNER) ② wframe(WF_SUB) 안 UDC(INNER) ③ UDC(WFHOST) 안 wframe(WF_INNER)&lt;br/&gt;[확인 방법] [insertChild] 두 번 → [화면 확인] / [전체 삭제] → [insertChildAsync]&lt;br/&gt;[기대] 반복부마다 OUTER,INNER,WF_SUB,INNER,WFHOST,WF_INNER 가 모두 보이고, 안쪽 화면 onpageload 가 반복부 수만큼 화면 요소가 있는 상태에서 실행됨. insertChildAsync 완료 직후에도 모두 보임"></w2:textbox>
+
+			<w2:generator id="gen1" style="display:block;min-height:20px;border:1px solid #cccccc;">
+				<xf:group id="grp_row" style="display:block;border-bottom:1px solid #eeeeee;">
+					<w2:udc1410_outer id="row_outer"></w2:udc1410_outer>
+					<w2:wframe id="row_wframe" src="/sample/common_link/generator_nestedUdcWframe_WAEA-1410_sub3.xml" style="display:inline-block;"></w2:wframe>
+					<w2:udc1410_wfhost id="row_wfhost"></w2:udc1410_wfhost>
+				</xf:group>
+			</w2:generator>
+
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_insert" label="insertChild" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_insert_onclick"></w2:button>
+				<w2:button id="btn_insertAsync" label="insertChildAsync" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_insertAsync_onclick"></w2:button>
+				<w2:button id="btn_check" label="화면 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_check_onclick"></w2:button>
+				<w2:button id="btn_removeAll" label="전체 삭제" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_removeAll_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

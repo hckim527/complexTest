@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WESD-1955 xmlToExcel2.wq dataProvider·splitProvider 임의 클래스 로드 차단 / 확인 9월정기 1663R -->
+<!-- 서버 websquare.xml 에 allowedProviders 미설정(default deny) 상태에서 판정. 등록된 정상 provider 다운로드·미실행(외부 요청 side effect) 확인은 서버 class 배치·설정이 필요해 범위 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[A1]]></col1>
+							<col2><![CDATA[B1]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[A2]]></col1>
+							<col2><![CDATA[B2]]></col2>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// provider 옵션을 지정해 엑셀 다운로드(빈 값이면 옵션 미사용), 결과는 콜백으로 출력
+scwin.download = function(name, provider) {
+	var options = {
+		fileName: "wesd1955.xlsx",
+		onSuccessCallback: function() { scwin.setReturnValue(name + "|성공"); },
+		onFailureCallback: function() { scwin.setReturnValue(name + "|실패"); }
+	};
+	if (provider) {
+		options[name] = provider;
+	}
+	gridView1.advancedExcelDownload(options);
+};
+
+scwin.btn_dataProvider_onclick = function(e) {
+	scwin.download("dataProvider", "qa.wesd1955.UnregisteredProvider");
+};
+
+scwin.btn_splitProvider_onclick = function(e) {
+	scwin.download("splitProvider", "qa.wesd1955.UnregisteredProvider");
+};
+
+scwin.btn_wrongType_onclick = function(e) {
+	scwin.download("dataProvider", "sample.ProviderSample");
+};
+
+scwin.btn_noProvider_onclick = function(e) {
+	scwin.download("none", "");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1955] 엑셀 다운로드에 등록되지 않은 dataProvider·splitProvider 를 지정하면 다운로드가 차단되고, 옵션을 쓰지 않으면 기존대로 다운로드되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 서버 websquare.xml 에 allowedProviders 설정 없음&lt;br/&gt;[확인 방법] 각 다운로드 버튼 클릭&lt;br/&gt;[기대] 미등록 class·provider 가 아닌 class = 파일 저장 없음·리턴 값 '실패', 옵션 미사용 = 엑셀 파일 저장·리턴 값 '성공'"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:120px;" scrollByColumn="false">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="180" value="col1"></w2:column>
+						<w2:column id="column2" inputType="text" width="180" value="col2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_dataProvider" label="다운로드(미등록 dataProvider)" ev:onclick="scwin.btn_dataProvider_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_splitProvider" label="다운로드(미등록 splitProvider)" ev:onclick="scwin.btn_splitProvider_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_wrongType" label="다운로드(provider 가 아닌 class)" ev:onclick="scwin.btn_wrongType_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_noProvider" label="다운로드(옵션 미사용)" ev:onclick="scwin.btn_noProvider_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

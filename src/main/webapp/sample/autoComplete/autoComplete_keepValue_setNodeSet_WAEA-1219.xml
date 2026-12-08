@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ref 없는 valueNotInList="keepValue" autoComplete·selectbox 에서 setNodeSet 시 같은 값이 있으면 재선택, 없으면 기존 값 유지 / WAEA-1219 / 확인 9월정기 1663R -->
+<!-- 첨부: 20260902_autoComplete_selectBox.xml 의 dsCombo(1~20)·autoComplete·selectbox 속성·setNodeSet 호출만 사용(목록 교체용 dsOther 추가) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dsCombo" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+						<w2:column id="value" name="value" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dsOther" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"></w2:column>
+						<w2:column id="col2" name="col2" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row>
+							<col1><![CDATA[가]]></col1>
+							<col2><![CDATA[가]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[20]]></col1>
+							<col2><![CDATA[20]]></col2>
+						</w2:row>
+						<w2:row>
+							<col1><![CDATA[나]]></col1>
+							<col2><![CDATA[나]]></col2>
+						</w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var rows = [];
+	for (var i = 1; i <= 20; i++) {
+		rows.push({ "label": String(i), "value": String(i) });
+	}
+	dsCombo.setJSON(rows);
+};
+
+scwin.btn_combo_onclick = function(e) {
+	autoComplete1.setNodeSet("data:dsCombo", "label", "value");
+	selectbox1.setNodeSet("data:dsCombo", "label", "value");
+	scwin.showResult();
+};
+
+scwin.btn_other_onclick = function(e) {
+	autoComplete1.setNodeSet("data:dsOther", "col1", "col2");
+	selectbox1.setNodeSet("data:dsOther", "col1", "col2");
+	scwin.showResult();
+};
+
+// 값/표시/선택 index
+scwin.showResult = function() {
+	scwin.setReturnValue("ac=" + autoComplete1.getValue() + "/" + autoComplete1.getText() + "/" + autoComplete1.getSelectedIndex());
+	scwin.setReturnValue("sb=" + selectbox1.getValue() + "/" + selectbox1.getText() + "/" + selectbox1.getSelectedIndex());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1219] ref 없는 valueNotInList=keepValue autoComplete·selectbox 에서 setNodeSet 을 실행해도 선택값이 초기화되지 않음&lt;/b&gt;&lt;br/&gt;[확인 방법] 두 콤보에서 12 선택 → setNodeSet(dsCombo) → setNodeSet(dsOther: 가,20,나) → setNodeSet(dsCombo) → 20 선택 후 setNodeSet(dsOther)&lt;br/&gt;[기대] 바뀐 목록에 같은 값이 있으면 그 항목 재선택(12, 20), 없으면 값 12 유지(선택 index -1)"></w2:textbox>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;">
+				<w2:textbox id="" label="autoComplete" style="width:90px;"></w2:textbox>
+				<w2:autoComplete id="autoComplete1" editType="select" style="width:148px;height:21px;" submenuSize="auto" search="start" allOption="" chooseOption="" valueNotInList="keepValue">
+					<w2:choices>
+						<w2:itemset nodeset="data:dsCombo">
+							<w2:label ref="label"></w2:label>
+							<w2:value ref="value"></w2:value>
+						</w2:itemset>
+					</w2:choices>
+				</w2:autoComplete>
+				<w2:textbox id="" label="selectbox" style="width:70px;"></w2:textbox>
+				<xf:select1 id="selectbox1" appearance="minimal" style="width:148px;height:21px;" submenuSize="auto" allOption="" chooseOption="" direction="auto" valueNotInList="keepValue">
+					<xf:choices>
+						<xf:itemset nodeset="data:dsCombo">
+							<xf:label ref="label"></xf:label>
+							<xf:value ref="value"></xf:value>
+						</xf:itemset>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:16px;">
+				<w2:button id="btn_combo" label="setNodeSet(dsCombo)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_combo_onclick"></w2:button>
+				<w2:button id="btn_other" label="setNodeSet(dsOther)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_other_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelDownload excludeHiddenRows: true 면 setRowVisible 로 숨긴 Row 제외, 생략/false·mergeCell=true 면 전체 출력 / WAEA-1139 / 확인 9월정기 1663R -->
+<!-- 첨부: page_component.xml 의 dataList(사번·성명·부서 5건)·gridView 구성만 사용, 엑셀 전용 그리드 우회 코드는 제외 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dltEmp" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="empNo" name="사번" dataType="text"/>
+						<w2:column id="empName" name="성명" dataType="text"/>
+						<w2:column id="deptNm" name="부서" dataType="text"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><empNo><![CDATA[E001]]></empNo><empName><![CDATA[김일번]]></empName><deptNm><![CDATA[영업팀]]></deptNm></w2:row>
+						<w2:row><empNo><![CDATA[E002]]></empNo><empName><![CDATA[이이번]]></empName><deptNm><![CDATA[영업팀]]></deptNm></w2:row>
+						<w2:row><empNo><![CDATA[E003]]></empNo><empName><![CDATA[박삼번]]></empName><deptNm><![CDATA[개발팀]]></deptNm></w2:row>
+						<w2:row><empNo><![CDATA[E004]]></empNo><empName><![CDATA[최사번]]></empName><deptNm><![CDATA[개발팀]]></deptNm></w2:row>
+						<w2:row><empNo><![CDATA[E005]]></empNo><empName><![CDATA[정오번]]></empName><deptNm><![CDATA[기획팀]]></deptNm></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 숨긴 Row(dataList 기준 index)와 화면 Row 수 출력
+scwin.printRowState = function() {
+	var hidden = [];
+	for (var i = 0; i < dltEmp.getTotalRow(); i++) {
+		if (grdEmp.getRowVisible(i) === false) {
+			hidden.push(i);
+		}
+	}
+	scwin.setReturnValue("숨긴 Row : " + (hidden.length ? hidden.join(",") : "없음") + " / 표시 대상 Row 수 : " + grdEmp.getRowCount());
+};
+
+scwin.btn_hide2_onclick = function(e) {
+	grdEmp.setRowVisible(2, false);
+	scwin.printRowState();
+};
+
+scwin.btn_hide4_onclick = function(e) {
+	grdEmp.setRowVisible(4, false);
+	scwin.printRowState();
+};
+
+scwin.btn_clearRowVisible_onclick = function(e) {
+	grdEmp.clearRowVisible();
+	scwin.printRowState();
+};
+
+scwin.btn_filter_onclick = function(e) {
+	dltEmp.setColumnFilter({ type: "regExp", colIndex: "deptNm", key: /개발팀|기획팀/, condition: "and" });
+	scwin.printRowState();
+};
+
+scwin.download = function(extra) {
+	var options = { fileName: "gridView_advExcelDown_hiddenRows_WAEA-1139.xlsx", type: "1" };
+	for (var k in extra) {
+		options[k] = extra[k];
+	}
+	grdEmp.advancedExcelDownload(options);
+};
+
+scwin.btn_downOmit_onclick = function(e) {
+	scwin.download({});
+};
+
+scwin.btn_downTrue_onclick = function(e) {
+	scwin.download({ excludeHiddenRows: "true" });
+};
+
+scwin.btn_downFalse_onclick = function(e) {
+	scwin.download({ excludeHiddenRows: "false" });
+};
+
+scwin.btn_downMerge_onclick = function(e) {
+	scwin.download({ excludeHiddenRows: "true", mergeCell: "true" });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1139] gridView 에서 setRowVisible 로 숨긴 Row 를 엑셀 다운로드(excludeHiddenRows=true)에서도 제외&lt;/b&gt;&lt;br/&gt;[확인 방법] Row 숨기기·필터 버튼 실행 후 각 다운로드 버튼으로 받은 엑셀의 사번 열 확인&lt;br/&gt;[기대] excludeHiddenRows=true 는 숨긴 Row 제외(필터 적용 시 필터 결과 중 숨긴 Row 만 제외), 옵션 생략·false·mergeCell=true 함께 지정은 전체 Row 출력"></w2:textbox>
+
+			<w2:textbox id="" label="grdEmp : 사번·성명·부서 5건 (Row index 0~4)" style="height:24px;"></w2:textbox>
+			<w2:gridView id="grdEmp" dataList="data:dltEmp" style="width:400px;height:200px;" readOnly="true" scrollByColumn="false">
+				<w2:header id="header1">
+					<w2:row id="hRow1">
+						<w2:column id="hEmpNo" inputType="text" value="사번" width="100" displayMode="label"/>
+						<w2:column id="hEmpName" inputType="text" value="성명" width="100" displayMode="label"/>
+						<w2:column id="hDeptNm" inputType="text" value="부서" width="120" displayMode="label"/>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="bRow1">
+						<w2:column id="empNo" inputType="text" width="100" displayMode="label"/>
+						<w2:column id="empName" inputType="text" width="100" displayMode="label"/>
+						<w2:column id="deptNm" inputType="text" width="120" displayMode="label"/>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_hide2_onclick" id="btn_hide2" label="setRowVisible(2, false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hide4_onclick" id="btn_hide4" label="setRowVisible(4, false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_clearRowVisible_onclick" id="btn_clearRowVisible" label="clearRowVisible()" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_filter_onclick" id="btn_filter" label="setColumnFilter(부서=개발팀|기획팀)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_downOmit_onclick" id="btn_downOmit" label="다운로드(옵션 생략)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_downTrue_onclick" id="btn_downTrue" label="다운로드(excludeHiddenRows=true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_downFalse_onclick" id="btn_downFalse" label="다운로드(excludeHiddenRows=false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_downMerge_onclick" id="btn_downMerge" label="다운로드(excludeHiddenRows=true, mergeCell=true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

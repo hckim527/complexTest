@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WESD-1953(9월정기 1663R): i18n.wq w2xPath 절대경로 차단·정상 상대경로 로드, resource.wq 이미지 확장자만 허용(.class·.properties 차단) -->
+	<!-- 정상 이미지 = WEB-INF/classes/websquare/etc_resourceI18nWq_fileReadBlock_WESD-1953.png (resource.wq 는 클래스패스 /websquare/ 아래만 읽음) -->
+	<head meta_screenName="[WESD-1953] i18n.wq·resource.wq 임의 파일 읽기 차단" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map" />
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.RES = "/websquare/resource.wq?q=";
+scwin.I18N = "/websquare/i18n.wq?w2xPath=";
+
+// 응답이 파일 내용인지(노출) 차단 응답인지
+scwin.isExposed = function (res, text) {
+    return res.status === 200 && text.length > 0 && text.indexOf("<Exception") !== 0;
+};
+
+scwin.btn_resource_onclick = async function (e) {
+    var list = [["class", "http/controller/ResourceController.class"], ["properties", "document/util/MimeTypes.properties"]];
+    for (var i = 0; i < list.length; i++) {
+        var res = await fetch(scwin.RES + list[i][1], { cache: "no-store" });
+        var text = await res.text();
+        scwin.setReturnValue("resource " + list[i][0] + ":" + (scwin.isExposed(res, text) ? "노출" : "차단"));
+    }
+    var img = await fetch(scwin.RES + "etc_resourceI18nWq_fileReadBlock_WESD-1953.png", { cache: "no-store" });
+    var bytes = new Uint8Array(await img.arrayBuffer());
+    var isPng = bytes.length > 4 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+    scwin.setReturnValue("resource png:" + img.status + "|" + img.headers.get("content-type") + "|" + (isPng ? "이미지" : "이미지 아님"));
+};
+
+scwin.btn_i18n_onclick = async function (e) {
+    var abs = await fetch(scwin.I18N + encodeURIComponent("/etc/resolv.conf"), { cache: "no-store" });
+    var absText = await abs.text();
+    scwin.setReturnValue("i18n 절대경로:" + (scwin.isExposed(abs, absText) ? "노출" : "차단"));
+    var rel = await fetch(scwin.I18N + encodeURIComponent("/sample/etc/etc_resourceI18nWq_fileReadBlock_WESD-1953.xml"), { cache: "no-store" });
+    var relText = await rel.text();
+    scwin.setReturnValue("i18n 상대경로:" + (rel.status === 200 && relText.indexOf("lbl_title") > -1 ? "로드" : "로드 안 됨"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESD-1953] i18n.wq·resource.wq 로 서버 파일·엔진 리소스를 읽을 수 없게 차단&lt;/b&gt;&lt;br/&gt;[확인 방법] resource.wq 요청 클릭(.class·.properties·png 이미지) → i18n.wq 요청 클릭(절대경로 /etc/resolv.conf·이 화면 상대경로)&lt;br/&gt;[기대] .class·.properties 차단, png 는 image/png 이미지 응답, 절대경로 차단, 상대경로 다국어 XML 로드&lt;br/&gt;[전제] 250 확인 대기 — 로컬 Studio 미리보기 서버는 resource.wq·i18n.wq 응답 구분 불가. 서버 i18n xmlInfo baseDir 설정 필요"></w2:textbox>
+
+			<xf:group style="display:flex;gap:8px;">
+				<w2:button id="btn_resource" label="resource.wq 요청" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_resource_onclick"></w2:button>
+				<w2:button id="btn_i18n" label="i18n.wq 요청" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_i18n_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

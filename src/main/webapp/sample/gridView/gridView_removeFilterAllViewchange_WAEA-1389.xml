@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView select 셀 onafteredit 에서 removeColumnFilterAll() 호출 시 같은 값 재선택 onviewchange 미발생·다른 값 1회(실제 선택값) / WAEA-1389 / 확인 11월정기 1694R -->
+<!-- 첨부: gridView_sample_20261012.xml 의 중분류 select Column(아이템셋 5개, 1행 값 2=구로구) 구성 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WAEA-1389] gridView onafteredit removeColumnFilterAll 후 onviewchange" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_gu" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="code" name="code"/>
+						<w2:column dataType="text" id="name" name="name"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><code><![CDATA[1]]></code><name><![CDATA[강서구]]></name></w2:row>
+						<w2:row><code><![CDATA[2]]></code><name><![CDATA[구로구]]></name></w2:row>
+						<w2:row><code><![CDATA[3]]></code><name><![CDATA[강동구]]></name></w2:row>
+						<w2:row><code><![CDATA[4]]></code><name><![CDATA[용산구]]></name></w2:row>
+						<w2:row><code><![CDATA[5]]></code><name><![CDATA[강남구]]></name></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_gu2" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="code" name="code"/>
+						<w2:column dataType="text" id="name" name="name"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><code><![CDATA[1]]></code><name><![CDATA[강서구]]></name></w2:row>
+						<w2:row><code><![CDATA[2]]></code><name><![CDATA[구로구]]></name></w2:row>
+						<w2:row><code><![CDATA[3]]></code><name><![CDATA[강동구]]></name></w2:row>
+						<w2:row><code><![CDATA[4]]></code><name><![CDATA[용산구]]></name></w2:row>
+						<w2:row><code><![CDATA[5]]></code><name><![CDATA[강남구]]></name></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_filter" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col4" name="중분류"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col4><![CDATA[2]]></col4></w2:row>
+						<w2:row><col4><![CDATA[3]]></col4></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_plain" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="col4" name="중분류"/>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><col4><![CDATA[2]]></col4></w2:row>
+						<w2:row><col4><![CDATA[3]]></col4></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.grd_filter_onafteredit = function (rowIndex, columnIndex, value) {
+    scwin.setReturnValue("A onafteredit");
+    dlt_gu.removeColumnFilterAll();
+};
+
+scwin.grd_filter_onviewchange = function (info) {
+    scwin.setReturnValue("A onviewchange old=" + info.oldValue + " new=" + info.newValue + " data=" + dlt_filter.getCellData(info.rowIndex, "col4"));
+};
+
+scwin.grd_plain_onafteredit = function (rowIndex, columnIndex, value) {
+    scwin.setReturnValue("B onafteredit");
+};
+
+scwin.grd_plain_onviewchange = function (info) {
+    scwin.setReturnValue("B onviewchange old=" + info.oldValue + " new=" + info.newValue + " data=" + dlt_plain.getCellData(info.rowIndex, "col4"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1389] select 셀 onafteredit 에서 removeColumnFilterAll() 호출 시 같은 값을 선택하면 onviewchange 미발생&lt;/b&gt;&lt;br/&gt;[전제] 그리드 A: onafteredit 에서 중분류 아이템 목록 removeColumnFilterAll() 호출, 그리드 B: 호출 없음(대조). 이벤트 발생 시 oldValue·newValue·데이터 값 출력&lt;br/&gt;[확인 방법] 1행 중분류(구로구) 더블클릭 → 구로구 선택, 다시 더블클릭 → 강동구 선택&lt;br/&gt;[기대] 구로구: onafteredit 만 발생(onviewchange 없음), 강동구: onviewchange 1회 old=2 new=3 data=3 (A·B 같음)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="A: onafteredit 에서 removeColumnFilterAll()" style="margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_filter" dataList="data:dlt_filter" style="width:200px;height:70px;" defaultCellHeight="20"
+						ev:onafteredit="scwin.grd_filter_onafteredit" ev:onviewchange="scwin.grd_filter_onviewchange">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h_col4" width="150" inputType="text" displayMode="label" value="중분류"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row>
+								<w2:column id="col4" width="150" inputType="select" displayMode="label">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_gu">
+											<w2:label ref="name"></w2:label>
+											<w2:value ref="code"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="B: 대조(호출 없음)" style="margin-bottom:4px;"></w2:textbox>
+					<w2:gridView id="grd_plain" dataList="data:dlt_plain" style="width:200px;height:70px;" defaultCellHeight="20"
+						ev:onafteredit="scwin.grd_plain_onafteredit" ev:onviewchange="scwin.grd_plain_onviewchange">
+						<w2:header>
+							<w2:row>
+								<w2:column id="h_col4" width="150" inputType="text" displayMode="label" value="중분류"></w2:column>
+							</w2:row>
+						</w2:header>
+						<w2:gBody>
+							<w2:row>
+								<w2:column id="col4" width="150" inputType="select" displayMode="label">
+									<w2:choices>
+										<w2:itemset nodeset="data:dlt_gu2">
+											<w2:label ref="name"></w2:label>
+											<w2:value ref="code"></w2:value>
+										</w2:itemset>
+									</w2:choices>
+								</w2:column>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

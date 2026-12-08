@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="[WESE-1473] getParameter query 값 1회 해석(config parameterEncode singleDecode) 확인 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:historyInfo>
+			<w2:history meta_no="01" meta_desc="최초작성(WESE-1473 11월정기 1694R 요건 자동화)" meta_date="20261208" meta_user="InswaveSystems"></w2:history>
+		</w2:historyInfo>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection></w2:workflowCollection>
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+// WESE-1473 11월정기 1694R
+// 첨부: WESE_1473_net_getParameter_singleDecode.xml 의 util.url(spa:false·spa:true)·이중 인코딩 파라미터 구성만 사용
+scwin.PATH = "/sample/p/p_getParameter_singleDecode_WESE-1473.xml";
+scwin.KEYS = ["p1", "p2", "p3", "p4", "p5", "p6"];
+scwin.PARAM = { p1 : "C++", p2 : "100%off", p3 : "+8210", p4 : "a b", p5 : "가맹점관리" };
+
+// 값 표시: 앞뒤 공백이 보이게 [ ] 로 감싸고, 제어 문자(코드 0)는 (NUL) 로 표시
+scwin.show = function (v) {
+    return "[" + String(v).split(String.fromCharCode(0)).join("(NUL)") + "]";
+};
+
+// 화면 로드 시 config 옵션 상태와 파라미터별 $p.getParameter 값 출력 (getAllParameter 값이 다르면 괄호로 함께 출력)
+scwin.onpageload = function () {
+    let sSingle = WebSquare.core.getConfiguration("/WebSquare/parameterEncode/@singleDecode") || "미설정";
+    let sValue = WebSquare.core.getConfiguration("/WebSquare/parameterEncode/@value") || "미설정";
+    scwin.setReturnValue("singleDecode=" + sSingle + ", value=" + sValue);
+    let oAll = WebSquare.net.getAllParameter() || {};
+    for (let i = 0; i < scwin.KEYS.length; i++) {
+        let sKey = scwin.KEYS[i];
+        if (!(sKey in oAll)) {
+            continue;
+        }
+        let sVal = $p.getParameter(sKey);
+        scwin.setReturnValue(sKey + "=" + scwin.show(sVal) + (oAll[sKey] === sVal ? "" : " (getAllParameter=" + scwin.show(oAll[sKey]) + ")"));
+    }
+};
+
+scwin.btn_utilUrl_onclick = function (e) {
+    WebSquare.util.url(scwin.PATH, { spa : false, param : scwin.PARAM });
+};
+
+scwin.btn_doubleEnc_onclick = function (e) {
+    WebSquare.util.url(scwin.PATH, { spa : false, param : { p5 : WebSquare.text.URLEncoder("가맹점관리") } });
+};
+
+scwin.btn_hash_onclick = function (e) {
+    WebSquare.util.url(scwin.PATH, { spa : true, forceReload : true, param : scwin.PARAM });
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WESE-1473] URL 쿼리 파라미터 값을 $p.getParameter 로 조회할 때 '+' 가 공백으로, '%' 뒤 글자가 손상되지 않음(config parameterEncode singleDecode=&quot;true&quot;)&lt;/b&gt;&lt;br/&gt;[전제] config.js 의 WebSquare 아래 &quot;parameterEncode&quot;: { &quot;@singleDecode&quot;: &quot;true&quot; } 설정 시에만 적용, 미설정이면 기존 결과 유지&lt;br/&gt;[확인 방법] [util.url 이동](C++·100%off·+8210·a b·가맹점관리) 클릭, encodeURIComponent 로 만든 URL(p1=C%2B%2B, p6=%2541) 직접 진입, [이중 인코딩 값 util.url 이동]·[util.url hash 이동] 클릭 → 화면이 다시 열리면 리턴 값 확인&lt;br/&gt;[기대] 옵션 설정 시 전달한 값 그대로(C++, 100%off, +8210, %41) 조회, value=native 와 함께 쓰면 URL 의 '+' 유지, 이중 인코딩 값은 인코딩된 문자열 그대로, hash 전달은 옵션과 무관하게 기존과 같음 / 옵션 미설정 시 기존 결과(C 뒤 공백 등)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_utilUrl_onclick" id="btn_utilUrl" label="util.url 이동" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_doubleEnc_onclick" id="btn_doubleEnc" label="이중 인코딩 값 util.url 이동" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_hash_onclick" id="btn_hash" label="util.url hash 이동" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

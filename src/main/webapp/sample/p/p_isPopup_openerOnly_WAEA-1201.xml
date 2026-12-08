@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- config popup/websquareOpenerOnly=true 이면 외부(WebSquare 아닌) 페이지가 window.open 으로 연 화면은 isPopup false·getParentWindow 자기 Scope, WebSquare 화면이 연 창은 팝업 유지 / WAEA-1201 / 확인 9월정기 1663R -->
+<!-- 첨부 WAEA-1201_sample.zip 의 main.xml 판별 출력·openPopup/window.open 버튼, external.html 의 window.open 만 사용(설정은 TSCP 스크립트가 config 패치로 적용) -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"></w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.setReturnValue("isPopup:" + $p.isPopup());
+	scwin.setReturnValue("util.isPopup:" + WebSquare.util.isPopup());
+	scwin.setReturnValue("util.isPopup2:" + WebSquare.util.isPopup2());
+	scwin.setReturnValue("net.isPopup:" + WebSquare.net.isPopup());
+	scwin.setReturnValue("getParentWindow:" + scwin.getParentType());
+};
+
+// getParentWindow 반환 대상: self(자기 화면) / opener(연 창 window) / openerScope(연 화면 Scope)
+scwin.getParentType = function() {
+	var pw = $p.getParentWindow();
+	if (pw === window || pw === WebSquare.strictModeFrame.scope) {
+		return "self";
+	}
+	if (window.opener && pw === window.opener) {
+		return "opener";
+	}
+	if (window.opener && window.opener.WebSquare && pw === window.opener.WebSquare.strictModeFrame.scope) {
+		return "openerScope";
+	}
+	return "other";
+};
+
+scwin.btn_openPopup_onclick = function(e) {
+	$p.openPopup("/sample/p/p_isPopup_openerOnly_WAEA-1201.xml", { id: "pop_engine", type: "browserPopup", popupName: "openPopup", width: "600px", height: "500px" });
+};
+
+scwin.btn_windowOpen_onclick = function(e) {
+	window.open("/websquare/websquare.html?w2xPath=/sample/p/p_isPopup_openerOnly_WAEA-1201.xml", "rawPopup", "width=600,height=500");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1201] 팝업 판별 설정(websquareOpenerOnly) 사용 시 WebSquare 가 아닌 외부 페이지에서 window.open 으로 연 화면은 팝업이 아닌 것으로 판별돼야 함&lt;/b&gt;&lt;br/&gt;[전제] config popup/websquareOpenerOnly=true (자동화 스크립트가 config 를 바꿔 적용)&lt;br/&gt;[확인 방법] 외부 페이지(p_isPopup_openerOnly_WAEA-1201_external.html)의 WebSquare 화면 열기 버튼, 이 화면의 openPopup 으로 열기·window.open 으로 열기 버튼 → 열린 창의 리턴 값 확인&lt;br/&gt;[기대] 외부 페이지가 연 창은 isPopup false·getParentWindow self(설정 OFF 면 true·opener), WebSquare 화면이 연 창은 true·openerScope"></w2:textbox>
+
+			<xf:group id="grp_btn" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_openPopup_onclick" id="btn_openPopup" label="openPopup 으로 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_windowOpen_onclick" id="btn_windowOpen" label="window.open 으로 열기" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

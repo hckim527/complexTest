@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- linkedDataList getAllData/getAllFilteredData/getAllJSON/getAllFilteredJSON 이 호출자 options 에 realRowIndex 를 남기지 않음 → 같은 options 로 부모 dataList(필터 10행 중 5행) 행 조회 시 정상 행 반환 / WAEA-1174 / 확인 9월정기 1663R -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList id="dlEmp" baseNode="list" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="EMPNO" name="사번" dataType="text"></w2:column>
+						<w2:column id="GRP" name="그룹" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><EMPNO><![CDATA[E101]]></EMPNO><GRP><![CDATA[A]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E102]]></EMPNO><GRP><![CDATA[B]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E103]]></EMPNO><GRP><![CDATA[A]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E104]]></EMPNO><GRP><![CDATA[B]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E105]]></EMPNO><GRP><![CDATA[A]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E106]]></EMPNO><GRP><![CDATA[B]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E107]]></EMPNO><GRP><![CDATA[A]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E108]]></EMPNO><GRP><![CDATA[B]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E109]]></EMPNO><GRP><![CDATA[A]]></GRP></w2:row>
+						<w2:row><EMPNO><![CDATA[E110]]></EMPNO><GRP><![CDATA[B]]></GRP></w2:row>
+					</w2:data>
+				</w2:dataList>
+				<w2:linkedDataList id="ldlEmp" bind="dlEmp"></w2:linkedDataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	dlEmp.setColumnFilter({ type: "row", colIndex: "GRP", key: "A", condition: "and", exactMatch: true });
+};
+
+// 일괄 조회 후 같은 opt 로 부모 dataList 행 조회(index 1·3·4) → "realRowIndex=<값>|<행1>,<행3>,<행4>"
+scwin.runApi = function(apiName) {
+	var opt = {};
+	ldlEmp[apiName](opt);
+	var rows = [1, 3, 4].map(function(idx) {
+		return apiName.indexOf("JSON") > -1 ? dlEmp.getRowJSON(idx, opt).EMPNO : dlEmp.getRowData(idx, opt)[0];
+	});
+	scwin.setReturnValue(apiName + ":realRowIndex=" + opt.realRowIndex + "|" + rows.join(","));
+};
+scwin.btn_getAllData_onclick = function() { scwin.runApi("getAllData"); };
+scwin.btn_getAllFilteredData_onclick = function() { scwin.runApi("getAllFilteredData"); };
+scwin.btn_getAllJSON_onclick = function() { scwin.runApi("getAllJSON"); };
+scwin.btn_getAllFilteredJSON_onclick = function() { scwin.runApi("getAllFilteredJSON"); };
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1174] linkedDataList 일괄 조회 후 같은 options 객체로 부모 dataList 행을 조회해도 올바른 행이 반환됨&lt;/b&gt;&lt;br/&gt;[전제] 부모 dataList 10행(E101~E110)에 그룹 A 필터 적용(E101·E103·E105·E107·E109)&lt;br/&gt;[확인 방법] 각 버튼 클릭 → 같은 options 로 부모 dataList 의 1·3·4 번째 행 조회&lt;br/&gt;[기대] options 에 realRowIndex 가 남지 않고(undefined) 행은 E103,E107,E109"></w2:textbox>
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btnGetAllData" label="getAllData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getAllData_onclick"></w2:button>
+				<w2:button id="btnGetAllFilteredData" label="getAllFilteredData" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getAllFilteredData_onclick"></w2:button>
+				<w2:button id="btnGetAllJSON" label="getAllJSON" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getAllJSON_onclick"></w2:button>
+				<w2:button id="btnGetAllFilteredJSON" label="getAllFilteredJSON" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_getAllFilteredJSON_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

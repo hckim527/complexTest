@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<head meta_screenName="WAEA-1497 메시지 version 2 → 1 변환 화면의 보존 블록(w2:messagesKeep) 메시지·화면 매핑 적재 제외 확인 (11월정기 1694R)" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<!-- 첨부: WAEA-1497_sample.zip(main.xml) 의 변환 화면 구조 + 보존 블록 뒤 배치·version 2 하위 화면(검증용 verify_WAEA-1497_ext.xml) 축약 -->
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataMap id="dma_keep">
+					<w2:keyInfo>
+						<w2:key id="custNo" name="고객번호" dataType="text"></w2:key>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<!-- 보존 블록이 실제 version 1 메시지보다 앞 -->
+			<w2:messagesKeep version="2">
+				<w2:messages version="2">
+					<w2:messageGroup id="CVB">
+						<w2:message id="KEEP_V2" tranId="KEEP_V2" name="보존된 version 2 메시지">
+							<w2:input>
+								<w2:field id="custNo" name="고객번호" type="char" length="10" />
+							</w2:input>
+						</w2:message>
+					</w2:messageGroup>
+				</w2:messages>
+				<w2:mapInfo>
+					<w2:tranMap message="KEEP_V2" group="CVB">
+						<w2:input>
+							<w2:item field="custNo" component="ibx_custNo" />
+						</w2:input>
+					</w2:tranMap>
+				</w2:mapInfo>
+			</w2:messagesKeep>
+			<w2:messages>
+				<w2:messageGroup id="CVB">
+					<w2:message id="V1_MSG" tranId="KEEP_V2" name="version 1 로 변환된 메시지">
+						<w2:field id="custNo" type="string" ioType="in" v1Type="char" />
+					</w2:message>
+				</w2:messageGroup>
+			</w2:messages>
+			<w2:messageModels>
+				<w2:messageModel id="mm_keep" messageRef="CVB.V1_MSG">
+					<w2:messageDef key="root" dataMap="dma_keep" />
+				</w2:messageModel>
+			</w2:messageModels>
+			<!-- 보존 블록이 실제 version 1 메시지보다 뒤 -->
+			<w2:messagesKeep version="2">
+				<w2:messages version="2">
+					<w2:messageGroup id="CVB">
+						<w2:message id="KEEP_V2B" tranId="KEEP_V2B" name="뒤쪽 보존 메시지">
+							<w2:input>
+								<w2:field id="custNo" name="고객번호" type="char" length="10" />
+							</w2:input>
+						</w2:message>
+					</w2:messageGroup>
+				</w2:messages>
+				<w2:mapInfo>
+					<w2:tranMap message="KEEP_V2B" group="CVB">
+						<w2:input>
+							<w2:item field="custNo" component="ibx_custNo" />
+						</w2:input>
+					</w2:tranMap>
+				</w2:mapInfo>
+			</w2:messagesKeep>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    dma_keep.set("custNo", "1000012345");
+};
+
+// [확인] 메시지·화면 매핑 적재 결과
+scwin.btn_check_onclick = function (e) {
+    var g = { group: "CVB" };
+    var v1 = $p.getMessage("V1_MSG", g);
+    var keep = $p.getMessage("KEEP_V2", g); // V1_MSG 의 tranId 가 KEEP_V2 라 tranId 로 V1_MSG 가 조회됨
+    scwin.setReturnValue("실제 V1_MSG=" + (v1 ? v1.id + " version=" + (v1.version || "1") : "null"));
+    scwin.setReturnValue("KEEP_V2 조회=" + (keep ? keep.id + " version=" + (keep.version || "1") : "null") + " 뒤쪽 보존 KEEP_V2B=" + $p.getMessage("KEEP_V2B", g));
+    scwin.setReturnValue("tranMap 수=" + $p.getMapInfo().length);
+    scwin.setReturnValue("송신 getMessageData=" + JSON.stringify($p.getMessageData("mm_keep")));
+    var sub = wfm_sub.getWindow().scwin.info;
+    for (var i = 0; i < sub.length; i++) {
+        scwin.setReturnValue(sub[i]);
+    }
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1497] 메시지 version 2 → 1 변환 화면의 보존 블록(w2:messagesKeep) 안 메시지·화면 매핑은 적재하지 않는다&lt;/b&gt;&lt;br/&gt;[확인 방법] [확인] 클릭 (이 화면=version 1, 보존 블록이 실제 메시지 앞·뒤 / 아래 하위 화면=version 2, version 없는·빈·같은 id 보존 블록)&lt;br/&gt;[전제] 오류는 브라우저 콘솔(F12)에 출력&lt;br/&gt;[기대] 실제 메시지(V1_MSG·하위 R_V2 '실제')만 등록, 보존 블록 메시지 null, tranMap 0건(하위는 실제 1건 ibx_real), 송신 데이터 custNo=1000012345, 콘솔 오류 없음"></w2:textbox>
+
+			<w2:wframe id="wfm_sub" src="/sample/common_link/p_messagesKeep_notLoaded_WAEA-1497_sub.xml" style="width:400px;height:40px;"></w2:wframe>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button ev:onclick="scwin.btn_check_onclick" id="btn_check" label="확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

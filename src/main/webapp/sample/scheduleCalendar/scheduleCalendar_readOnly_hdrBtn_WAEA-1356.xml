@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- scheduleCalendar version="6.1.11"/"7" readOnly 달력 헤더 버튼 클릭 시 onheaderbtnclick 발생 / WAEA-1356 (WAEA-1315 후속) / 확인 10월정기 1672R -->
+<!-- 첨부 WAEA_1356_QA_scheduleCalendar_readOnly_headerbtn.xml 구성(A readOnly·B 일반) + 댓글 QA 가이드(다음·오늘·주, setDisabled, version 7, setNow 후). 한 화면에 6.1.11·7 동시 불가 → 주소 &ver=7 로 version 7 확인 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_ro" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="id" name="id"/><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_nm" repeatNode="map">
+					<w2:columnInfo><w2:column dataType="text" id="id" name="id"/><w2:column dataType="text" id="title" name="title"/><w2:column dataType="text" id="start" name="start"/><w2:column dataType="text" id="end" name="end"/></w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<style><![CDATA[
+/* 공통 CSS(base.css)가 오늘 버튼을 숨기므로 이 화면 달력에서만 다시 표시(version 7 은 .fc 클래스가 없어 그룹 id 기준) */
+#mf_grp_cals .fc-today-button { display: inline-flex !important; }
+]]></style>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 한 화면에 version 6.1.11 과 7 을 같이 둘 수 없어 주소의 ver 값(7)으로 달력 version 을 정해 동적 생성
+scwin.ver = $p.getParameter("ver") === "7" ? "7" : "6.1.11";
+
+scwin.onpageload = async function() {
+	var data = [{ id: "E1", title: "일정", start: "20251111", end: "20251111" }];
+	dlt_ro.setJSON(data);
+	dlt_nm.setJSON(data);
+	lbl_ver.setValue("version=\"" + scwin.ver + "\" (주소 끝 &ver=7 → version 7)");
+	await scwin.createCal("cal_ro", "dlt_ro", "readOnly=\"true\"", grp_ro);
+	await scwin.createCal("cal_nm", "dlt_nm", "", grp_nm);
+};
+
+scwin.createCal = async function(id, dl, attr, parent) {
+	var ns = 'xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms"';
+	var str = '<w2:scheduleCalendar ' + ns + ' id="' + id + '" ' + attr + ' version="' + scwin.ver + '" style="width:500px;height:330px;"'
+		+ ' dataList="' + dl + '" idColumn="id" titleColumn="title" startColumn="start" endColumn="end" ioFormat="yyyyMMdd" defaultDate="20251111"'
+		+ ' lang="ko" locale="ko" headerLeftBtn="true" headerRightBtn="true" headerTitle="true"'
+		+ ' ev:onheaderbtnclick="scwin.' + id + '_onheaderbtnclick"></w2:scheduleCalendar>';
+	scwin[id] = await $p.dynamicCreate(id, "scheduleCalendar", str, parent);
+};
+
+scwin.cal_ro_onheaderbtnclick = function(info) {
+	scwin.setReturnValue("A onheaderbtnclick " + info.buttonType + " / " + info.viewType + " / " + info.date);
+};
+scwin.cal_nm_onheaderbtnclick = function(info) {
+	scwin.setReturnValue("B onheaderbtnclick " + info.buttonType + " / " + info.viewType + " / " + info.date);
+};
+
+scwin.btn_disabledTrue_onclick = function(e) {
+	scwin.cal_ro.setDisabled(true);
+	scwin.setReturnValue("A setDisabled(true)");
+};
+scwin.btn_disabledFalse_onclick = function(e) {
+	scwin.cal_ro.setDisabled(false);
+	scwin.setReturnValue("A setDisabled(false) / getReadOnly " + scwin.cal_ro.getReadOnly());
+};
+scwin.btn_setNow_onclick = function(e) {
+	scwin.cal_ro.setNow("20251111");
+	scwin.setReturnValue("A setNow(20251111)");
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1356] scheduleCalendar version=&quot;6.1.11&quot;/&quot;7&quot; readOnly 달력도 헤더 버튼 클릭 시 onheaderbtnclick 이 발생해야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] A(readOnly) 달력 다음(&gt;)·오늘·주 클릭, [setDisabled(true)] 후 다음(&gt;) 클릭, [setDisabled(false)]·[setNow(20251111)] 후 다음(&gt;) 클릭, B(일반) 달력 다음(&gt;) 클릭. 주소 끝 &amp;ver=7 로 version 7 반복&lt;br/&gt;[기대] A·B 모두 버튼 클릭마다 달력이 이동하고 onheaderbtnclick 1줄(buttonType / viewType / date) 출력, setDisabled(true) 중에는 이동·출력 없음"></w2:textbox>
+
+			<w2:textbox id="lbl_ver" label="" style="font-weight:bold;margin-bottom:8px;"></w2:textbox>
+			<xf:group id="grp_cals" style="display:flex;gap:16px;align-items:flex-start;">
+				<xf:group id="grp_ro">
+					<w2:textbox id="lbl_ro" label="A: readOnly=&quot;true&quot;" style="font-size:12px;"></w2:textbox>
+				</xf:group>
+				<xf:group id="grp_nm">
+					<w2:textbox id="lbl_nm" label="B: readOnly 미지정 (대조)" style="font-size:12px;"></w2:textbox>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_btns" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_disabledTrue_onclick" id="btn_disabledTrue" label="A setDisabled(true)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_disabledFalse_onclick" id="btn_disabledFalse" label="A setDisabled(false)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button ev:onclick="scwin.btn_setNow_onclick" id="btn_setNow" label="A setNow(20251111)" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

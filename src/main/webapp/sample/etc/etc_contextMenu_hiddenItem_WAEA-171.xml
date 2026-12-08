@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare"
+	xmlns:xf="http://www.w3.org/2002/xforms">
+	<!-- WAEA-171(11월정기 1694R): 팝업메뉴(contextMenu) 신규 컴포넌트 + 숨김 항목 뒤 항목 조회 오류 수정(클릭·hover 하위 메뉴·검색·getItem·setChecked, JSON·DataList itemset, 숫자 id) -->
+	<!-- 첨부: Jira 샘플 없음 → verify_WAEA-171_ext.xml·_search.xml 의 메뉴 구성(숨김 항목·검색)만 참고 -->
+	<head meta_screenName="[WAEA-171] contextMenu 숨김 항목 뒤 항목 조회" meta_author="InswaveSystems" meta_type="메인">
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate />
+		<w2:MSA />
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dlt_menu">
+					<w2:columnInfo>
+						<w2:column id="label" name="label" dataType="text"></w2:column>
+						<w2:column id="depth" name="depth" dataType="text"></w2:column>
+						<w2:column id="visible" name="visible" dataType="text"></w2:column>
+					</w2:columnInfo>
+					<w2:data use="true">
+						<w2:row><label><![CDATA[Red]]></label><depth><![CDATA[1]]></depth><visible><![CDATA[true]]></visible></w2:row>
+						<w2:row><label><![CDATA[Green]]></label><depth><![CDATA[1]]></depth><visible><![CDATA[false]]></visible></w2:row>
+						<w2:row><label><![CDATA[Blue]]></label><depth><![CDATA[1]]></depth><visible><![CDATA[true]]></visible></w2:row>
+						<w2:row><label><![CDATA[Gray]]></label><depth><![CDATA[1]]></depth><visible><![CDATA[true]]></visible></w2:row>
+					</w2:data>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection />
+		</xf:model>
+		<w2:layoutInfo />
+		<w2:publicInfo method="" />
+		<script type="text/javascript" lazy="false"><![CDATA[
+scwin.onpageload = function () {
+    // id 미지정 → 원본 순서 번호가 id, Banana 숨김
+    cm_json.setJSON([
+        { label: "Apple", depth: 1 },
+        { label: "Banana", depth: 1, visible: "false" },
+        { label: "Cherry", depth: 1, checked: false },
+        { label: "Durian", depth: 1, checked: false },
+        { label: "Durian-1", depth: 2 },
+        { label: "Durian-2", depth: 2 }
+    ]);
+    // 숫자 문자열 id 와 다른 문자열 id
+    cm_id.setJSON([
+        { id: "other", label: "Other", depth: 1 },
+        { id: "1", label: "One", depth: 1 }
+    ]);
+};
+
+// 메뉴 id:항목 id:label:depth
+scwin.cm_onmenuclick = function (value, label, itemId, depth, item) {
+    scwin.setReturnValue(this.getOriginalID() + ":" + itemId + ":" + label + ":" + depth);
+};
+
+scwin.cm_onclose = function () {
+    scwin.setReturnValue(this.getOriginalID() + ":close");
+};
+
+scwin.btn_api_onclick = function (e) {
+    var lb = function (it) { return it ? it.label : "null"; };
+    scwin.setReturnValue("getItem('2'):" + lb(cm_json.getItem("2")));
+    scwin.setReturnValue("getItem(1):" + lb(cm_json.getItem(1)));
+    scwin.setReturnValue("setChecked('2'):" + cm_json.setChecked("2", true) + ":" + cm_json.getCheckedItems().map(lb).join(","));
+    cm_json.setChecked("2", false);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function (e) {
+    tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function (strValue) {
+    tbx_return.setValue(tbx_return.getValue() + strValue);
+    tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-171] 팝업메뉴(contextMenu) — 숨김 항목 뒤 항목 클릭·하위 메뉴·검색·조회가 해당 항목으로 동작&lt;/b&gt;&lt;br/&gt;[확인 방법] 각 영역 우클릭 → 메뉴 항목 클릭 / Durian 에 마우스 → Durian-2 클릭 / 검색어 입력 후 클릭 / 메뉴 밖 클릭, API 실행 클릭 (출력 = 메뉴:항목 id:label:depth)&lt;br/&gt;[기대] Banana(숨김) 뒤 Cherry 클릭 시 2:Cherry, Durian 하위 메뉴 열림, 검색 결과 Cherry 클릭, id &quot;1&quot; 항목 One 클릭 시 1:One, 목록 숨김 행 뒤 Blue 클릭 시 Blue, getItem('2')=Cherry·getItem(1)=null, 메뉴 밖 클릭 시 닫힘"></w2:textbox>
+
+			<xf:group style="display:flex;gap:8px;">
+				<xf:group id="grp_json" style="width:240px;height:60px;border:1px solid #C4CDD5;padding:5px;">
+					<w2:textbox label="우클릭: Apple·Banana(숨김)·Cherry·Durian(하위 2개), 검색 사용" style="height:50px;"></w2:textbox>
+				</xf:group>
+				<xf:group id="grp_id" style="width:240px;height:60px;border:1px solid #C4CDD5;padding:5px;">
+					<w2:textbox label="우클릭: id &quot;other&quot; Other · id &quot;1&quot; One" style="height:50px;"></w2:textbox>
+				</xf:group>
+				<xf:group id="grp_ds" style="width:240px;height:60px;border:1px solid #C4CDD5;padding:5px;">
+					<w2:textbox label="우클릭: 목록 데이터 Red·Green(숨김)·Blue·Gray" style="height:50px;"></w2:textbox>
+				</xf:group>
+			</xf:group>
+			<w2:contextMenu id="cm_json" triggerTarget="grp_json" openEvent="oncontextmenu" useSearch="true" useRootSearch="true"
+				ev:onmenuclick="scwin.cm_onmenuclick" ev:onclose="scwin.cm_onclose"></w2:contextMenu>
+			<w2:contextMenu id="cm_id" triggerTarget="grp_id" openEvent="oncontextmenu" ev:onmenuclick="scwin.cm_onmenuclick"></w2:contextMenu>
+			<w2:contextMenu id="cm_ds" triggerTarget="grp_ds" openEvent="oncontextmenu" ev:onmenuclick="scwin.cm_onmenuclick">
+				<w2:itemset nodeset="data:dlt_menu">
+					<w2:label ref="label"></w2:label>
+					<w2:depth ref="depth"></w2:depth>
+					<w2:visible ref="visible"></w2:visible>
+				</w2:itemset>
+			</w2:contextMenu>
+			<xf:group style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button id="btn_api" label="API 실행" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;" ev:onclick="scwin.btn_api_onclick"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

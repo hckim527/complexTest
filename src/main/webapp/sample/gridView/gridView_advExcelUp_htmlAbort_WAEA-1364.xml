@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView advancedExcelUpload 기본 HTML 업로드 팝업 + dataList onbeforeexcelupload 취소·오류 시 알림·업로드 창 유지/닫힘 / WAEA-1364 (WAEA-1237 후속) / 10월정기 1672R -->
+<!-- 첨부 WAEA_1362_gridView_advancedExcelUpload_servletPopup_onbeforeexcelupload.xml 의 popup=html 조건(SAX chunkNum 10, chunk 1 에서 false/throw)을 버튼으로 간소화, 엑셀은 첨부 32행 파일 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" repeatNode="map" id="dataList1" ev:onbeforeexcelupload="scwin.dataList1_onbeforeexcelupload">
+					<w2:columnInfo>
+						<w2:column id="col1" name="name1" dataType="text"></w2:column>
+						<w2:column id="col2" name="name2" dataType="text"></w2:column>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.mode = "none";       // none | reject(chunk 1 에서 false) | throw(chunk 1 에서 오류)
+scwin.rejectOnce = false;  // true 면 첫 1회만 취소(같은 창 다시 업로드 확인)
+scwin.rejected = false;
+scwin.readEndCount = 0;
+
+scwin.upload = function(mode, useXHR, once) {
+	scwin.mode = mode;
+	scwin.rejectOnce = once;
+	scwin.rejected = false;
+	var opts = { loadingMode: "SAX", chunkNum: 10, status: "C", startRowIndex: 1, startColumnIndex: 0, endColumnIndex: 1, headerExist: "0" };
+	if (useXHR) {
+		opts.useXHR = true;
+	}
+	gridView1.advancedExcelUpload(opts);
+};
+
+scwin.btn_formThrow_onclick = function(e) { scwin.upload("throw", false, false); };
+scwin.btn_xhrReject_onclick = function(e) { scwin.upload("reject", true, true); };
+scwin.btn_xhrThrow_onclick = function(e) { scwin.upload("throw", true, false); };
+scwin.btn_formNone_onclick = function(e) { scwin.upload("none", false, false); };
+scwin.btn_xhrNone_onclick = function(e) { scwin.upload("none", true, false); };
+
+// chunk 1(11번째 행부터) 에서 취소(false) 또는 오류
+scwin.dataList1_onbeforeexcelupload = function(info) {
+	var index = info && info.chunkInfo ? info.chunkInfo.index : -1;
+	if (index != 1) {
+		return;
+	}
+	if (scwin.mode == "throw") {
+		throw new Error("WAEA-1364 chunk 1 error");
+	}
+	if (scwin.mode == "reject" && !scwin.rejected) {
+		scwin.rejected = scwin.rejectOnce;
+		return false;
+	}
+};
+
+// 업로드 완료: "onfilereadend|Row 수"
+scwin.gridView1_onfilereadend = function(value) {
+	scwin.readEndCount++;
+	scwin.setReturnValue("onfilereadend|" + dataList1.getRowCount());
+};
+
+// 현재 상태: "Row 수|onfilereadend 발생 횟수"
+scwin.btn_count_onclick = function(e) {
+	scwin.setReturnValue(dataList1.getRowCount() + "|" + scwin.readEndCount);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+	scwin.readEndCount = 0;
+	dataList1.removeAll();
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body>
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1364] 기본 HTML 업로드 창에서 onbeforeexcelupload 취소·오류 시 오류 알림이 표시되고, useXHR 업로드는 업로드 창이 유지되어야 함&lt;/b&gt;&lt;br/&gt;[전제] 32행 엑셀(r01~r32), 10행 단위 분할(chunkNum 10), 두 번째 묶음(11행부터)에서 취소/오류&lt;br/&gt;[확인 방법] 업로드 버튼 클릭 → 업로드 창에서 32행 엑셀 선택 → 업로드 → [행 수 확인]&lt;br/&gt;[기대] form 오류: 알림 후 창 닫힘·'10|0' / useXHR 취소: 창 유지·'10|0', 같은 창 다시 업로드 시 'onfilereadend|32'·창 닫힘 / useXHR 오류: 알림·창 유지 / 정상: 'onfilereadend|32'·창 닫힘"></w2:textbox>
+
+			<w2:gridView id="gridView1" dataList="data:dataList1" style="width:400px;height:120px;" scrollByColumn="false" ev:onfilereadend="scwin.gridView1_onfilereadend">
+				<w2:header id="header1">
+					<w2:row id="row1">
+						<w2:column id="column1" inputType="text" width="180" value="name1"></w2:column>
+						<w2:column id="column2" inputType="text" width="180" value="name2"></w2:column>
+					</w2:row>
+				</w2:header>
+				<w2:gBody id="gBody1">
+					<w2:row id="row2">
+						<w2:column id="col1" inputType="text" width="180"></w2:column>
+						<w2:column id="col2" inputType="text" width="180"></w2:column>
+					</w2:row>
+				</w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+				<w2:button id="btn_formThrow" label="form 업로드(오류)" ev:onclick="scwin.btn_formThrow_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xhrReject" label="useXHR 업로드(1회 취소)" ev:onclick="scwin.btn_xhrReject_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xhrThrow" label="useXHR 업로드(오류)" ev:onclick="scwin.btn_xhrThrow_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_formNone" label="form 업로드(정상)" ev:onclick="scwin.btn_formNone_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_xhrNone" label="useXHR 업로드(정상)" ev:onclick="scwin.btn_xhrNone_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_count" label="행 수 확인" ev:onclick="scwin.btn_count_onclick" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

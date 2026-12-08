@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView customFilterConditions·customFilterEmptyValue: 사용자 지정 필터 조건 목록·순서 지정, 값 입력란 미입력 시작·미입력 행 필터 제외, Column 설정 우선 / WAEA-1125 / 확인 9월정기 1663R -->
+<!-- 첨부: gridView_customFilter_emptyValue_test.xml 은 hotfix 이전 우회 코드라 사용하지 않고, 이름 데이터 구성만 참고 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_data1" repeatNode="map" ev:onaftercolumnfilterchange="scwin.dlt_data1_onaftercolumnfilterchange">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"/>
+						<w2:column id="col2" name="col2" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataList baseNode="list" id="dlt_data2" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column id="col1" name="col1" dataType="text"/>
+						<w2:column id="col2" name="col2" dataType="text"/>
+					</w2:columnInfo>
+				</w2:dataList>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	var data = [
+		{ col1: "강태헌", col2: "서울" },
+		{ col1: "김민수", col2: "부산" },
+		{ col1: "박지은", col2: "서울" },
+		{ col1: "강하늘", col2: "대구" }
+	];
+	dlt_data1.setJSON(data);
+	dlt_data2.setJSON(data);
+};
+
+// grd1 필터 적용 후 보이는 행: grd1 rows=<행 수>:<col1 값,...>
+scwin.dlt_data1_onaftercolumnfilterchange = function(info) {
+	var arr = [];
+	for (var i = 0; i < dlt_data1.getRowCount(); i++) {
+		arr.push(dlt_data1.getCellData(i, "col1"));
+	}
+	scwin.setReturnValue("grd1 rows=" + arr.length + ":" + arr.join(","));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1125] gridView 사용자 지정 필터의 조건 목록·순서(customFilterConditions)와 값 입력란 미입력 시작(customFilterEmptyValue) 지정, Column 설정이 우선&lt;/b&gt;&lt;br/&gt;[확인 방법] 헤더 필터 버튼(grd1 은 목록의 사용자필터)으로 사용자 지정 필터를 열어 찾을 조건 목록·값 입력란 확인, grd1 이름은 조건만 골라 확인 → 다시 열어 1행 포함+강태헌, 2행 OR 포함(값 없음)으로 확인&lt;br/&gt;[기대] grd1 이름=포함,포함하지 않음,시작문자,= 순·값 빈칸·값 없는 조건 행은 필터 제외(4행 → 강태헌 1행), grd1 지역=(=,포함)·첫 값 선택, grd2 이름=기본 목록·첫 값 선택, grd2 지역=(포함,=)·값 빈칸"></w2:textbox>
+
+			<xf:group id="" style="display:flex;gap:16px;">
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd1 : customFilterConditions=contains,notContains,startsWith,equal / customFilterEmptyValue=true" style="height:24px;"></w2:textbox>
+					<!-- grd1: GridView 설정 / col1 미설정(상속), col2 Column customFilterConditions·customFilterEmptyValue=false(우선) -->
+					<w2:gridView id="grd1" dataList="data:dlt_data1" style="width:300px;height:180px;" readOnly="true" scrollByColumn="false"
+						useFilterList="true" customFilterConditions="contains,notContains,startsWith,equal" customFilterEmptyValue="true">
+						<w2:header id="header1">
+							<w2:row id="hRow1">
+								<w2:column id="h1col1" inputType="text" value="이름(상속)" width="140" displayMode="label" useFilter="true"/>
+								<w2:column id="h1col2" inputType="text" value="지역(Column)" width="140" displayMode="label" useFilter="true"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody1">
+							<w2:row id="bRow1">
+								<w2:column id="col1" inputType="text" width="140" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="140" displayMode="label" customFilterConditions="equal,contains" customFilterEmptyValue="false"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+				<xf:group id="" style="">
+					<w2:textbox id="" label="grd2 : 미설정(기본)" style="height:24px;"></w2:textbox>
+					<!-- grd2: GridView 미설정 / col1 기본 동작, col2 Column customFilterConditions(잘못된·중복 ID 포함)·customFilterEmptyValue=true -->
+					<w2:gridView id="grd2" dataList="data:dlt_data2" style="width:300px;height:180px;" readOnly="true" scrollByColumn="false" useFilterList="false">
+						<w2:header id="header2">
+							<w2:row id="hRow2">
+								<w2:column id="h2col1" inputType="text" value="이름(기본)" width="140" displayMode="label" useFilter="true"/>
+								<w2:column id="h2col2" inputType="text" value="지역(Column)" width="140" displayMode="label" useFilter="true"/>
+							</w2:row>
+						</w2:header>
+						<w2:gBody id="gBody2">
+							<w2:row id="bRow2">
+								<w2:column id="col1" inputType="text" width="140" displayMode="label"/>
+								<w2:column id="col2" inputType="text" width="140" displayMode="label" customFilterConditions="contains,foo,CONTAINS,equal" customFilterEmptyValue="true"/>
+							</w2:row>
+						</w2:gBody>
+					</w2:gridView>
+				</xf:group>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

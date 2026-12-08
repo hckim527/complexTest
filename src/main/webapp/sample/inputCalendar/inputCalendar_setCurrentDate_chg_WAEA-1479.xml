@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- inputCalendar setCurrentDate="true" 에서 달력 선택·바깥 클릭·setValue·키보드 입력으로 값이 바뀌면 onchange 1회 (초기 오늘 날짜 설정 시는 미발생) / WAEA-1479 / 확인 11월정기 1694R -->
+<!-- 첨부: inputCalendar.xml 의 dt_req_to(yearMonthDate·renderDiv·renderType=component)·outside(yearMonth·outsideClickEvent)·plain 구성만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+// 로드 전 onchange 횟수 기록(onpageload 보다 먼저 발생 여부)
+scwin.loaded = false;
+scwin.preCount = 0;
+
+scwin.onpageload = function() {
+	scwin.loaded = true;
+	var d = new Date();
+	var today = "" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+	scwin.setReturnValue("onpageload 전 onchange " + scwin.preCount + "회");
+	scwin.setReturnValue("오늘 날짜 설정: " + (ica_date.getValue() === today && ica_month.getValue() === today.substr(0, 6) && ica_plain.getValue() === ""));
+};
+
+// 세 컴포넌트 공통 onchange(로드 후 값 변경 시 출력)
+scwin.ica_onchange = function() {
+	if (!scwin.loaded) {
+		scwin.preCount++;
+		return;
+	}
+	scwin.setReturnValue(this.getID() + " onchange " + this.getValue());
+};
+
+scwin.btn_setValue_onclick = function() {
+	ica_date.setValue("20251001");
+	ica_plain.setValue("20251001");
+};
+
+scwin.btn_sameValue_onclick = function() {
+	ica_date.setValue(ica_date.getValue());
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1479] setCurrentDate=true 인 inputCalendar 도 값이 바뀌면 onchange 발생&lt;/b&gt;&lt;br/&gt;[확인 방법] 화면 로드 → setValue 버튼 → 같은 값 setValue 버튼 → 달력 버튼으로 날짜 선택 → 키보드 입력 후 Tab → 년월 달력에서 다른 월 선택 후 바깥 클릭&lt;br/&gt;[기대] 로드 시 오늘 날짜 설정에는 onchange 없음, 이후 값이 바뀔 때마다 setCurrentDate 미사용 컴포넌트와 같이 onchange 1회(같은 값은 미발생)"></w2:textbox>
+
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="setCurrentDate=true (년월일)" style="width:280px;"></w2:textbox>
+				<w2:inputCalendar id="ica_date" style="width:150px;height:26px;" calendarValueType="yearMonthDate" setCurrentDate="true" renderDiv="true" renderType="component"
+					ev:onchange="scwin.ica_onchange"></w2:inputCalendar>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="setCurrentDate=true (년월, 바깥 클릭 반영)" style="width:280px;"></w2:textbox>
+				<w2:inputCalendar id="ica_month" style="width:150px;height:26px;" calendarValueType="yearMonth" outsideClickEvent="true" setCurrentDate="true"
+					ev:onchange="scwin.ica_onchange"></w2:inputCalendar>
+			</xf:group>
+			<xf:group id="" style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+				<w2:textbox id="" label="setCurrentDate 미사용 (대조)" style="width:280px;"></w2:textbox>
+				<w2:inputCalendar id="ica_plain" style="width:150px;height:26px;" calendarValueType="yearMonthDate" ev:onchange="scwin.ica_onchange"></w2:inputCalendar>
+			</xf:group>
+
+			<xf:group id="" style="display:flex;gap:8px;">
+				<w2:button id="btn_setValue" label="setValue(20251001)" ev:onclick="scwin.btn_setValue_onclick"
+					style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				<w2:button id="btn_sameValue" label="같은 값 setValue" ev:onclick="scwin.btn_sameValue_onclick"
+					style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

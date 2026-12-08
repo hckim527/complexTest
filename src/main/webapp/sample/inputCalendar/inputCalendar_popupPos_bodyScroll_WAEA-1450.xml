@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- inputCalendar body 직접 스크롤 화면에서 달력 팝업 위치·열림 시 스크롤 이동·바깥 클릭 닫힘 / WAEA-1450 / 확인 11월정기 1694R -->
+<!-- 첨부: verify_WAEA-1450.xml 의 body 스크롤 구성(html 고정 + body overflow:auto)·inputCalendar·selectbox 만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map"/>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	scwin.setBodyScroll(true);
+	// 달력 버튼 누를 때의 스크롤 위치 기록(열린 뒤 스크롤 이동 비교용)
+	document.addEventListener("mousedown", function() {
+		scwin.downScroll = scwin.getScroll();
+	}, true);
+};
+
+// true: body 직접 스크롤(html 고정 + body overflow:auto, position:relative), false: window 스크롤
+scwin.setBodyScroll = function(isBody) {
+	var html = document.documentElement.style;
+	var body = document.body.style;
+	html.height = isBody ? "100%" : "";
+	html.overflow = isBody ? "hidden" : "";
+	body.height = isBody ? "100%" : "";
+	body.overflow = isBody ? "auto" : "";
+	body.position = isBody ? "relative" : "";
+	body.margin = "0px";
+	document.body.scrollTop = 0;
+	window.scrollTo(0, 0);
+};
+
+scwin.btn_window_onclick = function(e) {
+	scwin.setBodyScroll(false);
+};
+
+scwin.getScroll = function() {
+	return document.body.scrollTop + window.pageYOffset;
+};
+
+// 입력 필드 기준 달력 위치(아래/위/떨어짐/덮음)와 열린 뒤 스크롤 이동 여부
+scwin.checkCalendar = function(id) {
+	var input = document.getElementById(id).getBoundingClientRect();
+	var cal = document.getElementById(id + "_calendar").getBoundingClientRect();
+	var pos = "떨어짐";
+	if (cal.top >= input.bottom - 1 && cal.top - input.bottom <= 10) {
+		pos = "아래";
+	} else if (cal.bottom <= input.top + 1 && input.top - cal.bottom <= 10) {
+		pos = "위";
+	} else if (cal.top < input.bottom && cal.bottom > input.top) {
+		pos = "덮음";
+	}
+	var moved = scwin.getScroll() !== scwin.downScroll ? "있음" : "없음";
+	scwin.setReturnValue(id + " 달력=" + pos + ", 스크롤 이동=" + moved);
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1450] body 가 직접 스크롤되는 화면에서 달력이 입력 필드 바로 위/아래에 열리고, 열 때 화면 스크롤이 움직이지 않으며, 바깥 클릭으로 닫혀야 함&lt;/b&gt;&lt;br/&gt;[전제] 화면 로드 시 body 직접 스크롤 구조(html 고정 + body overflow:auto), [window 스크롤로 전환] 후에는 일반 window 스크롤 화면&lt;br/&gt;[확인 방법] 아래로 스크롤 → 달력1(화면 위쪽)·달력2(화면 아래쪽) 달력 버튼 클릭 → 위치·스크롤 확인, 달력/선택박스를 연 뒤 빈 영역 클릭&lt;br/&gt;[기대] 위쪽 입력은 바로 아래, 아래쪽 입력은 바로 위(입력 필드를 덮지 않음), 스크롤 이동 없음, 바깥 클릭 시 닫힘, window 스크롤 화면도 동일"></w2:textbox>
+
+			<xf:group id="grp_spacer" style="height:1400px;border:1px dashed #cccccc;"></xf:group>
+			<w2:textbox id="lbl_mid" label="달력1 (accessibility=true) / 선택박스" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<xf:group id="grp_mid" style="display:flex;gap:8px;">
+				<w2:inputCalendar accessibility="true" calendarValueType="yearMonthDate" id="ica_mid" style="width:160px;height:24px;"></w2:inputCalendar>
+				<xf:select1 appearance="minimal" id="sbx_mid" style="width:160px;height:24px;">
+					<xf:choices>
+						<xf:item><xf:label><![CDATA[항목1]]></xf:label><xf:value><![CDATA[1]]></xf:value></xf:item>
+						<xf:item><xf:label><![CDATA[항목2]]></xf:label><xf:value><![CDATA[2]]></xf:value></xf:item>
+					</xf:choices>
+				</xf:select1>
+			</xf:group>
+			<xf:group id="grp_spacer2" style="height:500px;border:1px dashed #cccccc;margin-top:8px;"></xf:group>
+			<w2:textbox id="lbl_bottom" label="달력2 (accessibility 미사용)" style="font-size:12px;margin-top:8px;"></w2:textbox>
+			<w2:inputCalendar calendarValueType="yearMonthDate" id="ica_bottom" style="width:160px;height:24px;"></w2:inputCalendar>
+
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_window_onclick" id="btn_window" label="window 스크롤로 전환" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>

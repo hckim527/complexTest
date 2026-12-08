@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- gridView autoComplete 셀·단독 autoComplete 목록에서 하이라이트 항목 없이 Enter 시 예외(reading 'label') 없음 / WAEA-1445 / 확인 11월정기 1694R -->
+<!-- 첨부: ac_label_repro.xml·WAEA-1445_sample.zip(main.xml) 의 입력형·disableEdit 컬럼과 예외 표시 계측만 사용 -->
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:w2="http://www.inswave.com/websquare" xmlns:xf="http://www.w3.org/2002/xforms">
+	<head>
+		<w2:type>COMPONENT</w2:type>
+		<w2:buildDate/>
+		<w2:MSA/>
+		<xf:model>
+			<w2:dataCollection baseNode="map">
+				<w2:dataList baseNode="list" id="dlt_claim" repeatNode="map">
+					<w2:columnInfo>
+						<w2:column dataType="text" id="hospCd" name="병원"/>
+						<w2:column dataType="text" id="diagCd" name="진단구분"/>
+						<w2:column dataType="text" id="memo" name="비고"/>
+					</w2:columnInfo>
+				</w2:dataList>
+				<w2:dataMap baseNode="map" id="dma_std">
+					<w2:keyInfo>
+						<w2:key dataType="text" id="acInput" name="단독 입력형"/>
+						<w2:key dataType="text" id="acDisable" name="단독 disableEdit"/>
+					</w2:keyInfo>
+				</w2:dataMap>
+			</w2:dataCollection>
+			<w2:workflowCollection/>
+		</xf:model>
+		<w2:layoutInfo/>
+		<w2:publicInfo method=""/>
+		<script lazy="false" type="text/javascript"><![CDATA[
+scwin.onpageload = function() {
+	// 엔진이 내부에서 처리(printStackTrace)하는 예외를 리턴 값에 표시 (확인용)
+	var exc = WebSquare.exception;
+	scwin.orgPrintStackTrace = exc.printStackTrace;
+	exc.printStackTrace = function(e) {
+		scwin.setReturnValue("exception: " + (e && e.message));
+		return scwin.orgPrintStackTrace.apply(this, arguments);
+	};
+	dlt_claim.setJSON([{ hospCd: "H003", diagCd: "", memo: "" }, { hospCd: "", diagCd: "", memo: "" }]);
+};
+
+scwin.onpageunload = function() {
+	WebSquare.exception.printStackTrace = scwin.orgPrintStackTrace;
+};
+
+scwin.grd_claim_oneditend = function(rowIndex, columnIndex, value) {
+	scwin.setReturnValue("oneditend " + grd_claim.getColumnID(columnIndex) + "=" + value);
+};
+
+// 값 출력
+scwin.btn_value_onclick = function(e) {
+	scwin.setReturnValue("grid hospCd=" + dlt_claim.getCellData(0, "hospCd") + " diagCd=" + dlt_claim.getCellData(0, "diagCd"));
+	scwin.setReturnValue("single input=" + dma_std.get("acInput") + " disable=" + dma_std.get("acDisable"));
+};
+
+// 리턴 값 초기화
+scwin.btn_clear_onclick = function(e) {
+	tbx_return.setValue("");
+};
+
+// 리턴 값 설정
+scwin.setReturnValue = function(strValue) {
+	tbx_return.setValue(tbx_return.getValue() + strValue);
+	tbx_return.setValue(tbx_return.getValue() + "\n");
+};
+]]></script>
+	</head>
+	<body ev:onpageload="scwin.onpageload" ev:onpageunload="scwin.onpageunload">
+		<xf:group id="grp_root" style="padding:16px;">
+			<w2:textbox escape="false" id="lbl_title" style="font-size:16px;margin-top:16px;margin-bottom:16px;"
+				label="■ &lt;b&gt;[WAEA-1445] autoComplete 목록에서 하이라이트 항목 없이 Enter 해도 예외가 발생하지 않아야 함&lt;/b&gt;&lt;br/&gt;[확인 방법] 1행 진단구분 셀 클릭(목록 열림)·병원 셀 ▼ 클릭, 단독 autoComplete 목록 열기 → 방향키 없이 마우스를 항목 위에 올렸다가 목록 밖으로 뺀 뒤 Enter → ↓ 한 번 + Enter → [값 확인]&lt;br/&gt;[기대] exception 출력 없음. 하이라이트 없는 Enter 는 마우스를 올렸던 항목을 선택하지 않음(진단구분·단독은 목록 유지, 병원은 기존 값 H003 으로 편집 종료), ↓+Enter 는 값 확정·oneditend 출력"></w2:textbox>
+
+			<w2:textbox id="lbl_grid" label="gridView : 병원(입력형) / 진단구분(disableEdit)" style="font-size:12px;"></w2:textbox>
+			<w2:gridView autoFit="none" dataList="data:dlt_claim" defaultCellHeight="30" editModeEvent="onclick" ev:oneditend="scwin.grd_claim_oneditend" id="grd_claim" scrollByColumn="false" style="width:560px;height:100px;">
+				<w2:header id="hd"><w2:row id="hdr">
+					<w2:column id="h_hospCd" inputType="text" value="병원" width="200"/>
+					<w2:column id="h_diagCd" inputType="text" value="진단구분" width="160"/>
+					<w2:column id="h_memo" inputType="text" value="비고" width="180"/>
+				</w2:row></w2:header>
+				<w2:gBody id="bd"><w2:row id="bdr">
+					<w2:column id="hospCd" inputType="autoComplete" width="200">
+						<w2:choices>
+							<w2:item><w2:label><![CDATA[H001 서울대학교병원]]></w2:label><w2:value><![CDATA[H001]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[H002 서울아산병원]]></w2:label><w2:value><![CDATA[H002]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[H003 서울성모병원]]></w2:label><w2:value><![CDATA[H003]]></w2:value></w2:item>
+						</w2:choices>
+					</w2:column>
+					<w2:column disableEdit="true" id="diagCd" inputType="autoComplete" width="160">
+						<w2:choices>
+							<w2:item><w2:label><![CDATA[입원]]></w2:label><w2:value><![CDATA[D01]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[통원]]></w2:label><w2:value><![CDATA[D02]]></w2:value></w2:item>
+							<w2:item><w2:label><![CDATA[수술]]></w2:label><w2:value><![CDATA[D03]]></w2:value></w2:item>
+						</w2:choices>
+					</w2:column>
+					<w2:column id="memo" inputType="text" width="180"/>
+				</w2:row></w2:gBody>
+			</w2:gridView>
+
+			<xf:group id="grp_single" style="display:flex;gap:16px;align-items:center;margin-top:16px;">
+				<w2:textbox id="lbl_input" label="단독 입력형" style="font-size:12px;"></w2:textbox>
+				<w2:autoComplete id="ac_input" ref="data:dma_std.acInput" style="width:200px;height:24px;">
+					<w2:choices>
+						<w2:item><w2:label><![CDATA[H001 서울대학교병원]]></w2:label><w2:value><![CDATA[H001]]></w2:value></w2:item>
+						<w2:item><w2:label><![CDATA[H002 서울아산병원]]></w2:label><w2:value><![CDATA[H002]]></w2:value></w2:item>
+						<w2:item><w2:label><![CDATA[H003 서울성모병원]]></w2:label><w2:value><![CDATA[H003]]></w2:value></w2:item>
+					</w2:choices>
+				</w2:autoComplete>
+				<w2:textbox id="lbl_disable" label="단독 disableEdit" style="font-size:12px;"></w2:textbox>
+				<w2:autoComplete disableEdit="true" id="ac_disable" ref="data:dma_std.acDisable" style="width:200px;height:24px;">
+					<w2:choices>
+						<w2:item><w2:label><![CDATA[입원]]></w2:label><w2:value><![CDATA[D01]]></w2:value></w2:item>
+						<w2:item><w2:label><![CDATA[통원]]></w2:label><w2:value><![CDATA[D02]]></w2:value></w2:item>
+						<w2:item><w2:label><![CDATA[수술]]></w2:label><w2:value><![CDATA[D03]]></w2:value></w2:item>
+					</w2:choices>
+				</w2:autoComplete>
+			</xf:group>
+			<xf:group id="" style="display:flex;gap:8px;margin-top:8px;">
+				<w2:button ev:onclick="scwin.btn_value_onclick" id="btn_value" label="값 확인" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+			</xf:group>
+
+			<xf:group id="grp_bottom" style="">
+				<w2:textbox escape="false" id="" label="■ 리턴 값 확인" style="font-size:16px;font-weight:bold;margin-top:16px;margin-bottom:16px;"></w2:textbox>
+				<xf:group id="" style="display: flex;justify-content: flex-end">
+					<w2:button ev:onclick="scwin.btn_clear_onclick" id="btn_clear" label="clear" style="background-color:#005AB5;color:#FFFFFF;border-radius:4px;padding:5px;height:35px;"></w2:button>
+				</xf:group>
+				<xf:textarea style="border: 1px solid #C4CDD5;border-radius: 8px;width: 100%;height: 120px;" id="tbx_return"></xf:textarea>
+			</xf:group>
+		</xf:group>
+	</body>
+</html>
